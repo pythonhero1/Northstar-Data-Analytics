@@ -429,6 +429,7 @@ for (const width of [390, 768, 1440]) {
 }
 
 test('axe: no WCAG 2.1 A/AA violations on representative pages', async ({ page }) => {
+  test.setTimeout(300_000); // ~10 pages x settle + axe; slow on this Mac
   const all: string[] = [];
   for (const [, url] of PAGES) {
     await page.goto(url);
@@ -445,7 +446,7 @@ test('axe: no WCAG 2.1 A/AA violations on representative pages', async ({ page }
   r.violations.forEach((v) => all.push(`menu open: ${v.id} ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`));
   await page.keyboard.press('Escape');
   await page.locator('[data-walkthrough-open]').click();
-  await page.waitForTimeout(800);
+  await page.waitForTimeout(4600); // scene 1 fully revealed (last reveal ends at 4.4 s)
   r = await new AxeBuilder({ page }).include('dialog#walkthrough').withTags(['wcag2a', 'wcag2aa']).analyze();
   r.violations.forEach((v) => all.push(`walkthrough: ${v.id} ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`));
   expect(all, all.join('\n')).toEqual([]);

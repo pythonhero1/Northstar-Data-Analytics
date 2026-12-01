@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
-import HeroIllustration from '../components/home/HeroIllustration.astro';
+import HeroMotion from '../components/home/HeroMotion.astro'; // prototype; previous art: HeroIllustration.astro
 import OutcomeFramework from '../components/home/OutcomeFramework.astro';
 import EnquiryBand from '../components/EnquiryBand.astro';
 import { getCatalog, categoryUrl, solutionUrl, industryUrl, articleUrl, enquiryUrl, GOALS } from '../lib/site';
@@ -35,7 +35,7 @@ const featuredSolutions = ['lead-intake-routing', 'invoice-processing', 'custome
         </form>
         <a href="#framework" class="btn btn-ghost mt-3">See how our services connect <Icon name="arrow" size={18} /></a>
       </div>
-      <HeroIllustration />
+      <HeroMotion />
     </div>
   </section>
 
