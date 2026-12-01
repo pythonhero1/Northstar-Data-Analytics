@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import EnquiryBand from '../../components/EnquiryBand.astro';
+import FilterScript from '../../components/FilterScript.astro';
+import { getCatalog, articleUrl, COMPANY } from '../../lib/site';
+const { articles, pick, serviceMap } = await getCatalog();
+const topics = [...new Set(articles.map((a) => a.data.topic))].sort();
+const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+---
+<BaseLayout title="Resources" description="Practical guides from Northstar Data Analytics on planning website migrations, workflow automation and business dashboards." crumbs={[{ label: 'Resources', href: '/resources' }]}>
+  <PageHero eyebrow="Resources" title="Guides for scoping and comparing your options" lede="Practical, vendor-neutral guides written by the Northstar team to help you plan a project, ask the right questions and prepare before you commission work." />
+  <section class="section !pt-10" aria-labelledby="lib-h" data-filter-root>
+    <div class="container-ns">
+      <h2 id="lib-h" class="sr-only">Resource library</h2>
+      <form class="card !p-4 grid gap-3 md:grid-cols-[1fr_14rem_14rem_auto] items-end" role="search" aria-label="Filter resources">
+        <div class="field"><label for="r-search">Search guides</label><input id="r-search" type="search" placeholder="e.g. migration, dashboard" data-filter-search autocomplete="off" /></div>
+        <div class="field"><label for="r-topic">Topic</label><select id="r-topic" data-filter-key="topic"><option value="">All topics</option>{topics.map((t) => <option value={t}>{t}</option>)}</select></div>
+        <div class="field"><label for="r-aud">Written for</label><select id="r-aud" data-filter-key="audience"><option value="">Everyone</option><option value="Businesses">Businesses</option><option value="Individuals">Individuals</option></select></div>
+        <button type="button" class="btn btn-secondary" data-filter-reset>Reset</button>
+      </form>
+      <p class="mt-4 text-sm font-semibold text-[var(--color-muted)]" data-filter-count aria-live="polite">{articles.length} of {articles.length} shown</p>
+      <ul class="mt-4 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {articles.map((a) => {
+          const svcs = pick(serviceMap, a.data.relatedServices);
+          const text = [a.data.title, a.data.description, a.data.topic, ...svcs.map((s) => s.data.title)].join(' ').toLowerCase();
+          return (
+            <li class="card card-link flex flex-col" data-filter-item data-topic={a.data.topic} data-audience={a.data.audience.join('|')} data-text={text}>
+              <p class="text-xs font-bold uppercase tracking-wider text-[var(--color-brand-strong)]">{a.data.topic} · {a.data.readingMinutes} min read</p>
+              <h3 class="mt-2"><a class="stretched" href={articleUrl(a.id)}>{a.data.title}</a></h3>
+              <p class="mt-2 text-[0.9375rem]">{a.data.description}</p>
+              <p class="mt-auto pt-4 text-sm text-[var(--color-muted)]">{COMPANY.name} · <time datetime={a.data.published.toISOString().slice(0, 10)}>{fmt(a.data.published)}</time></p>
+            </li>
+          );
+        })}
+      </ul>
+      <div class="mt-6 card text-center" data-filter-empty hidden>
+        <Icon name="search" size={28} class="mx-auto text-[var(--color-brand-strong)]" />
+        <p class="mt-2 font-bold text-[var(--color-heading)]">No guides match those filters.</p>
+        <p class="mt-1 text-[0.9375rem]">Try a different word or clear the filters. You can also ask us directly.</p>
+        <div class="mt-4 flex justify-center gap-3 flex-wrap"><button type="button" class="btn btn-secondary" data-filter-reset>Clear filters</button><a href="/contact" class="btn btn-primary">Ask a question</a></div>
+      </div>
+    </div>
+  </section>
+  <FilterScript />
+  <EnquiryBand heading="Ready to scope your project?" />
+</BaseLayout>

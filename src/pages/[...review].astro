@@ -1,0 +1,68 @@
+---
+/**
+ * Owner-review routes from docs/ROUTES.tsv (status: review). They are NOT
+ * built by default. Set NORTHSTAR_INCLUDE_REVIEW=true to build noindex drafts
+ * for owner/legal review. No public page links to them until approved.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { COMPANY } from '../lib/site';
+
+type Draft = { title: string; description: string; sections: { h: string; p: string[] }[] };
+const DRAFTS: Record<string, Draft> = {
+  privacy: {
+    title: 'Privacy Policy', description: 'Draft privacy policy pending owner and legal review.',
+    sections: [
+      { h: 'Who we are', p: [`${COMPANY.name} operates this website. Legal entity name, registered address and contact details: [OWNER INPUT REQUIRED].`] },
+      { h: 'What we collect', p: ['Information you submit through the project enquiry form: name, email, optional company or organization name, optional website, project type, goal and message.', 'Technical data required to serve the site. Analytics data only if analytics are enabled with approved consent settings: [OWNER INPUT REQUIRED].'] },
+      { h: 'How we use it', p: ['To reply to your enquiry, scope a project and keep records of our correspondence. We do not sell personal data.'] },
+      { h: 'Processors, retention and your rights', p: ['Enquiry delivery provider, hosting provider, retention periods and applicable data protection rights: [OWNER INPUT REQUIRED].'] },
+    ],
+  },
+  terms: {
+    title: 'Terms of Use', description: 'Draft website terms of use pending owner and legal review.',
+    sections: [
+      { h: 'About these terms', p: ['These terms cover use of this website. Project work is governed by a separate written agreement.'] },
+      { h: 'Content', p: ['Guides and illustrations are general information, not professional advice for your circumstances. Diagrams and sample figures are illustrative.'] },
+      { h: 'Operator and governing law', p: ['Legal entity, jurisdiction and contact details: [OWNER INPUT REQUIRED].'] },
+    ],
+  },
+  cookies: {
+    title: 'Cookie Policy', description: 'Draft cookie policy pending owner review of analytics and consent settings.',
+    sections: [
+      { h: 'Current state', p: ['The site currently sets no analytics or advertising cookies. If analytics or marketing tags are added, this policy and a consent mechanism must be updated first.'] },
+      { h: 'Cookies in use', p: ['List of cookies, purposes and durations: [OWNER INPUT REQUIRED once analytics/consent tooling is chosen].'] },
+    ],
+  },
+  pricing: {
+    title: 'Packages and Pricing', description: 'Draft pricing page pending owner-approved packages.',
+    sections: [
+      { h: 'How pricing works today', p: ['Projects are quoted against a written scope after discovery.'] },
+      { h: 'Packages', p: ['Package names, inclusions, exclusions and prices: [OWNER INPUT REQUIRED]. Do not publish until scope and pricing are approved.'] },
+    ],
+  },
+  'resources/project-readiness-assessment': {
+    title: 'Project Readiness Assessment', description: 'Draft project readiness self-assessment for website, automation and analytics projects, pending owner review.',
+    sections: [
+      { h: 'Purpose', p: ['A short self-assessment to help visitors judge whether a website, automation or analytics project is ready to scope.'] },
+      { h: 'Questions (draft)', p: ['Do you know the outcome you want? Who owns the process? Which tools hold the data? What is your timeline? Is budget approved?', 'Scoring logic, result copy and data handling: [OWNER INPUT REQUIRED].'] },
+    ],
+  },
+};
+
+export function getStaticPaths() {
+  if (process.env.NORTHSTAR_INCLUDE_REVIEW !== 'true') return [];
+  // getStaticPaths runs in isolation, so the list is repeated here. Keep in sync with DRAFTS.
+  return ['privacy', 'terms', 'cookies', 'pricing', 'resources/project-readiness-assessment'].map((review) => ({ params: { review } }));
+}
+const key = Astro.params.review as string;
+const draft = DRAFTS[key];
+---
+<BaseLayout title={draft.title} description={draft.description} noindex>
+  <section class="section">
+    <div class="container-ns prose-ns">
+      <p class="illustrative !text-sm">Draft · owner review required · not linked publicly</p>
+      <h1 class="mt-4">{draft.title}</h1>
+      {draft.sections.map((s) => (<><h2>{s.h}</h2>{s.p.map((t) => <p>{t}</p>)}</>))}
+    </div>
+  </section>
+</BaseLayout>

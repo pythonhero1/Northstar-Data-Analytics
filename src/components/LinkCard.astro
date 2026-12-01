@@ -1,0 +1,14 @@
+---
+import Icon from './Icon.astro';
+interface Props { href: string; title: string; body?: string; icon?: string; meta?: string; headingLevel?: 'h2' | 'h3' }
+const { href, title, body, icon, meta, headingLevel = 'h3' } = Astro.props;
+const H = headingLevel;
+---
+<article class="card card-link flex flex-col h-full">
+  {icon && <span class="icon-tile mb-4"><Icon name={icon} /></span>}
+  {meta && <p class="text-xs font-bold uppercase tracking-wider text-[var(--color-muted)] mb-1.5">{meta}</p>}
+  <H class="text-[1.125rem] font-bold leading-snug"><a class="stretched" href={href}>{title}</a></H>
+  {body && <p class="mt-2 text-[0.9375rem] text-[var(--color-ink)]">{body}</p>}
+  <slot />
+  <span class="mt-auto pt-4 inline-flex items-center gap-1.5 text-sm font-bold text-[var(--color-brand-strong)]" aria-hidden="true">Learn more <Icon name="arrow" size={16} /></span>
+</article>

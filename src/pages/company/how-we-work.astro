@@ -1,0 +1,65 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import FaqList from '../../components/FaqList.astro';
+import EnquiryBand from '../../components/EnquiryBand.astro';
+import { DELIVERY_STEPS } from '../../lib/process';
+const faqs = [
+  { q: 'What happens after I send an enquiry?', a: 'We read it, reply with questions or a suggested next step, and arrange a discovery call if the project looks like a fit. If it is not something we do, we say so.' },
+  { q: 'Do you charge for discovery?', a: 'Initial conversations are free. For larger or uncertain projects we may propose a short paid discovery to map workflows and data before giving a reliable quote.' },
+  { q: 'How do changes to scope work?', a: 'Changes are discussed, estimated and agreed in writing before they are built, so budget and timeline stay visible.' },
+  { q: 'Will I work with the same people throughout?', a: 'Yes, where possible. You meet the people working on your project during discovery and keep direct contact through delivery and handover.' },
+  { q: 'Can you work with my existing developer or agency?', a: 'Yes. We can take on a defined part of a project, such as integrations or reporting, and agree responsibilities up front.' },
+];
+const principles = [
+  ['Start with the workflow', 'We map how work happens today before proposing tools, so the solution fits the process rather than the other way round.'],
+  ['Release in useful slices', 'Larger projects ship in stages, each usable on its own, so you see value early and can adjust priorities.'],
+  ['Keep people in the loop', 'Automation and AI include review points where decisions matter, with logs that show what happened.'],
+  ['Measure before and after', 'We record a baseline for the measures that matter so improvements are visible and claims are honest.'],
+];
+---
+<BaseLayout title="How We Work" description="How Northstar Data Analytics runs projects: discovery, written scope, design and build in short cycles, testing, launch, handover and optional ongoing support." crumbs={[{ label: 'Company', href: '/company' }, { label: 'How We Work', href: '/company/how-we-work' }]}>
+  <PageHero eyebrow="How we work" title="A clear process from first conversation to handover" lede="You work directly with the Northstar team at every stage. Here is what each stage involves and what you receive at the end of it." >
+    <Fragment slot="actions"><a href="/contact" class="btn btn-primary">Start with an enquiry</a></Fragment>
+  </PageHero>
+
+  <section class="section" aria-labelledby="stages-h">
+    <div class="container-ns">
+      <h2 id="stages-h">The five stages</h2>
+      <ol class="mt-8 grid gap-5">
+        {DELIVERY_STEPS.map((s, i) => (
+          <li class="card !p-6 grid gap-4 md:grid-cols-[4rem_1fr_18rem] items-start">
+            <span class="grid place-items-center w-14 h-14 rounded-2xl bg-[var(--color-brand-strong)] text-white text-xl font-extrabold">{i + 1}</span>
+            <div><h3 class="!text-[1.25rem]">{s.title}</h3><p class="mt-2">{s.detail}</p></div>
+            <div class="rounded-xl bg-[var(--color-pale)] p-4 text-[0.9375rem]"><p class="font-bold text-[var(--color-heading)] flex items-center gap-1.5"><Icon name="checkcircle" size={18} class="text-[var(--color-success)]" />You receive</p><p class="mt-1">{s.youGet}</p></div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section-panel" aria-labelledby="pr-h">
+    <div class="container-ns">
+      <h2 id="pr-h">Working principles</h2>
+      <div class="mt-8 grid gap-4 md:grid-cols-2">
+        {principles.map(([t, b]) => <div class="card"><h3 class="!text-[1.125rem]">{t}</h3><p class="mt-1.5">{b}</p></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="aud-h">
+    <div class="container-ns grid gap-10 lg:grid-cols-2">
+      <div>
+        <h2 id="aud-h">Businesses and individuals, same process</h2>
+        <p class="mt-4">A business might bring several stakeholders, existing systems and approval steps. An individual might be a consultant, creator or someone commissioning a personal project. The stages are the same; the depth of discovery and documentation scales with the project.</p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a href="/contact?audience=business" class="btn btn-primary">For a business</a>
+          <a href="/contact?audience=individual" class="btn btn-secondary">For myself</a>
+        </div>
+      </div>
+      <FaqList faqs={faqs} />
+    </div>
+  </section>
+  <EnquiryBand />
+</BaseLayout>

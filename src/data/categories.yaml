@@ -1,0 +1,254 @@
+- id: web-ecommerce
+  title: Web & E-commerce
+  navTitle: Web & E-commerce
+  order: 1
+  icon: browser
+  outcome: Win More Business Online
+  benefit: Websites and online stores built to turn visits into enquiries and orders.
+  headline: Websites and stores that turn interest into enquiries and orders
+  intro: We design, build, rebuild and move websites and online stores. Every project starts with what a visitor needs to do next, whether that is booking a call, requesting a quote or completing checkout, and works back to the pages, content and platform that make it easy.
+  examples:
+    - A service business site with quote forms connected to a CRM
+    - A creator's Shopify store with digital and physical products
+    - A WordPress rebuild that keeps search rankings during the move
+  differences:
+    - title: Build new
+      body: Business websites, WordPress, Wix and Shopify or WooCommerce builds for new launches or for replacing a site that no longer fits the business.
+    - title: Improve what you have
+      body: Redesigns that keep what already works, such as ranking pages, forms and integrations, while fixing structure, speed and conversion paths.
+    - title: Move platforms
+      body: Planned migrations with content inventory, URL redirects and launch QA, including dedicated Wix to WordPress and WooCommerce to Shopify paths in either direction.
+  useCases:
+    - title: I need more qualified enquiries
+      body: Clear service pages, a focused enquiry path and forms that route leads to the right inbox or CRM.
+      services: [business-website-development, website-redesign, wordpress-development]
+    - title: I want to sell online
+      body: A catalog, checkout, shipping and payment setup sized to your product range and fulfillment process.
+      services: [shopify-development, woocommerce-development]
+    - title: My platform is holding me back
+      body: Move to a platform you can grow on without losing content, URLs or order history where the platforms support it.
+      services: [website-store-migrations, wix-to-wordpress-migration, woocommerce-shopify-migration]
+    - title: I want something I can edit myself
+      body: An editor-friendly build on Wix, Wix Studio or WordPress with training at handover.
+      services: [wix-development, wordpress-development]
+  process:
+    - title: Discovery
+      body: Goals, audiences, current analytics, content and the actions you want visitors to take.
+    - title: Structure and design
+      body: Sitemap, page templates and key screens reviewed with you before build.
+    - title: Build and connect
+      body: Platform build, forms, payments and integrations configured and tested.
+    - title: Launch and handover
+      body: Redirects, analytics checks, a launch checklist and training for your editors.
+  technologies: [WordPress, WooCommerce, Shopify, Wix, Wix Studio, Astro, Google Analytics 4, Google Tag Manager]
+  faqs:
+    - q: Do you work with individuals as well as businesses?
+      a: Yes. We build portfolios, personal sites and creator stores, and you do not need a registered company to start a project with us.
+    - q: Which platform should I choose?
+      a: It depends on who will edit the site, what you sell and which tools you already use. We recommend a platform during discovery and explain the trade-offs in writing.
+    - q: Will I own the site?
+      a: Yes. Accounts, domains and platform subscriptions are set up in your name, and we hand over admin access and documentation at launch.
+
+- id: custom-software
+  title: Custom Software
+  navTitle: Custom Software
+  order: 2
+  icon: code
+  outcome: Make Your Systems Work Together
+  benefit: Applications, portals and integrations that share information between teams and tools.
+  headline: Custom software that fits how your team and customers actually work
+  intro: When off-the-shelf tools leave gaps, we build web and mobile applications, client portals, internal tools and API integrations. We start from the workflow, keep the first release focused, and connect new software to the systems you already rely on.
+  examples:
+    - A client portal where customers upload documents and track progress
+    - An internal tool that replaces a shared spreadsheet for job scheduling
+    - An integration that syncs website orders into accounting software
+  differences:
+    - title: Customer-facing
+      body: Web applications, mobile apps and portals that your customers, members or partners sign in to.
+    - title: Team-facing
+      body: Internal tools and admin panels that replace spreadsheets, email threads and manual re-entry.
+    - title: Connecting and renewing
+      body: API integrations between existing systems, and staged modernization of older applications that are hard to change.
+  useCases:
+    - title: Customers keep emailing for updates
+      body: Give them a secure place to check status, upload files and message your team.
+      services: [client-portals, web-applications]
+    - title: Our team lives in spreadsheets
+      body: Replace fragile spreadsheets with a purpose-built tool that keeps a single record and an audit trail.
+      services: [internal-business-tools, web-applications]
+    - title: Data is typed twice
+      body: Connect your website, CRM, accounting and operations tools so records move automatically.
+      services: [api-integrations]
+    - title: Our core system is hard to change
+      body: Modernize in stages, keeping the business running while parts are replaced.
+      services: [legacy-modernization]
+  process:
+    - title: Workflow mapping
+      body: Who does what today, where information comes from and where it needs to go.
+    - title: Scoped first release
+      body: A written scope for the smallest release that removes the main pain point.
+    - title: Iterative build
+      body: Working software reviewed in short cycles, with test data and clear acceptance criteria.
+    - title: Handover and support
+      body: Source code, deployment notes and admin documentation, with optional ongoing support.
+  technologies: [TypeScript, React, Node.js, Python, PostgreSQL, REST APIs, Webhooks, React Native]
+  faqs:
+    - q: Who owns the source code?
+      a: You do. We work in a repository you control or transfer it at handover, together with deployment notes and credentials management guidance.
+    - q: Can you work with our existing tools?
+      a: Usually. We review the available APIs and export options during discovery and tell you what is and is not possible before you commit.
+    - q: How do you price custom software?
+      a: We quote against a written scope after discovery. Larger projects are split into releases so you can review progress and budget at each stage.
+
+- id: ai-automation
+  title: AI & Automation
+  navTitle: AI & Automation
+  order: 3
+  icon: spark
+  outcome: Free Your Team From Manual Work
+  benefit: Workflow automation and AI that handle repetitive routing, documents and reporting with human review.
+  headline: Automation and AI that take repetitive work off your team
+  intro: We automate the routine steps between your tools, such as routing enquiries, extracting data from documents, answering common questions and preparing reports. Where a decision matters, the workflow keeps a person in the loop and logs what happened.
+  examples:
+    - An n8n workflow that routes web enquiries to the right person
+    - An assistant that answers staff questions from approved policy documents
+    - Invoice data extracted and queued for approval
+  differences:
+    - title: Rules-based automation
+      body: Predictable, repeatable steps between tools, built in n8n or similar platforms with logging and error alerts.
+    - title: AI-assisted steps
+      body: Classification, extraction, summarization and question answering where language or documents are involved, with confidence checks and review queues.
+    - title: AI products
+      body: New customer-facing or internal products where AI is a core feature, built with evaluation and cost controls from the start.
+  useCases:
+    - title: Leads and requests need routing
+      body: Classify and route incoming requests by type, location or urgency.
+      services: [n8n-workflow-automation, ai-agents]
+    - title: Staff keep asking the same questions
+      body: A knowledge assistant grounded in your approved documents, with sources shown on every answer.
+      services: [ai-knowledge-assistants]
+    - title: Documents are keyed in by hand
+      body: Extract fields from invoices, forms and contracts, with a review step before data is posted.
+      services: [intelligent-document-processing]
+    - title: We want to launch an AI feature
+      body: Prototype, evaluate and ship an AI feature with guardrails and usage monitoring.
+      services: [ai-product-development, ai-agents]
+  process:
+    - title: Process review
+      body: Map the current steps, volumes, exceptions and who needs to approve what.
+    - title: Pilot workflow
+      body: Automate one well-defined path with sample data and measure accuracy and time saved.
+    - title: Review and expand
+      body: Tune thresholds and review queues, then extend to more cases.
+    - title: Monitor
+      body: Error alerts, run logs and a named owner on your side for each workflow.
+  technologies: [n8n, OpenAI API, Anthropic Claude API, LangChain, Vector databases, Python, Make, Zapier]
+  faqs:
+    - q: Will AI make decisions without anyone checking?
+      a: Only where you decide the risk is acceptable. We design review steps, confidence thresholds and logs so a person can check or override outcomes.
+    - q: What happens to our data?
+      a: We document which services process your data, prefer providers and settings that do not train on your inputs, and agree retention with you before go-live.
+    - q: Is n8n self-hosted or cloud?
+      a: Either. We recommend based on your data handling requirements, budget and who will maintain it.
+
+- id: data-analytics
+  title: Data Analytics
+  navTitle: Data & Analytics
+  order: 4
+  icon: chart
+  outcome: See What Drives Performance
+  benefit: Dashboards and pipelines that bring marketing, sales and operations data together.
+  headline: Reporting that shows which activities produce results
+  intro: We connect the data spread across your website, CRM, store, ads and operational systems, model it so the numbers agree, and build dashboards and scheduled reports people actually use. Marketing analytics and conversion measurement sit here too.
+  examples:
+    - A sales dashboard combining CRM pipeline and store orders
+    - A weekly operations report sent automatically every Monday
+    - Lead source tracking from first visit to closed deal
+  differences:
+    - title: See it
+      body: Business intelligence dashboards for leadership, sales, marketing and operations.
+    - title: Connect it
+      body: Data integration pipelines that collect and clean data from multiple sources into one place.
+    - title: Act on it
+      body: Automated reports, marketing attribution and operational metrics tied to specific decisions.
+  useCases:
+    - title: Our numbers never match
+      body: A single, documented source of truth with agreed metric definitions.
+      services: [data-integration-pipelines, business-intelligence-dashboards]
+    - title: Reporting takes hours every week
+      body: Scheduled, automated reports delivered by email or chat.
+      services: [automated-reporting]
+    - title: We cannot tell which marketing works
+      body: Conversion tracking and attribution from campaign to revenue.
+      services: [sales-marketing-analytics]
+    - title: We need visibility on operations
+      body: Throughput, backlog, utilization and stock metrics updated daily.
+      services: [operational-analytics]
+  process:
+    - title: Questions first
+      body: List the decisions the reporting should support and the metrics behind them.
+    - title: Source audit
+      body: Check data availability, quality and access for each source.
+    - title: Model and build
+      body: Pipelines, metric definitions and dashboards reviewed against real figures.
+    - title: Adopt
+      body: Walkthroughs, documentation and a review after the first reporting cycles.
+  technologies: [Looker Studio, Power BI, Metabase, BigQuery, PostgreSQL, dbt, Google Analytics 4, Python]
+  faqs:
+    - q: Which dashboard tool do you use?
+      a: We recommend based on your existing licences, users and data volume. Looker Studio, Power BI and Metabase are common choices.
+    - q: Our data is messy. Can you still help?
+      a: Yes. The source audit shows what can be used as-is, what needs cleaning and where processes need to change to capture better data.
+    - q: Can individuals use this service?
+      a: Yes. Creators and independent professionals often want one view of sales, audience and marketing. We scale the setup to match.
+
+- id: cloud-support
+  title: Cloud & Support
+  navTitle: Cloud & Support
+  order: 5
+  icon: cloud
+  outcome: Keep Everything Running
+  benefit: Deployment, maintenance and performance work that keeps sites and systems reliable.
+  headline: Deployment, maintenance and performance for what you have built
+  intro: Cloud & Support is the layer underneath everything else. We deploy applications, keep websites updated and backed up, improve speed and harden security, so the systems that win and serve your customers stay dependable after launch.
+  examples:
+    - Monthly WordPress updates, backups and uptime monitoring
+    - Moving an application to a managed cloud host with automated deploys
+    - Improving page speed on a slow online store
+  differences:
+    - title: Deploy
+      body: Hosting, environments, automated deployments and backups set up and documented.
+    - title: Maintain
+      body: Ongoing updates, monitoring, fixes and small improvements on an agreed plan.
+    - title: Improve
+      body: Targeted performance and security work with before-and-after measurements.
+  useCases:
+    - title: We need somewhere reliable to run this
+      body: Cloud hosting, environments and deploy pipelines sized for your traffic and budget.
+      services: [cloud-deployment]
+    - title: Nobody is looking after the website
+      body: Scheduled updates, backups, monitoring and a route for change requests.
+      services: [website-maintenance]
+    - title: The site is slow
+      body: Measure, fix the biggest bottlenecks and re-measure.
+      services: [performance-optimization]
+    - title: We are worried about security
+      body: Review access, plugins, configuration and backups, then close the gaps.
+      services: [security-hardening]
+  process:
+    - title: Assess
+      body: Current hosting, access, backups, monitoring and known issues.
+    - title: Stabilize
+      body: Fix urgent risks and put backups and monitoring in place.
+    - title: Run
+      body: Scheduled maintenance with a log of what changed.
+    - title: Review
+      body: Periodic reports and recommendations.
+  technologies: [AWS, Google Cloud, Vercel, Netlify, Cloudflare, Docker, GitHub Actions, Uptime monitoring]
+  faqs:
+    - q: Do you offer guaranteed uptime?
+      a: We do not promise a percentage in general terms. Uptime depends on the hosting provider and setup, and any service level is written into a specific support agreement.
+    - q: Can you maintain a site you did not build?
+      a: Yes, after an onboarding review of the code, hosting and access. We tell you about any risks we find before taking it on.
+    - q: How are support requests handled?
+      a: Through an agreed channel with response expectations set out in your support plan.

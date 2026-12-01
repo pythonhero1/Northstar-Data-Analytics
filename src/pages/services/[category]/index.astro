@@ -1,0 +1,102 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PageHero from '../../../components/PageHero.astro';
+import Icon from '../../../components/Icon.astro';
+import FaqList from '../../../components/FaqList.astro';
+import EnquiryBand from '../../../components/EnquiryBand.astro';
+import ServiceIllustration from '../../../components/ServiceIllustration.astro';
+import { getCatalog, serviceUrl, enquiryUrl, type Category } from '../../../lib/site';
+
+export async function getStaticPaths() {
+  const { categories } = await getCatalog();
+  return categories.map((c) => ({ params: { category: c.id }, props: { cat: c } }));
+}
+interface Props { cat: Category }
+const { cat } = Astro.props;
+const { servicesIn, serviceMap } = await getCatalog();
+const services = servicesIn(cat.id);
+const lead = services.find((s) => s.data.featured) ?? services[0];
+const d = cat.data;
+---
+<BaseLayout
+  title={d.title}
+  description={`${d.benefit} ${d.title} services from Northstar Data Analytics for businesses and individual clients.`}
+  crumbs={[{ label: 'Services', href: '/services' }, { label: d.title, href: `/services/${cat.id}` }]}
+  schema={[{ '@context': 'https://schema.org', '@type': 'ItemList', name: `${d.title} services`, itemListElement: services.map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: s.data.title })) }]}
+>
+  <PageHero eyebrow={d.outcome} title={d.headline} lede={d.intro}>
+    <Fragment slot="actions">
+      <a href="#all-services" class="btn btn-primary">See all {services.length} services</a>
+      <a href={enquiryUrl({ goal: cat.id })} class="btn btn-secondary">Discuss a {d.navTitle} project</a>
+    </Fragment>
+    <ServiceIllustration slot="art" kind={lead.data.illustration} caption={`How ${d.title.toLowerCase()} work typically flows. Values are illustrative.`} />
+  </PageHero>
+
+  <section class="section" aria-labelledby="diff-h">
+    <div class="container-ns">
+      <h2 id="diff-h">How the {d.title} services differ</h2>
+      <div class="mt-8 grid gap-4 md:grid-cols-3">
+        {d.differences.map((x, i) => (
+          <div class="card">
+            <span class="text-sm font-extrabold text-[var(--color-brand-strong)]">0{i + 1}</span>
+            <h3 class="mt-2">{x.title}</h3>
+            <p class="mt-2 text-[0.9375rem]">{x.body}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="all-services" class="section section-panel" aria-labelledby="list-h">
+    <div class="container-ns">
+      <h2 id="list-h">All {d.title} services</h2>
+      <ul class="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {services.map((s) => (
+          <li class="card card-link flex flex-col">
+            <span class="icon-tile"><Icon name={s.data.icon} /></span>
+            <h3 class="mt-4 !text-[1.125rem]"><a class="stretched" href={serviceUrl(s)}>{s.data.title}</a></h3>
+            <p class="mt-2 text-[0.9375rem]">{s.data.summary}</p>
+            <span class="mt-auto pt-4 inline-flex items-center gap-1.5 text-sm font-bold text-[var(--color-brand-strong)]" aria-hidden="true">View service <Icon name="arrow" size={16} /></span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="uc-h">
+    <div class="container-ns">
+      <h2 id="uc-h">Choose by what you need</h2>
+      <div class="mt-8 grid gap-4 md:grid-cols-2">
+        {d.useCases.map((u) => (
+          <div class="card">
+            <h3>{u.title}</h3>
+            <p class="mt-2 text-[0.9375rem]">{u.body}</p>
+            <ul class="mt-4 flex flex-wrap gap-2">
+              {u.services.map((ref) => { const s = serviceMap.get(ref.id)!; return <li><a class="chip hover:underline" href={serviceUrl(s)}>{s.data.title}</a></li>; })}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-pale" aria-labelledby="proc-h">
+    <div class="container-ns grid gap-12 lg:grid-cols-2">
+      <div>
+        <h2 id="proc-h">How {d.title} projects run</h2>
+        <ol class="mt-6 grid gap-4">
+          {d.process.map((p, i) => (
+            <li class="flex gap-4"><span class="num">{i + 1}</span><span><strong class="block text-[var(--color-heading)]">{p.title}</strong>{p.body}</span></li>
+          ))}
+        </ol>
+        <a href="/company/how-we-work" class="btn btn-ghost mt-4">How we work <Icon name="arrow" size={18} /></a>
+      </div>
+      <FaqList faqs={d.faqs} id="cat-faq" />
+    </div>
+  </section>
+
+  <EnquiryBand heading={`Start a ${d.navTitle} project`} goal={cat.id} />
+</BaseLayout>
+<style>
+  .num { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: #fff; color: var(--color-brand-strong); font-weight: 800; flex-shrink: 0; border: 1px solid var(--color-line); }
+</style>

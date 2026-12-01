@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+!.env.example
+test-results/
+playwright-report/
+qa-screenshots/
+.DS_Store
+dist-live/
+*.pem
+*.key
+credentials*.json
+.claude/settings.local.json
+.vscode/

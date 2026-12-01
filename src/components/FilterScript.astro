@@ -1,0 +1,37 @@
+---
+/** Shared client-side filter for collection indexes. Markup contract:
+ *  [data-filter-root] > input[data-filter-search], select[data-filter-key="topic"], [data-filter-item][data-topic][data-text], [data-filter-count], [data-filter-empty], button[data-filter-reset]
+ */
+---
+<script>
+  document.querySelectorAll<HTMLElement>('[data-filter-root]').forEach((root) => {
+    const search = root.querySelector<HTMLInputElement>('[data-filter-search]');
+    const selects = Array.from(root.querySelectorAll<HTMLSelectElement>('[data-filter-key]'));
+    const items = Array.from(root.querySelectorAll<HTMLElement>('[data-filter-item]'));
+    const count = root.querySelector<HTMLElement>('[data-filter-count]');
+    const empty = root.querySelector<HTMLElement>('[data-filter-empty]');
+    const apply = () => {
+      const q = (search?.value || '').trim().toLowerCase();
+      let shown = 0;
+      items.forEach((it) => {
+        const okText = !q || (it.dataset.text || '').includes(q);
+        const okSel = selects.every((s) => !s.value || (it.dataset[s.dataset.filterKey!] || '').split('|').includes(s.value));
+        const ok = okText && okSel;
+        it.hidden = !ok;
+        if (ok) shown++;
+      });
+      if (count) count.textContent = `${shown} of ${items.length} shown`;
+      if (empty) empty.hidden = shown !== 0;
+    };
+    search?.addEventListener('input', apply);
+    selects.forEach((s) => s.addEventListener('change', apply));
+    root.querySelectorAll('[data-filter-reset]').forEach((b) => b.addEventListener('click', () => {
+      if (search) search.value = '';
+      selects.forEach((s) => (s.value = ''));
+      apply();
+      search?.focus();
+    }));
+    root.querySelector('form')?.addEventListener('submit', (e) => e.preventDefault());
+    apply();
+  });
+</script>

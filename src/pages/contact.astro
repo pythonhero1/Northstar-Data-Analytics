@@ -1,0 +1,352 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { getCatalog, GOALS, COMPANY, ENQUIRY_ENDPOINT } from '../lib/site';
+
+const { categories, servicesIn, services } = await getCatalog();
+const serviceCategory = Object.fromEntries(services.map((s) => [s.id, s.data.category.id]));
+// Live delivery requires a configured endpoint AND owner-approved data-handling copy.
+const LIVE = Boolean(ENQUIRY_ENDPOINT) && import.meta.env.PUBLIC_DATA_HANDLING_APPROVED === 'true';
+const config = { endpoint: LIVE ? ENQUIRY_ENDPOINT : '', serviceCategory, serviceIds: services.map((s) => s.id) };
+---
+<BaseLayout title="Discuss Your Project" description="Tell Northstar Data Analytics about your website, software, automation or analytics project. For businesses and individuals; company name optional." crumbs={[{ label: 'Discuss Your Project', href: '/contact' }]}>
+  <section class="bg-[linear-gradient(180deg,#eef5fe_0%,#ffffff_100%)]">
+    <div class="container-ns py-10 md:py-14 grid gap-10 lg:grid-cols-[1.5fr_1fr]">
+      <div>
+        <p class="eyebrow">Discuss your project</p>
+        <h1 class="mt-2">Tell us what you want to achieve</h1>
+        <p class="lede mt-3">Two short steps. Choose a goal, then share a few details. Businesses and individuals use the same form, and a company name is optional.</p>
+
+        {!LIVE && (
+          <div class="mt-6 rounded-xl border-2 border-[#e7b45c] bg-[#fffaf0] p-4 flex gap-3" role="note" data-preview-banner>
+            <Icon name="key" class="text-[#7a4600] mt-0.5" />
+            <p class="text-[0.9375rem] text-[#4d2c00]"><strong>Preview mode.</strong> Enquiry delivery is not configured on this build. You can complete and check the form, but nothing will be sent to Northstar.</p>
+          </div>
+        )}
+
+        <form class="enq mt-6" novalidate data-enquiry-form aria-describedby="enq-req-note">
+          <script type="application/json" data-enquiry-config set:html={JSON.stringify(config)} />
+          <p id="enq-req-note" class="text-sm text-[var(--color-muted)]">Fields marked <span aria-hidden="true">*</span><span class="sr-only">required</span> are required.</p>
+
+          <div class="err-summary" tabindex="-1" hidden data-error-summary role="alert" aria-labelledby="err-sum-h">
+            <h2 id="err-sum-h" class="!text-[1.0625rem] !text-[var(--color-danger)]">Please check the following</h2>
+            <ul class="mt-2 list-disc pl-5" data-error-list></ul>
+          </div>
+
+          <ol class="steps mt-4" aria-label="Form progress">
+            <li data-step-ind="1" aria-current="step"><span>1</span>Your goal</li>
+            <li data-step-ind="2"><span>2</span>Project details</li>
+          </ol>
+
+          <!-- Step 1 -->
+          <fieldset class="step" data-step="1">
+            <legend class="sr-only">Step 1 of 2: your goal</legend>
+            <h2 class="step-h" tabindex="-1" data-step-heading>Who is this project for?</h2>
+            <div class="field mt-3" data-field="audience">
+              <div role="radiogroup" aria-labelledby="aud-label" aria-describedby="err-audience" class="grid gap-3 sm:grid-cols-2">
+                <span id="aud-label" class="sr-only">Project type (required)</span>
+                <label class="opt"><input type="radio" name="audience" value="business" /><span class="opt-box"><Icon name="building" /><span><strong>For my business or organization</strong><small>Companies, firms, non-profits and teams</small></span></span></label>
+                <label class="opt"><input type="radio" name="audience" value="individual" /><span class="opt-box"><Icon name="user" /><span><strong>For myself</strong><small>Professionals, creators and personal projects</small></span></span></label>
+              </div>
+              <p class="error" id="err-audience" hidden></p>
+            </div>
+
+            <h2 class="step-h mt-8">What do you want to achieve?</h2>
+            <div class="field mt-3" data-field="goal">
+              <div role="radiogroup" aria-labelledby="goal-label" aria-describedby="err-goal" class="grid gap-2.5 sm:grid-cols-2">
+                <span id="goal-label" class="sr-only">Goal (required)</span>
+                {GOALS.map((g) => (
+                  <label class="opt opt-sm"><input type="radio" name="goal" value={g.id} /><span class="opt-box"><span><strong>{g.label}</strong><small>{g.short}</small></span></span></label>
+                ))}
+              </div>
+              <p class="error" id="err-goal" hidden></p>
+            </div>
+
+            <div class="field mt-6" data-field="service">
+              <label for="f-service">Specific service <span class="font-normal text-[var(--color-muted)]">(optional)</span></label>
+              <select id="f-service" name="service" aria-describedby="hint-service err-service">
+                <option value="">I'm not sure yet</option>
+                {categories.map((c) => (
+                  <optgroup label={c.data.title}>{servicesIn(c.id).map((s) => <option value={s.id}>{s.data.title}</option>)}</optgroup>
+                ))}
+              </select>
+              <p class="hint" id="hint-service">Pick one if you already know. You can change any preselected choice.</p>
+              <p class="error" id="err-service" hidden></p>
+            </div>
+
+            <div class="mt-8 flex justify-end">
+              <button type="button" class="btn btn-primary" data-next>Continue to project details <Icon name="arrow" size={18} /></button>
+            </div>
+          </fieldset>
+
+          <!-- Step 2 -->
+          <fieldset class="step" data-step="2" hidden>
+            <legend class="sr-only">Step 2 of 2: project details</legend>
+            <h2 class="step-h" tabindex="-1" data-step-heading>Project details</h2>
+            <p class="mt-1 text-sm text-[var(--color-muted)]" data-choice-summary></p>
+
+            <div class="grid gap-5 mt-5 sm:grid-cols-2">
+              <div class="field" data-field="name">
+                <label for="f-name">Your name <span aria-hidden="true">*</span></label>
+                <input id="f-name" name="name" autocomplete="name" required aria-describedby="err-name" />
+                <p class="error" id="err-name" hidden></p>
+              </div>
+              <div class="field" data-field="email">
+                <label for="f-email">Email <span aria-hidden="true">*</span></label>
+                <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="err-email" />
+                <p class="error" id="err-email" hidden></p>
+              </div>
+              <div class="field" data-field="organization">
+                <label for="f-org"><span data-org-label>Company or organization</span> <span class="font-normal text-[var(--color-muted)]">(optional)</span></label>
+                <input id="f-org" name="organization" autocomplete="organization" aria-describedby="hint-org" />
+                <p class="hint" id="hint-org" data-org-hint>Leave blank if the project is for you personally.</p>
+              </div>
+              <div class="field" data-field="website">
+                <label for="f-website">Current website <span class="font-normal text-[var(--color-muted)]">(optional)</span></label>
+                <input id="f-website" name="website" inputmode="url" autocomplete="url" placeholder="example.com" aria-describedby="err-website" />
+                <p class="error" id="err-website" hidden></p>
+              </div>
+            </div>
+            <div class="field mt-5" data-field="message">
+              <label for="f-message">What would you like to build or improve? <span aria-hidden="true">*</span></label>
+              <textarea id="f-message" name="message" rows="6" required aria-describedby="hint-message err-message"></textarea>
+              <p class="hint" id="hint-message">A few sentences is plenty: the problem, the tools you use today and any deadline.</p>
+              <p class="error" id="err-message" hidden></p>
+            </div>
+            <div class="field mt-5 sm:max-w-xs" data-field="timeline">
+              <label for="f-timeline">Timeline <span class="font-normal text-[var(--color-muted)]">(optional)</span></label>
+              <select id="f-timeline" name="timeline"><option value="">Not sure</option><option value="asap">As soon as possible</option><option value="1-3-months">Within 1–3 months</option><option value="3-6-months">Within 3–6 months</option><option value="flexible">Flexible</option></select>
+            </div>
+            <div class="hp" aria-hidden="true"><label for="f-hp">Leave this field empty</label><input id="f-hp" name="hp" tabindex="-1" autocomplete="off" /></div>
+            <div class="field mt-6" data-field="consent">
+              <label class="flex gap-3 items-start !font-normal !text-[var(--color-ink)]"><input type="checkbox" id="consent" name="consent" class="!w-5 !h-5 mt-0.5 shrink-0" aria-describedby="err-consent" /><span>I agree that {COMPANY.name} can use these details to reply to my enquiry. <span aria-hidden="true">*</span></span></label>
+              <p class="error" id="err-consent" hidden></p>
+            </div>
+
+            <div class="mt-8 flex flex-col-reverse sm:flex-row gap-3 justify-between">
+              <button type="button" class="btn btn-secondary" data-back><Icon name="prev" size={18} />Back</button>
+              <button type="submit" class="btn btn-primary" data-submit><span data-submit-label>{LIVE ? 'Send enquiry' : 'Check enquiry (preview)'}</span></button>
+            </div>
+          </fieldset>
+
+          <div class="result" data-result hidden tabindex="-1" role="status" aria-live="polite"></div>
+        </form>
+        <noscript><p class="mt-4 card">This form needs JavaScript to check your details. {COMPANY.email ? <>You can also email <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>.</> : 'Please enable JavaScript to continue.'}</p></noscript>
+      </div>
+
+      <aside class="grid gap-4 content-start" aria-label="About your enquiry">
+        <div class="card">
+          <h2 class="!text-[1.125rem]">What happens next</h2>
+          <ol class="mt-3 grid gap-3 text-[0.9375rem]">
+            <li class="flex gap-3"><span class="n">1</span>We read your enquiry and reply with questions or a suggested next step.</li>
+            <li class="flex gap-3"><span class="n">2</span>If it looks like a fit, we arrange a discovery call with the people who would do the work.</li>
+            <li class="flex gap-3"><span class="n">3</span>You receive a written scope and quote to review. No obligation.</li>
+          </ol>
+        </div>
+        {COMPANY.email && (
+          <div class="card">
+            <h2 class="!text-[1.125rem]">Prefer email?</h2>
+            <a href={`mailto:${COMPANY.email}`} class="mt-2 inline-flex items-center gap-2 font-bold"><Icon name="mail" size={18} />{COMPANY.email}</a>
+          </div>
+        )}
+        <div class="card bg-[var(--color-panel)]">
+          <h2 class="!text-[1.125rem]">How we handle your details</h2>
+          <p class="mt-2 text-[0.9375rem]">We use the information you send only to reply to your enquiry and discuss your project. We do not add you to marketing lists.</p>
+          <p class="mt-2 text-xs text-[var(--color-muted)]">Draft data-handling statement. Owner approval required before live delivery is enabled.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .steps { display: flex; gap: .5rem; }
+  .steps li { display: flex; align-items: center; gap: .5rem; font-size: .875rem; font-weight: 700; color: var(--color-muted); padding: .375rem .75rem .375rem .375rem; border-radius: 999px; background: #fff; border: 1px solid var(--color-line); }
+  .steps li span { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--color-pale); color: var(--color-brand-strong); font-size: .75rem; }
+  .steps li[aria-current="step"] { color: var(--color-heading); border-color: var(--color-brand-strong); }
+  .steps li[aria-current="step"] span { background: var(--color-brand-strong); color: #fff; }
+  .step { margin-top: 1.25rem; background: #fff; border: 1px solid var(--color-line); border-radius: var(--radius-panel); padding: 1.25rem; min-width: 0; }
+  @media (min-width: 640px) { .step { padding: 1.75rem; } }
+  .step-h { font-size: 1.25rem; font-weight: 800; outline: none; }
+  .opt { position: relative; display: block; cursor: pointer; }
+  .opt input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  .opt-box { display: flex; align-items: center; gap: .75rem; height: 100%; padding: 1rem; border-radius: .875rem; border: 2px solid var(--color-line-strong); background: #fff; color: var(--color-brand-strong); }
+  .opt-sm .opt-box { padding: .75rem .875rem; }
+  .opt-box strong { display: block; color: var(--color-heading); font-size: .9875rem; }
+  .opt-box small { display: block; color: var(--color-muted); font-size: .8125rem; font-weight: 500; }
+  .opt input:checked + .opt-box { border-color: var(--color-brand-strong); background: var(--color-pale); box-shadow: inset 0 0 0 1px var(--color-brand-strong); }
+  .opt input:focus-visible + .opt-box { outline: 3px solid var(--color-brand); outline-offset: 2px; }
+  .opt:hover .opt-box { border-color: var(--color-brand); }
+  [data-field][data-invalid] .opt-box { border-color: var(--color-danger); }
+  .err-summary { margin-top: 1rem; border: 2px solid var(--color-danger); border-radius: .875rem; padding: 1rem 1.25rem; background: #fff5f4; }
+  .err-summary a { color: var(--color-danger); font-weight: 600; }
+  .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+  .result { margin-top: 1.25rem; border-radius: var(--radius-panel); padding: 1.5rem; outline: none; }
+  .result[data-state="success"] { background: #e9f7f0; border: 2px solid var(--color-success); }
+  .result[data-state="preview"] { background: #fffaf0; border: 2px solid #e7b45c; }
+  .result[data-state="error"] { background: #fff5f4; border: 2px solid var(--color-danger); }
+  .result pre { white-space: pre-wrap; word-break: break-word; font-size: .8125rem; background: #fff; border: 1px solid var(--color-line); border-radius: .5rem; padding: .75rem; margin-top: .75rem; }
+  .n { display: inline-grid; place-items: center; width: 1.625rem; height: 1.625rem; border-radius: 50%; background: var(--color-pale); color: var(--color-brand-strong); font-weight: 800; font-size: .8125rem; flex-shrink: 0; }
+</style>
+
+<script>
+  import { validateEnquiry, type FieldErrors } from '../lib/enquiry';
+
+  const form = document.querySelector<HTMLFormElement>('[data-enquiry-form]');
+  if (form) {
+    const cfg = JSON.parse(form.querySelector('[data-enquiry-config]')!.textContent || '{}') as { endpoint: string; serviceCategory: Record<string, string>; serviceIds: string[] };
+    const startedAt = Date.now();
+    const steps = Array.from(form.querySelectorAll<HTMLFieldSetElement>('[data-step]'));
+    const stepInd = Array.from(form.querySelectorAll<HTMLElement>('[data-step-ind]'));
+    const summary = form.querySelector<HTMLElement>('[data-error-summary]')!;
+    const summaryList = form.querySelector<HTMLElement>('[data-error-list]')!;
+    const result = form.querySelector<HTMLElement>('[data-result]')!;
+    const submitBtn = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const submitLabel = form.querySelector<HTMLElement>('[data-submit-label]')!;
+    const idleLabel = submitLabel.textContent || '';
+    const fieldIds: Record<string, string> = { audience: 'audience', goal: 'goal', service: 'f-service', name: 'f-name', email: 'f-email', website: 'f-website', message: 'f-message', timeline: 'f-timeline', consent: 'consent' };
+    const STEP1 = ['audience', 'goal', 'service'];
+
+    // Preselect from the URL. Everything stays editable.
+    const params = new URLSearchParams(location.search);
+    const setRadio = (name: string, value: string | null) => {
+      const el = value ? form.querySelector<HTMLInputElement>(`input[name="${name}"][value="${CSS.escape(value)}"]`) : null;
+      if (el) el.checked = true;
+    };
+    const svc = params.get('service');
+    if (svc && cfg.serviceIds.includes(svc)) (form.elements.namedItem('service') as HTMLSelectElement).value = svc;
+    setRadio('audience', params.get('audience'));
+    setRadio('goal', params.get('goal') || (svc ? cfg.serviceCategory[svc] : null));
+
+    const orgLabel = form.querySelector<HTMLElement>('[data-org-label]')!;
+    const orgHint = form.querySelector<HTMLElement>('[data-org-hint]')!;
+    const syncAudience = () => {
+      const a = (form.querySelector<HTMLInputElement>('input[name="audience"]:checked') || {}).value;
+      orgLabel.textContent = a === 'individual' ? 'Company, brand or organization' : 'Company or organization';
+      orgHint.textContent = a === 'individual' ? 'Not needed for personal projects. Add a brand or business name only if you have one.' : 'Leave blank if the project is for you personally.';
+    };
+    form.querySelectorAll('input[name="audience"]').forEach((r) => r.addEventListener('change', syncAudience));
+    syncAudience();
+    // Choosing a service keeps the goal consistent unless the visitor picks otherwise.
+    (form.elements.namedItem('service') as HTMLSelectElement).addEventListener('change', (e: Event) => {
+      const v = (e.target as HTMLSelectElement).value;
+      if (v && cfg.serviceCategory[v]) setRadio('goal', cfg.serviceCategory[v]);
+    });
+
+    const read = () => {
+      const fd = new FormData(form);
+      return {
+        audience: String(fd.get('audience') || ''), goal: String(fd.get('goal') || ''), service: String(fd.get('service') || ''),
+        name: String(fd.get('name') || ''), email: String(fd.get('email') || ''), organization: String(fd.get('organization') || ''),
+        website: String(fd.get('website') || ''), message: String(fd.get('message') || ''), timeline: String(fd.get('timeline') || ''),
+        consent: fd.get('consent') === 'on', hp: String(fd.get('hp') || ''), elapsedMs: Date.now() - startedAt,
+      };
+    };
+
+    const clearErrors = () => {
+      form.querySelectorAll<HTMLElement>('[data-field]').forEach((f) => {
+        f.removeAttribute('data-invalid');
+        f.querySelectorAll('[aria-invalid]').forEach((i) => i.removeAttribute('aria-invalid'));
+      });
+      form.querySelectorAll<HTMLElement>('.error').forEach((e) => { e.hidden = true; e.textContent = ''; });
+      summary.hidden = true; summaryList.innerHTML = '';
+    };
+    const focusTarget = (key: string): HTMLElement | null =>
+      key === 'audience' || key === 'goal' || key === 'consent'
+        ? form.querySelector<HTMLElement>(`input[name="${key}"]:checked`) || form.querySelector<HTMLElement>(`input[name="${key}"]`)
+        : document.getElementById(fieldIds[key]);
+    const showErrors = (errors: FieldErrors) => {
+      clearErrors();
+      const keys = Object.keys(errors) as (keyof FieldErrors)[];
+      if (!keys.length) return;
+      keys.forEach((k) => {
+        const wrap = form.querySelector<HTMLElement>(`[data-field="${k}"]`);
+        wrap?.setAttribute('data-invalid', '');
+        wrap?.querySelectorAll('input:not([type=radio]), select, textarea').forEach((i) => i.setAttribute('aria-invalid', 'true'));
+        const msg = document.getElementById(`err-${k}`);
+        if (msg) { msg.textContent = errors[k]!; msg.hidden = false; }
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = `#${focusTarget(k)?.id || ''}`;
+        a.textContent = errors[k]!;
+        a.addEventListener('click', (e) => { e.preventDefault(); focusTarget(k)?.focus(); });
+        li.append(a); summaryList.append(li);
+      });
+      summary.hidden = false;
+      summary.focus();
+    };
+
+    const goStep = (n: number) => {
+      steps.forEach((s) => (s.hidden = s.dataset.step !== String(n)));
+      stepInd.forEach((s) => (s.dataset.stepInd === String(n) ? s.setAttribute('aria-current', 'step') : s.removeAttribute('aria-current')));
+      if (n === 2) {
+        const v = read();
+        const goalText = form.querySelector<HTMLInputElement>('input[name="goal"]:checked')?.closest('label')?.querySelector('strong')?.textContent;
+        const svcSel = form.elements.namedItem('service') as HTMLSelectElement;
+        const svcText = svcSel.value ? svcSel.selectedOptions[0].textContent : '';
+        form.querySelector('[data-choice-summary]')!.textContent = `${v.audience === 'individual' ? 'For myself' : 'For my business or organization'} · ${goalText}${svcText ? ` · ${svcText}` : ''}. Use Back to change.`;
+      }
+      steps.find((s) => !s.hidden)?.querySelector<HTMLElement>('[data-step-heading]')?.focus();
+    };
+
+    form.querySelector('[data-next]')!.addEventListener('click', () => {
+      const r = validateEnquiry({ ...read(), name: 'xx', email: 'step1@example.com', message: 'x'.repeat(20), consent: true, elapsedMs: 99999, hp: '' }, cfg.serviceIds);
+      const errs = r.ok ? {} : Object.fromEntries(Object.entries(r.errors).filter(([k]) => STEP1.includes(k)));
+      if (Object.keys(errs).length) { showErrors(errs); return; }
+      clearErrors(); goStep(2);
+    });
+    form.querySelector('[data-back]')!.addEventListener('click', () => { clearErrors(); goStep(1); });
+
+    const setPending = (p: boolean) => {
+      submitBtn.disabled = p;
+      form.setAttribute('aria-busy', String(p));
+      submitLabel.textContent = p ? 'Sending…' : idleLabel;
+    };
+    const showResult = (state: 'success' | 'preview' | 'error', html: string) => {
+      result.dataset.state = state;
+      result.innerHTML = html;
+      result.hidden = false;
+      result.focus();
+      result.querySelector('[data-retry]')?.addEventListener('click', () => { result.hidden = true; submit(); });
+    };
+    const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+
+    async function submit() {
+      const r = validateEnquiry({ ...read(), elapsedMs: undefined }, cfg.serviceIds);
+      if (!r.ok) {
+        if (r.spam) { showResult('error', '<h2 class="!text-[1.125rem]">We could not send this enquiry</h2><p class="mt-1">Please wait a moment and try again.</p><button type="button" class="btn btn-secondary mt-3" data-retry>Try again</button>'); return; }
+        const firstStep1 = Object.keys(r.errors).some((k) => STEP1.includes(k));
+        if (firstStep1) goStep(1);
+        showErrors(r.errors);
+        return;
+      }
+      clearErrors();
+      if (!cfg.endpoint) {
+        showResult('preview', `<h2 class="!text-[1.125rem]">Preview only: this enquiry was not sent</h2><p class="mt-1">Your details passed validation, but enquiry delivery is not configured on this build, so Northstar has <strong>not</strong> received anything.</p><p class="mt-2 text-sm">Validated data that a configured delivery adapter would receive:</p><pre>${esc(JSON.stringify(r.data, null, 2))}</pre>`);
+        return;
+      }
+      setPending(true);
+      try {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 15000);
+        const res = await fetch(cfg.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...r.data, consent: true, hp: '', elapsedMs: Date.now() - startedAt }), signal: ctrl.signal });
+        clearTimeout(t);
+        if (res.ok) {
+          steps.forEach((s) => (s.hidden = true));
+          showResult('success', `<h2 class="!text-[1.125rem]">Thank you, your enquiry has been sent</h2><p class="mt-1">We will reply to ${esc(r.data.email)} with questions or next steps.</p>`);
+          return;
+        }
+        if (res.status === 422) {
+          const body = await res.json().catch(() => ({}));
+          if (body && body.errors) { showErrors(body.errors); return; }
+        }
+        throw new Error(`HTTP ${res.status}`);
+      } catch {
+        showResult('error', '<h2 class="!text-[1.125rem]">Your enquiry was not sent</h2><p class="mt-1">Something went wrong on our side or with the connection. Your details are still in the form.</p><button type="button" class="btn btn-primary mt-3" data-retry>Try again</button>');
+      } finally {
+        setPending(false);
+      }
+    }
+    form.addEventListener('submit', (e) => { e.preventDefault(); if (!submitBtn.disabled) submit(); });
+  }
+</script>

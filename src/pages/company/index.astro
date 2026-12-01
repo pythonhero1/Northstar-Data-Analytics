@@ -1,0 +1,107 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import EnquiryBand from '../../components/EnquiryBand.astro';
+import { DELIVERY_STEPS } from '../../lib/process';
+import { getCatalog, categoryUrl, COMPANY } from '../../lib/site';
+import { getCollection } from 'astro:content';
+const { categories } = await getCatalog();
+const approvedWork = await getCollection('caseStudies');
+const capabilities = [
+  { icon: 'layout', title: 'Web and commerce engineering', body: 'Information architecture, design systems, CMS and store builds, migrations and conversion measurement.' },
+  { icon: 'code', title: 'Application and integration development', body: 'Web and mobile applications, portals, internal tools, APIs and data synchronization.' },
+  { icon: 'spark', title: 'Automation and applied AI', body: 'Workflow automation, document processing, retrieval-based assistants and evaluation of AI output.' },
+  { icon: 'chart', title: 'Data and analytics', body: 'Pipelines, metric definitions, dashboards, reporting automation and marketing measurement.' },
+  { icon: 'cloud', title: 'Cloud operations and support', body: 'Hosting, deployment pipelines, maintenance, performance and security hardening.' },
+  { icon: 'compass', title: 'Discovery and delivery management', body: 'Workflow mapping, written scopes, acceptance criteria and structured handover.' },
+];
+const commitments = [
+  ['Direct contact', 'You talk to the people doing the work at discovery, during reviews and at handover.'],
+  ['Written scope before work', 'Deliverables, exclusions and price are agreed in writing before we start.'],
+  ['Your accounts, your code', 'Platforms, repositories and subscriptions are set up in your name or transferred at handover.'],
+  ['Plain-language decisions', 'Trade-offs are explained so you can make informed choices about platforms and tools.'],
+  ['Evidence before claims', 'We publish outcomes only when the client has confirmed them, and describe sample figures as illustrative.'],
+  ['Support on your terms', 'Ongoing support is optional, with scope and response expectations written down.'],
+];
+---
+<BaseLayout title="About Northstar" description={`${COMPANY.name} is a delivery team building websites, software, automation and analytics for businesses and individual clients, working directly with clients from discovery to handover.`} crumbs={[{ label: 'Company', href: '/company' }]}>
+  <PageHero eyebrow="About Northstar" title="A delivery team that connects how you win work with how you do it" lede={`${COMPANY.name} builds websites, online stores, custom software, AI-assisted workflows and reporting for businesses and individual clients. We work with clients directly and hand over systems they own and understand.`}>
+    <Fragment slot="actions">
+      <a href="/contact" class="btn btn-primary">Discuss Your Project</a>
+      <a href="/company/how-we-work" class="btn btn-secondary">How we work</a>
+    </Fragment>
+  </PageHero>
+
+  <section class="section" aria-labelledby="mission-h">
+    <div class="container-ns grid gap-10 lg:grid-cols-2">
+      <div>
+        <p class="eyebrow">Mission</p>
+        <h2 id="mission-h" class="mt-2">Make useful digital systems accessible to every kind of client</h2>
+      </div>
+      <div class="grid gap-4 text-[1.0625rem]">
+        <p>Many businesses and independent professionals end up with a website in one place, customer records in another and reports in a spreadsheet. Each tool works on its own, but the connections between them are manual.</p>
+        <p>Northstar exists to close those gaps. We look at the path from first enquiry to delivered work and measured results, then build the website, software, automation or reporting that makes that path smoother.</p>
+        <p>We work with organizations of different sizes and with individuals commissioning personal or professional projects. Everyone gets the same direct process, written scope and handover.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-panel" aria-labelledby="cap-h">
+    <div class="container-ns">
+      <p class="eyebrow">Team capabilities</p>
+      <h2 id="cap-h" class="mt-2">What the team brings to a project</h2>
+      <p class="lede mt-3">Projects are staffed from these capability areas according to scope. You meet the people working on your project during the engagement.</p>
+      <div class="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {capabilities.map((c) => (
+          <div class="card"><span class="icon-tile"><Icon name={c.icon} /></span><h3 class="mt-4 !text-[1.125rem]">{c.title}</h3><p class="mt-1.5 text-[0.9375rem]">{c.body}</p></div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="proc-h">
+    <div class="container-ns">
+      <p class="eyebrow">Delivery process</p>
+      <h2 id="proc-h" class="mt-2">From discovery to ongoing support</h2>
+      <ol class="mt-8 grid gap-4 md:grid-cols-5">
+        {DELIVERY_STEPS.map((s, i) => <li class="card !p-5"><span class="text-sm font-extrabold text-[var(--color-brand-strong)]">0{i + 1}</span><h3 class="mt-1 !text-[1.0625rem]">{s.title}</h3><p class="mt-1.5 text-[0.9375rem]">{s.short}</p></li>)}
+      </ol>
+      <a href="/company/how-we-work" class="btn btn-ghost mt-4">Read the full process <Icon name="arrow" size={18} /></a>
+    </div>
+  </section>
+
+  <section class="section section-pale" aria-labelledby="own-h">
+    <div class="container-ns grid gap-10 lg:grid-cols-2">
+      <div>
+        <p class="eyebrow">Technical ownership</p>
+        <h2 id="own-h" class="mt-2">You own what we build</h2>
+        <p class="mt-4">Domains, hosting, platform subscriptions, cloud accounts and code repositories are created in your name or transferred to you at handover. Credentials are stored in your systems, not ours. Documentation covers how the system is deployed, how data flows and how to make common changes.</p>
+        <h3 class="mt-8">Ongoing support</h3>
+        <p class="mt-2">After launch you can manage the system yourself, bring in another provider using our documentation, or choose a Northstar support plan covering updates, monitoring and improvements. <a href={categoryUrl('cloud-support')}>Cloud &amp; Support services</a>.</p>
+      </div>
+      <div class="card">
+        <h3>Practical delivery commitments</h3>
+        <ul class="mt-4 grid gap-4">
+          {commitments.map(([t, b]) => <li class="flex gap-3"><Icon name="checkcircle" size={20} class="mt-0.5 text-[var(--color-success)]" /><div><p class="font-bold text-[var(--color-heading)]">{t}</p><p class="text-[0.9375rem]">{b}</p></div></li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="work-h">
+    <div class="container-ns">
+      <p class="eyebrow">Selected work</p>
+      <h2 id="work-h" class="mt-2">Approved work</h2>
+      {approvedWork.length > 0 ? (
+        <ul class="mt-6 grid gap-4 md:grid-cols-3">{approvedWork.slice(0, 3).map((c) => <li class="card"><a href={`/case-studies/${c.id}`} class="font-bold">{c.data.title}</a><p class="mt-1 text-sm">{c.data.summary}</p></li>)}</ul>
+      ) : (
+        <p class="mt-3 max-w-2xl">Case studies are being prepared with client approval and will be published in the <a href="/case-studies">case study library</a>. During discovery we can talk through relevant past work in more detail.</p>
+      )}
+      <h3 class="mt-10">What we build</h3>
+      <ul class="mt-4 flex flex-wrap gap-2">{categories.map((c) => <li><a href={categoryUrl(c.id)} class="chip hover:underline"><Icon name={c.data.icon} size={16} />{c.data.title}</a></li>)}</ul>
+    </div>
+  </section>
+
+  <EnquiryBand heading="Work with Northstar" />
+</BaseLayout>

@@ -1,0 +1,34 @@
+{
+  "name": "northstar-data-analytics",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "engines": {
+    "node": ">=20.3.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "check": "astro check",
+    "build": "astro build",
+    "preview": "astro preview --port 4321",
+    "verify": "node scripts/verify-site.mjs",
+    "test:e2e": "playwright test",
+    "kit": "python3 tools/check-kit.py",
+    "build:test-live": "PUBLIC_ENQUIRY_ENDPOINT=http://localhost:4399/enquiry PUBLIC_DATA_HANDLING_APPROVED=true astro build --outDir dist-live",
+    "mock:enquiry": "node scripts/mock-enquiry-server.mjs",
+    "qa": "astro check && astro build && node scripts/verify-site.mjs && npm run build:test-live && playwright test"
+  },
+  "dependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/sitemap": "^3.7.6",
+    "@fontsource-variable/inter": "^5.3.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^5.18.2",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.1"
+  }
+}

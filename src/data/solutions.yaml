@@ -1,0 +1,382 @@
+- id: lead-intake-routing
+  title: Lead Intake & Routing
+  order: 1
+  icon: inbox
+  headline: Every enquiry captured, qualified and with the right person within minutes
+  summary: Capture enquiries from forms, email and chat, deduplicate them, qualify them and route them to the right person or team.
+  friction: Enquiries arrive through website forms, email, phone notes and chat. Some go to a shared inbox nobody owns, some are duplicates of existing contacts, and response times depend on who happens to notice. Good leads cool off while the team catches up.
+  whoExperiences:
+    - Sales and front-desk teams sorting a shared inbox
+    - Partners in professional firms who receive enquiries outside their practice area
+    - Independent professionals juggling enquiries from several channels
+  inputs: [Website form submissions, Inbound emails, Chat transcripts, Campaign and source data]
+  outputs: [CRM contact and deal records, Assigned owner and task, Instant acknowledgement to the enquirer, Source data for reporting]
+  workflow:
+    - label: Capture
+      detail: Forms and inbox parsing collect enquiry details and source.
+    - label: Deduplicate
+      detail: Match against existing contacts and companies in the CRM.
+    - label: Qualify
+      detail: Rules or AI classification by service, budget, location and urgency.
+    - label: Route
+      detail: Assign to the right person or queue and notify them.
+    - label: Review exceptions
+      detail: Unclear or high-value enquiries flagged for a person to check.
+      human: true
+  checks:
+    - Duplicate detection before new records are created
+    - Required fields and spam filtering at capture
+    - Fallback owner when no routing rule matches
+    - Response-time alert if an enquiry is not picked up
+  implementation:
+    - title: Map sources and rules
+      body: List every entry point and agree how enquiries should be assigned.
+    - title: Connect capture to CRM
+      body: Build form and inbox integrations with source fields.
+    - title: Add qualification and routing
+      body: Rules first, AI classification where text needs interpreting.
+    - title: Measure
+      body: Report on volumes, response times and conversion by source.
+  measures: [Time to first response, Enquiries without an owner, Duplicate rate, Conversion rate by source]
+  services: [n8n-workflow-automation, api-integrations, business-website-development, ai-agents, sales-marketing-analytics]
+  industries: [professional-services, real-estate-property, saas-technology]
+  cta: Fix your lead intake
+
+- id: customer-self-service
+  title: Customer Self-Service
+  order: 2
+  icon: users
+  headline: Let customers find answers and check status without waiting for your team
+  summary: Portals, help centres and assistants that let customers track orders, manage accounts and get answers on their own.
+  friction: Support teams spend much of their day answering where-is-my-order and how-do-I questions. Customers wait in queues for information that already exists in your systems, and staff have less time for issues that genuinely need them.
+  whoExperiences:
+    - Support teams handling repeat questions
+    - Customers who want answers outside business hours
+    - Account managers fielding status requests
+  inputs: [Order and account data, Help articles and product documentation, Support ticket history]
+  outputs: [Self-service status pages, Grounded answers with sources, Tickets only for unresolved issues]
+  workflow:
+    - label: Customer signs in
+      detail: Secure access to their account or orders.
+    - label: Status lookup
+      detail: Live data pulled from your order or project system.
+    - label: Answer questions
+      detail: Knowledge assistant answers from approved help content.
+    - label: Escalate
+      detail: Unresolved questions become tickets with context attached.
+      human: true
+  checks:
+    - Customers only see their own records
+    - Answers cite approved sources or decline
+    - Clear route to a person at every step
+  implementation:
+    - title: Find the repeat questions
+      body: Analyse tickets to see what customers ask most.
+    - title: Expose status
+      body: Build portal or status pages on your existing data.
+    - title: Add answers
+      body: Knowledge assistant over approved content.
+    - title: Measure deflection
+      body: Track resolved-without-ticket rates and satisfaction.
+  measures: [Share of questions resolved without a ticket, Ticket volume per order, Time to resolution, Customer satisfaction]
+  services: [client-portals, ai-knowledge-assistants, web-applications, api-integrations]
+  industries: [saas-technology, ecommerce-retail, education-training]
+  cta: Plan customer self-service
+
+- id: invoice-processing
+  title: Invoice Processing
+  order: 3
+  icon: receipt
+  headline: Supplier invoices extracted, checked and queued for approval automatically
+  summary: Capture invoices from email, extract the data, validate it and route it for approval before posting to accounting.
+  friction: Invoices arrive as PDFs and photos in different layouts. Someone keys in each supplier, amount and line item, chases approvals by email and hopes nothing is paid twice.
+  whoExperiences:
+    - Finance and bookkeeping staff
+    - Operations managers approving spend
+    - Self-employed professionals managing receipts
+  inputs: [Invoice emails and attachments, Supplier list, Purchase orders, Approval rules]
+  outputs: [Validated invoice records, Approval requests, Accounting system entries, Exception queue]
+  workflow:
+    - label: Intake
+      detail: Invoices collected from a dedicated inbox or upload.
+    - label: Extract
+      detail: Supplier, dates, totals and line items read from the document.
+    - label: Validate
+      detail: Check supplier, totals, tax and duplicates.
+    - label: Approve
+      detail: Route to the right approver by amount and cost centre.
+      human: true
+    - label: Post
+      detail: Create the bill in the accounting system.
+  checks:
+    - Duplicate invoice detection
+    - Totals and tax recalculated
+    - Low-confidence fields sent to review
+    - Approval limits enforced
+  implementation:
+    - title: Collect samples
+      body: Gather representative invoices from main suppliers.
+    - title: Build extraction
+      body: Configure extraction and measure accuracy.
+    - title: Add review and approval
+      body: Exception queue and approval routing.
+    - title: Connect accounting
+      body: Post approved invoices and reconcile.
+  measures: [Processing time per invoice, Share needing manual correction, Late payment occurrences, Duplicate payments prevented]
+  services: [intelligent-document-processing, n8n-workflow-automation, api-integrations]
+  industries: [professional-services, industrial-field-services, ecommerce-retail]
+  cta: Automate invoice processing
+
+- id: approval-workflows
+  title: Approval Workflows
+  order: 4
+  icon: checkcircle
+  headline: Approvals that move without chasing, with a record of who agreed what
+  summary: Structured requests, routing rules, reminders and audit trails for purchases, discounts, content, leave or changes.
+  friction: Approvals happen in email threads and chat messages. Requests stall when an approver is away, nobody knows the status and there is no record of who approved what or why.
+  whoExperiences:
+    - Managers who approve spend, discounts or changes
+    - Staff waiting for decisions
+    - Finance and compliance teams needing an audit trail
+  inputs: [Request forms, Approval rules and limits, Approver directory]
+  outputs: [Decisions with timestamps, Notifications to requesters, Audit log, Updates to downstream systems]
+  workflow:
+    - label: Request
+      detail: Structured form with required information.
+    - label: Route
+      detail: Rules choose approvers by type and value.
+    - label: Decide
+      detail: Approve, reject or ask for changes from email or chat.
+      human: true
+    - label: Act
+      detail: Update systems and notify the requester.
+    - label: Record
+      detail: Decision stored with history.
+  checks:
+    - Delegation when approvers are unavailable
+    - Reminders and escalation on overdue requests
+    - Complete audit history
+  implementation:
+    - title: Document approval rules
+      body: Who approves what, at what limits.
+    - title: Build request and routing
+      body: Forms, rules and notifications.
+    - title: Connect systems
+      body: Update downstream tools on approval.
+    - title: Report
+      body: Cycle times and bottlenecks.
+  measures: [Approval cycle time, Overdue requests, Requests returned for missing information]
+  services: [internal-business-tools, n8n-workflow-automation, web-applications, intelligent-document-processing]
+  industries: [professional-services, industrial-field-services, education-training]
+  cta: Streamline approvals
+
+- id: internal-knowledge-search
+  title: Internal Knowledge Search
+  order: 5
+  icon: search
+  headline: Find the right policy, procedure or answer in seconds
+  summary: Search and AI answers across your documents, wikis and drives, with permissions respected and sources cited.
+  friction: Knowledge lives in shared drives, wikis, old emails and people's heads. New staff ask the same questions, experienced staff get interrupted, and outdated documents get used by mistake.
+  whoExperiences:
+    - New starters learning procedures
+    - Experienced staff interrupted with questions
+    - Teams maintaining policies and manuals
+  inputs: [Policies and procedures, Wiki pages, Shared drive documents, Approved past answers]
+  outputs: [Answers with source links, Search results respecting permissions, Gaps report for missing content]
+  workflow:
+    - label: Sync sources
+      detail: Approved documents indexed on a schedule.
+    - label: Ask
+      detail: Staff ask in chat or a search page.
+    - label: Retrieve and answer
+      detail: Relevant passages found and summarized with citations.
+    - label: Flag gaps
+      detail: Unanswered questions sent to content owners.
+      human: true
+  checks:
+    - Permissions mirrored from source systems
+    - Outdated documents excluded or labeled
+    - Declines when sources do not cover a question
+  implementation:
+    - title: Choose sources
+      body: Agree approved content and owners.
+    - title: Index and test
+      body: Build retrieval and test with real questions.
+    - title: Deploy
+      body: Add to chat tools or intranet.
+    - title: Maintain
+      body: Review gaps and update content.
+  measures: [Questions answered with sources, Time to find information, Repeat questions to subject experts]
+  services: [ai-knowledge-assistants, ai-agents, ai-product-development]
+  industries: [professional-services, saas-technology, education-training]
+  cta: Plan knowledge search
+
+- id: crm-system-integration
+  title: CRM System Integration
+  order: 6
+  icon: link
+  headline: Your CRM in sync with your website, store, billing and delivery tools
+  summary: Connect your CRM to the systems around it so customer records, deals and activity stay accurate without re-keying.
+  friction: The CRM is only as good as its data. When orders, invoices and projects live elsewhere, sales sees an incomplete picture, records go stale and reports cannot be trusted.
+  whoExperiences:
+    - Sales teams working from incomplete records
+    - Operations re-keying won deals into delivery tools
+    - Leaders who do not trust CRM reports
+  inputs: [Website and form data, Orders and invoices, Project and support records]
+  outputs: [Complete customer timeline, Deals linked to revenue, Automatic project creation on win]
+  workflow:
+    - label: Map records
+      detail: Agree which system owns each field.
+    - label: Sync in
+      detail: Orders, invoices and tickets attached to contacts.
+    - label: Sync out
+      detail: Won deals create projects and billing records.
+    - label: Reconcile
+      detail: Conflicts and failures flagged for review.
+      human: true
+  checks:
+    - Single owner per field
+    - Matching rules for contacts and companies
+    - Retry and alert on sync failures
+  implementation:
+    - title: Audit data
+      body: Review CRM fields and data quality.
+    - title: Design sync
+      body: Field ownership and triggers.
+    - title: Build
+      body: Integrations with monitoring.
+    - title: Clean and backfill
+      body: Deduplicate and load history.
+  measures: [Duplicate records, Records missing key fields, Time from won deal to project start]
+  services: [api-integrations, data-integration-pipelines, n8n-workflow-automation, legacy-modernization]
+  industries: [saas-technology, professional-services, real-estate-property]
+  cta: Connect your CRM
+
+- id: sales-inventory-reporting
+  title: Sales & Inventory Reporting
+  order: 7
+  icon: boxes
+  headline: Sales and stock in one view, so you reorder before you run out
+  summary: Combine store, marketplace and inventory data into reports that show sell-through, stock cover and margin by product.
+  friction: Sales live in the store, marketplaces in separate dashboards and stock in a spreadsheet or warehouse system. Reorders rely on gut feel, best sellers go out of stock and slow movers tie up cash.
+  whoExperiences:
+    - E-commerce managers and buyers
+    - Operations staff managing stock
+    - Founders and makers running small stores
+  inputs: [Store orders, Marketplace sales, Inventory levels, Product costs, Supplier lead times]
+  outputs: [Sell-through and stock cover by product, Reorder alerts, Margin reports, Weekly trading summary]
+  workflow:
+    - label: Collect
+      detail: Orders and stock pulled from each channel.
+    - label: Combine
+      detail: Products matched across channels by SKU.
+    - label: Calculate
+      detail: Sell-through, cover and margin computed.
+    - label: Alert and report
+      detail: Reorder alerts and weekly summaries sent.
+    - label: Review buys
+      detail: Buyer confirms reorder quantities.
+      human: true
+  checks:
+    - SKU matching across channels
+    - Stock count reconciliation
+    - Missing cost data flagged
+  implementation:
+    - title: Source audit
+      body: Channels, SKUs and stock systems.
+    - title: Pipeline
+      body: Combine data on a schedule.
+    - title: Reports
+      body: Dashboards and alerts.
+    - title: Routine
+      body: Weekly trading review using the reports.
+  measures: [Stock-outs on top products, Weeks of cover, Margin by product, Time spent preparing trading reports]
+  services: [data-integration-pipelines, business-intelligence-dashboards, automated-reporting, shopify-development]
+  industries: [ecommerce-retail, industrial-field-services]
+  cta: Plan sales & inventory reporting
+
+- id: client-onboarding
+  title: Client Onboarding
+  order: 8
+  icon: userplus
+  headline: New clients onboarded consistently, with nothing left in someone's inbox
+  summary: A structured onboarding flow covering agreements, information requests, document collection, account setup and welcome steps.
+  friction: Each new client gets a slightly different onboarding depending on who handles it. Documents are requested by email, chased manually and stored in different places, and the first weeks feel disorganized to the client.
+  whoExperiences:
+    - Account managers and coordinators
+    - Clients providing documents and information
+    - Independent professionals onboarding clients alone
+  inputs: [Signed proposal or deal, Client information form, Required documents checklist]
+  outputs: [Client record and workspace, Completed checklist, Welcome sequence, Kick-off scheduled]
+  workflow:
+    - label: Trigger
+      detail: Deal won or proposal signed.
+    - label: Collect
+      detail: Client completes a form and uploads documents.
+    - label: Set up
+      detail: Accounts, folders and project created automatically.
+    - label: Check
+      detail: Coordinator reviews completeness.
+      human: true
+    - label: Welcome
+      detail: Kick-off booked and welcome information sent.
+  checks:
+    - Required documents tracked per client type
+    - Reminders for missing items
+    - Secure document storage
+  implementation:
+    - title: Map steps
+      body: Current onboarding checklist and variations.
+    - title: Build forms and portal
+      body: Client-facing collection.
+    - title: Automate setup
+      body: Accounts and workspaces created on trigger.
+    - title: Refine
+      body: Collect client feedback and adjust.
+  measures: [Time from signature to kick-off, Missing documents at kick-off, Coordinator hours per onboarding]
+  services: [client-portals, n8n-workflow-automation, business-website-development, api-integrations]
+  industries: [professional-services, education-training, real-estate-property]
+  cta: Improve client onboarding
+
+- id: field-service-operations
+  title: Field Service Operations
+  order: 9
+  icon: truck
+  headline: Jobs scheduled, completed and invoiced without paperwork going missing
+  summary: Scheduling, mobile job sheets, photo and signature capture, and automatic invoicing for teams working on site.
+  friction: Jobs are booked by phone, scheduled on a whiteboard and recorded on paper. Details get lost between office and site, revisits happen because information was missing and invoices go out days late.
+  whoExperiences:
+    - Schedulers and office coordinators
+    - Technicians and site crews
+    - Owners chasing late invoices
+  inputs: [Job requests, Technician availability, Customer and site details, Parts and materials]
+  outputs: [Daily job schedules, Completed job sheets with photos and signatures, Invoices, Operational metrics]
+  workflow:
+    - label: Book
+      detail: Job requested by customer or office.
+    - label: Schedule
+      detail: Assigned by skill, location and availability.
+    - label: Complete on site
+      detail: Mobile job sheet with photos, notes and signature.
+    - label: Review
+      detail: Office checks completed jobs.
+      human: true
+    - label: Invoice
+      detail: Invoice generated and sent.
+  checks:
+    - Required photos and fields before completion
+    - Offline capture with sync
+    - Revisit flags and reasons
+  implementation:
+    - title: Review current process
+      body: Booking to invoice, with paperwork collected.
+    - title: Choose platform or build
+      body: Configure a field service tool or build a focused app.
+    - title: Integrate
+      body: Connect to accounting and CRM.
+    - title: Measure
+      body: Track completion, revisits and invoice lag.
+  measures: [Jobs completed per day, Revisit rate, Days from completion to invoice, Jobs missing information]
+  services: [mobile-applications, internal-business-tools, operational-analytics, api-integrations]
+  industries: [industrial-field-services, real-estate-property]
+  cta: Modernize field operations

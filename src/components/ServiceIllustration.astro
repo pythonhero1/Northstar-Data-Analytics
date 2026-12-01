@@ -1,0 +1,246 @@
+---
+/**
+ * Original task-specific illustrations for detail pages. Diagram text is HTML;
+ * connectors are decorative SVG. Motion is CSS-only and settles to a complete
+ * stable state under prefers-reduced-motion.
+ */
+import Icon from './Icon.astro';
+interface Props { kind: string; caption: string }
+const { kind, caption } = Astro.props;
+
+type Fam = 'browser' | 'store' | 'redirects' | 'states' | 'flow' | 'knowledge' | 'lanes' | 'data' | 'ops';
+const family: Record<string, Fam> = {
+  'site-build': 'browser', 'cms-blocks': 'browser', 'redesign-compare': 'browser',
+  'store-catalog': 'store',
+  'redirect-map': 'redirects', 'platform-move': 'redirects',
+  'app-screens': 'states', 'mobile-device': 'states', 'portal-states': 'states', 'internal-table': 'states',
+  'api-sync': 'flow', 'legacy-bridge': 'flow', 'workflow-nodes': 'flow', 'agent-loop': 'flow', 'ai-product': 'flow',
+  'knowledge-search': 'knowledge',
+  'document-lanes': 'lanes',
+  dashboard: 'data', pipeline: 'data', 'report-schedule': 'data', funnel: 'data', 'ops-board': 'data',
+  'cloud-deploy': 'ops', 'maintenance-cycle': 'ops', 'performance-gauge': 'ops', 'security-layers': 'ops',
+};
+const fam = family[kind] ?? 'flow';
+
+const redirectRows = kind === 'platform-move'
+  ? [['/products/linen-throw', '/products/linen-throw', 'Product'], ['/product-category/bedding', '/collections/bedding', 'Collection'], ['/shop/?color=sage', '/collections/all?filter=sage', 'Filter'], ['/my-account', '/account', 'Account']]
+  : [['/blog/post-title-12ab', '/blog/post-title', 'Post'], ['/services-1', '/services/consulting', 'Page'], ['/book-online', '/book', 'Booking'], ['/copy-of-about', '/about', 'Page']];
+
+const flows: Record<string, { nodes: [string, string][]; note: string }> = {
+  'api-sync': { nodes: [['globe', 'Website order'], ['plug', 'Integration'], ['users', 'CRM contact'], ['receipt', 'Accounting invoice']], note: 'Retries and alerts on failure' },
+  'legacy-bridge': { nodes: [['server', 'Legacy database'], ['layers', 'Sync layer'], ['window', 'New web module'], ['checkcircle', 'Reconciled']], note: 'Old and new run in parallel' },
+  'workflow-nodes': { nodes: [['inbox', 'Form submitted'], ['workflow', 'n8n: classify'], ['users', 'CRM record'], ['mail', 'Team notified']], note: 'Error branch sends an alert' },
+  'agent-loop': { nodes: [['mail', 'Support email'], ['bot', 'Agent: look up order'], ['pen', 'Draft reply'], ['checkcircle', 'Person approves']], note: 'High-impact actions need approval' },
+  'ai-product': { nodes: [['user', 'User request'], ['shield', 'Input checks'], ['cube', 'Model + context'], ['gauge', 'Quality and cost log']], note: 'Evaluated against a test set' },
+};
+const flow = flows[kind] ?? flows['api-sync'];
+
+const statesCfg: Record<string, { title: string; rows: [string, string][] }> = {
+  'portal-states': { title: 'Client portal', rows: [['Awaiting documents', 'amber'], ['In review', 'brand'], ['Approved', 'success']] },
+  'app-screens': { title: 'Booking app', rows: [['Request received', 'brand'], ['Scheduled', 'brand'], ['Confirmed', 'success']] },
+  'mobile-device': { title: 'Job sheet', rows: [['On site', 'brand'], ['Photos captured (3)', 'brand'], ['Signed off', 'success']] },
+  'internal-table': { title: 'Job tracker', rows: [['J-1042 · Scheduled', 'brand'], ['J-1043 · Overdue', 'amber'], ['J-1044 · Invoiced', 'success']] },
+};
+const states = statesCfg[kind] ?? statesCfg['app-screens'];
+
+const dataCfg: Record<string, { sources: string[]; out: string }> = {
+  dashboard: { sources: ['CRM', 'Store', 'Accounting'], out: 'Weekly performance' },
+  pipeline: { sources: ['Store API', 'Ads export', 'Stock sheet'], out: 'Modelled tables' },
+  'report-schedule': { sources: ['CRM', 'Sheets'], out: 'Monday 08:00 report' },
+  funnel: { sources: ['Analytics', 'Ads', 'CRM'], out: 'Visit → revenue funnel' },
+  'ops-board': { sources: ['Job system', 'Inventory'], out: 'Daily operations' },
+};
+const data = dataCfg[kind] ?? dataCfg.dashboard;
+
+const opsCfg: Record<string, { title: string; items: string[] }> = {
+  'cloud-deploy': { title: 'Deploy pipeline', items: ['Build', 'Tests', 'Staging', 'Production'] },
+  'maintenance-cycle': { title: 'Monthly care log', items: ['Backups verified', 'Updates applied', 'Forms tested', 'Uptime reviewed'] },
+  'performance-gauge': { title: 'Speed fixes', items: ['Images resized', 'Fonts preloaded', 'Scripts deferred', 'Cache tuned'] },
+  'security-layers': { title: 'Hardening checklist', items: ['MFA on admin', 'Plugins current', 'Admin URL protected', 'Restore tested'] },
+};
+const ops = opsCfg[kind] ?? opsCfg['cloud-deploy'];
+const tone: Record<string, string> = { brand: 'bg-[#e6f0fd] text-[#0f3f82]', amber: 'bg-[#fff1da] text-[#7a4600]', success: 'bg-[#e2f4ec] text-[#0b5537]' };
+---
+<figure class="illus" data-kind={kind}>
+  <div class="illus-frame">
+    <span class="illustrative absolute top-3 right-3 z-10">Illustrative</span>
+
+    {fam === 'browser' && (
+      <div class="grid gap-3">
+        <div class="mini-browser">
+          <div class="mb-bar"><i></i><i></i><i></i><span>yourbusiness.com/services</span></div>
+          <div class="p-4 grid gap-3">
+            <div class="h-3 w-2/3 rounded bg-[#cfe0f7]"></div>
+            <div class="h-2 w-5/6 rounded bg-[#e3ebf5]"></div>
+            {kind === 'redesign-compare' ? (
+              <div class="grid grid-cols-3 gap-2 text-[11px] font-bold">
+                <span class="tagc bg-[#e2f4ec] text-[#0b5537]">Keep · 18</span><span class="tagc bg-[#e6f0fd] text-[#0f3f82]">Merge · 7</span><span class="tagc bg-[#fff1da] text-[#7a4600]">Retire · 5</span>
+              </div>
+            ) : kind === 'cms-blocks' ? (
+              <div class="grid grid-cols-3 gap-2">{['Hero', 'Services', 'Form'].map((b, i) => <span class="block-chip" style={`animation-delay:${i * .5}s`}>{b} block</span>)}</div>
+            ) : (
+              <div class="grid grid-cols-2 gap-2"><div class="h-12 rounded-lg bg-[#eef5fe]"></div><div class="h-12 rounded-lg bg-[#eef5fe]"></div></div>
+            )}
+            <div class="rounded-lg border border-[var(--color-line)] p-3 grid gap-2">
+              <span class="text-[11px] font-bold text-[var(--color-heading)]">Request a quote</span>
+              <div class="h-2.5 rounded bg-[#e3ebf5]"></div><div class="h-2.5 w-3/4 rounded bg-[#e3ebf5]"></div>
+              <span class="self-start rounded-full bg-[#175bb5] px-3 py-1 text-[10px] font-bold text-white">Send</span>
+            </div>
+          </div>
+        </div>
+        <div class="toast"><Icon name="checkcircle" size={18} class="text-[var(--color-success)]" /><span><strong>Enquiry captured</strong> · source: organic search → CRM</span></div>
+      </div>
+    )}
+
+    {fam === 'store' && (
+      <div class="grid gap-3 sm:grid-cols-[1.4fr_1fr]">
+        <div class="mini-browser">
+          <div class="mb-bar"><i></i><i></i><i></i><span>store / collections</span></div>
+          <div class="p-3 grid grid-cols-3 gap-2">
+            {['Throw', 'Mug', 'Print', 'Tote', 'Candle', 'Card'].map((p, i) => (
+              <div class="rounded-lg border border-[var(--color-line)] p-1.5"><div class="aspect-square rounded bg-[#eef5fe] grid place-items-center text-[#207de9]"><Icon name={i % 2 ? 'cube' : 'bag'} size={18} /></div><p class="mt-1 text-[10px] font-semibold text-[var(--color-heading)]">{p}</p></div>
+            ))}
+          </div>
+        </div>
+        <div class="grid gap-2 content-start">
+          {[['Variant: Sage / Large', 'brand'], ['Shipping zone: Domestic', 'brand'], ['Payment authorized', 'success'], ['Order #1048 → fulfillment', 'success']].map(([t, c], i) => (
+            <div class={`step-pill ${tone[c]}`} style={`animation-delay:${i * .6}s`}>{t}</div>
+          ))}
+        </div>
+      </div>
+    )}
+
+    {fam === 'redirects' && (
+      <div>
+        <div class="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-[var(--color-muted)] px-1 pb-2"><span>Old URL</span><span>New URL</span><span>Check</span></div>
+        <ul class="grid gap-2">
+          {redirectRows.map(([from, to, type], i) => (
+            <li class="redir" style={`animation-delay:${i * .55}s`}>
+              <code class="truncate">{from}</code>
+              <Icon name="arrow" size={16} class="text-[var(--color-brand)]" />
+              <code class="truncate">{to}</code>
+              <span class="status"><span class="sr-only">{type}: </span>301 ✓</span>
+            </li>
+          ))}
+        </ul>
+        <p class="mt-3 text-xs text-[var(--color-muted)]">{kind === 'platform-move' ? 'WooCommerce ↔ Shopify: products, collections, filters and accounts mapped' : 'Wix → WordPress: posts, pages and bookings mapped one to one'}</p>
+      </div>
+    )}
+
+    {fam === 'states' && (
+      <div class={kind === 'mobile-device' ? 'mx-auto max-w-[15rem]' : ''}>
+        <div class:list={['mini-browser', kind === 'mobile-device' && '!rounded-[1.75rem] border-[6px] border-[#1d2b3a]']}>
+          <div class="mb-bar">{kind !== 'mobile-device' && <><i></i><i></i><i></i></>}<span>{states.title}</span></div>
+          <div class="p-3 grid gap-2">
+            {states.rows.map(([t, c], i) => (
+              <div class={`step-pill flex items-center gap-2 ${tone[c]}`} style={`animation-delay:${i * .7}s`}><Icon name={c === 'success' ? 'checkcircle' : c === 'amber' ? 'clock' : 'arrow'} size={16} />{t}</div>
+            ))}
+            {kind === 'portal-states' && <div class="mt-1 rounded-lg border border-dashed border-[var(--color-line-strong)] p-2 text-[11px] text-center text-[var(--color-muted)]">Drop files to upload</div>}
+          </div>
+        </div>
+      </div>
+    )}
+
+    {fam === 'flow' && (
+      <div>
+        <ol class="flow-grid">
+          {flow.nodes.map(([icon, label], i) => (
+            <li class="flow-node" style={`animation-delay:${i * .5}s`}>
+              <span class="icon-tile !w-10 !h-10"><Icon name={icon === 'globe' ? 'browser' : icon} size={20} /></span>
+              <span>{label}</span>
+            </li>
+          ))}
+        </ol>
+        <p class="mt-3 inline-flex items-center gap-2 text-xs font-semibold text-[var(--color-ink)]"><Icon name="shield" size={16} class="text-[var(--color-teal)]" />{flow.note}</p>
+      </div>
+    )}
+
+    {fam === 'knowledge' && (
+      <div class="grid gap-3">
+        <div class="rounded-xl bg-white border border-[var(--color-line)] p-3 text-sm"><span class="font-bold text-[var(--color-heading)]">Question:</span> How many days do customers have to request a refund?</div>
+        <div class="flex flex-wrap gap-2">{['Refund policy v4', 'Support handbook §3', 'Terms 2026'].map((s, i) => <span class="chip step-pill !inline-flex" style={`animation-delay:${i * .4}s`}><Icon name="book" size={14} />{s}</span>)}</div>
+        <div class="rounded-xl bg-[#e6f0fd] p-3 text-sm text-[#0f3f82] step-pill" style="animation-delay:1.4s"><strong>Answer:</strong> 30 days from delivery, per Refund policy v4 [1]. Exceptions in Support handbook §3 [2].</div>
+      </div>
+    )}
+
+    {fam === 'lanes' && (
+      <div class="grid gap-2">
+        {[['Intake', 'inbox', 'invoice_0412.pdf'], ['Extract', 'scan', 'Supplier · Total · VAT'], ['Validate', 'checkcircle', 'Totals match · Not a duplicate'], ['Review lane', 'user', 'Low confidence: PO number'], ['Post', 'receipt', 'Bill created for approval']].map(([lane, icon, val], i) => (
+          <div class="lane" style={`animation-delay:${i * .5}s`}>
+            <span class="lane-h"><Icon name={icon} size={16} />{lane}</span>
+            <span class:list={['lane-v', lane === 'Review lane' && '!bg-[#fff1da] !text-[#7a4600]']}>{val}</span>
+          </div>
+        ))}
+      </div>
+    )}
+
+    {fam === 'data' && (
+      <div class="grid gap-3 sm:grid-cols-[auto_1fr] items-center">
+        <ul class="grid gap-2">
+          {data.sources.map((s, i) => <li class="src-pill" style={`animation-delay:${i * .3}s`}><Icon name="server" size={14} />{s}</li>)}
+        </ul>
+        <div class="rounded-xl bg-white border border-[var(--color-line)] p-3">
+          <p class="text-[11px] font-bold text-[var(--color-heading)]">{data.out}</p>
+          {kind === 'funnel' ? (
+            <div class="mt-2 grid gap-1.5">{[['Visits', '100%'], ['Enquiries', '62%'], ['Qualified', '38%'], ['Won', '18%']].map(([l, w]) => <div class="flex items-center gap-2 text-[10px]"><span class="w-16 text-[var(--color-ink)]">{l}</span><span class="h-3 rounded bg-[#207de9] bar-w" style={`width:${w}`}></span></div>)}</div>
+          ) : kind === 'report-schedule' ? (
+            <div class="mt-2 grid gap-1.5 text-[11px]">{['New leads: 24', 'Pipeline change: +8%', 'Overdue follow-ups: 3'].map((l) => <div class="rounded bg-[#eef5fe] px-2 py-1 text-[#0f3f82] font-semibold">{l}</div>)}<span class="text-[10px] text-[var(--color-muted)]">Delivered to #sales · email</span></div>
+          ) : (
+            <svg viewBox="0 0 160 70" class="mt-2 w-full" aria-hidden="true">
+              {[18, 30, 24, 40, 36, 52, 46].map((h, i) => <rect class="bar-grow" style={`animation-delay:${i * .15}s`} x={6 + i * 22} y={66 - h} width="14" height={h} rx="3" fill={i === 5 ? '#175bb5' : '#9cc3f3'} />)}
+              <path d="M6 44 L28 38 L50 41 L72 28 L94 30 L116 18 L138 22" fill="none" stroke="#0e7c6b" stroke-width="2" class="flow-dash" />
+            </svg>
+          )}
+        </div>
+      </div>
+    )}
+
+    {fam === 'ops' && (
+      <div class="grid gap-3 sm:grid-cols-[1fr_auto] items-center">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-[var(--color-muted)] mb-2">{ops.title}</p>
+          <ol class="grid gap-2">{ops.items.map((it, i) => <li class="step-pill flex items-center gap-2 bg-white border border-[var(--color-line)] text-[var(--color-heading)]" style={`animation-delay:${i * .5}s`}><Icon name="checkcircle" size={16} class="text-[var(--color-success)]" />{it}</li>)}</ol>
+        </div>
+        <div class="grid place-items-center">
+          {kind === 'performance-gauge' ? (
+            <svg viewBox="0 0 120 70" width="140" aria-hidden="true"><path d="M10 64a50 50 0 0 1 100 0" fill="none" stroke="#e3ebf5" stroke-width="10" stroke-linecap="round"/><path d="M10 64a50 50 0 0 1 86-34" fill="none" stroke="#12704a" stroke-width="10" stroke-linecap="round" class="gauge-arc"/></svg>
+          ) : (
+            <span class="icon-tile !w-20 !h-20 !rounded-2xl pulse-soft"><Icon name={kind === 'security-layers' ? 'shield' : kind === 'maintenance-cycle' ? 'wrench' : 'cloud'} size={40} /></span>
+          )}
+        </div>
+      </div>
+    )}
+  </div>
+  <figcaption class="mt-3 text-sm text-[var(--color-muted)]">{caption}</figcaption>
+</figure>
+
+<style>
+  .illus-frame { position: relative; border-radius: var(--radius-panel); background: linear-gradient(160deg, #f9fbff 0%, #eaf2fd 100%); border: 1px solid var(--color-line); padding: 2.5rem 1.25rem 1.25rem; box-shadow: 0 30px 60px -40px rgba(15, 63, 130, .45); }
+  .mini-browser { background: #fff; border: 1px solid var(--color-line); border-radius: .875rem; overflow: hidden; box-shadow: 0 14px 30px -22px rgba(15, 63, 130, .5); }
+  .mb-bar { display: flex; align-items: center; gap: .3rem; padding: .45rem .7rem; background: var(--color-panel); border-bottom: 1px solid var(--color-line); font-size: 10.5px; color: var(--color-muted); font-weight: 600; }
+  .mb-bar i { width: 7px; height: 7px; border-radius: 50%; background: #c8d6e8; }
+  .mb-bar span { margin-left: .4rem; }
+  .tagc { border-radius: .375rem; padding: .3rem .4rem; text-align: center; }
+  .block-chip { font-size: 10.5px; font-weight: 700; text-align: center; padding: .5rem .25rem; border-radius: .5rem; border: 1.5px dashed #9cc3f3; color: #0f3f82; background: #f4f8fe; animation: ns-in .6s ease-out both; }
+  .toast { display: flex; align-items: center; gap: .5rem; align-self: end; background: #fff; border: 1px solid var(--color-line); border-radius: .75rem; padding: .55rem .75rem; font-size: 12px; color: var(--color-ink); box-shadow: 0 12px 24px -18px rgba(15,63,130,.5); animation: ns-in .6s ease-out 1.2s both; }
+  .toast strong { color: var(--color-heading); }
+  .step-pill { border-radius: .625rem; padding: .5rem .7rem; font-size: 12px; font-weight: 600; animation: ns-in .55s ease-out both; }
+  .redir { display: grid; grid-template-columns: 1fr auto 1fr auto; gap: .5rem; align-items: center; background: #fff; border: 1px solid var(--color-line); border-radius: .625rem; padding: .5rem .6rem; font-size: 11.5px; animation: ns-in .5s ease-out both; }
+  .redir code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--color-heading); min-width: 0; }
+  .redir .status { font-weight: 800; color: #0b5537; background: #e2f4ec; border-radius: 999px; padding: .1rem .45rem; font-size: 10.5px; }
+  .flow-grid { display: grid; gap: .75rem; grid-template-columns: repeat(2, minmax(0, 1fr)); position: relative; }
+  @media (min-width: 640px) { .flow-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .flow-node { display: flex; flex-direction: column; align-items: center; text-align: center; gap: .5rem; background: #fff; border: 1px solid var(--color-line); border-radius: .875rem; padding: .875rem .5rem; font-size: 12px; font-weight: 700; color: var(--color-heading); position: relative; animation: ns-in .5s ease-out both; }
+  .flow-node:not(:last-child)::after { content: ""; position: absolute; right: -.7rem; top: 50%; width: .7rem; height: 2px; background: repeating-linear-gradient(90deg, #207de9 0 4px, transparent 4px 7px); }
+  @media (max-width: 639px) { .flow-node:nth-child(2)::after { display: none; } }
+  .lane { display: grid; grid-template-columns: 7.5rem 1fr; gap: .5rem; align-items: center; animation: ns-in .5s ease-out both; }
+  .lane-h { display: inline-flex; align-items: center; gap: .35rem; font-size: 11.5px; font-weight: 800; color: var(--color-heading); }
+  .lane-v { background: #fff; border: 1px solid var(--color-line); border-radius: .5rem; padding: .4rem .6rem; font-size: 11.5px; color: var(--color-ink); }
+  .src-pill { display: inline-flex; align-items: center; gap: .35rem; background: #fff; border: 1px solid var(--color-line); border-radius: 999px; padding: .35rem .7rem; font-size: 11.5px; font-weight: 700; color: var(--color-heading); animation: ns-in .5s ease-out both; }
+  .bar-w { animation: ns-grow-x 1.2s ease-out both; transform-origin: left; }
+  .gauge-arc { stroke-dasharray: 160; animation: ns-gauge 2s ease-out both; }
+  .pulse-soft { animation: ns-float 5s ease-in-out infinite; }
+  @keyframes ns-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @keyframes ns-grow-x { from { transform: scaleX(.1); } to { transform: scaleX(1); } }
+  @keyframes ns-gauge { from { stroke-dashoffset: 160; } to { stroke-dashoffset: 0; } }
+</style>

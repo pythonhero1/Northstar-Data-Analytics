@@ -1,0 +1,220 @@
+---
+import Icon from '../Icon.astro';
+const scenes = [
+  { id: 'form', title: 'A visitor submits a website form', body: 'The form captures the service needed and where the visitor came from, so nothing has to be asked twice.' },
+  { id: 'crm', title: 'The CRM receives and deduplicates the record', body: 'An existing contact is found by email, so the record is updated instead of duplicated.' },
+  { id: 'route', title: 'Automation routes it to the right team', body: 'A rule reads the service type, assigns the web team, posts a notification and creates a follow-up task.' },
+  { id: 'dash', title: 'The dashboard records source and qualification', body: 'Acquisition source and qualification status update the weekly view, showing which channels bring qualified work.' },
+];
+const SCENE_MS = 6000;
+---
+<dialog id="walkthrough" class="wt" aria-labelledby="wt-title" aria-describedby="wt-desc" data-walkthrough data-scene-ms={SCENE_MS}>
+  <div class="wt-inner">
+    <header class="flex items-start justify-between gap-4">
+      <div>
+        <p class="eyebrow">Walkthrough · about 24 seconds</p>
+        <h2 id="wt-title" class="mt-1 !text-[1.375rem]">How an enquiry moves through a connected business</h2>
+        <p id="wt-desc" class="mt-1 text-sm text-[var(--color-muted)]">All names and values are fictitious sample data, shown for illustration only.</p>
+      </div>
+      <button type="button" class="wt-icon-btn" data-wt-close aria-label="Close walkthrough"><Icon name="close" size={22} /></button>
+    </header>
+
+    <div class="wt-stage mt-4" data-wt-stage>
+      <span class="illustrative absolute top-3 right-3 z-10">Illustrative sample data</span>
+
+      <section class="wt-scene" data-scene="0" aria-hidden="true">
+        <div class="wt-card w-[min(22rem,90%)]">
+          <div class="wt-ch"><Icon name="browser" size={16} /> sample-site.example / contact</div>
+          <div class="p-4 grid gap-2.5 text-sm">
+            <div class="wt-field a1"><span>Name</span><b>Sample Enquirer</b></div>
+            <div class="wt-field a2"><span>Email</span><b>enquirer@example.com</b></div>
+            <div class="wt-field a3"><span>Service</span><b>Online store</b></div>
+            <div class="wt-field a4"><span>Source</span><b>utm: sample-campaign</b></div>
+            <span class="wt-submit a5"><Icon name="checkcircle" size={16} /> Submitted</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="wt-scene" data-scene="1" aria-hidden="true">
+        <div class="grid gap-3 w-[min(30rem,92%)]">
+          <div class="wt-card a1"><div class="wt-ch"><Icon name="inbox" size={16} /> Incoming</div><p class="p-3 text-sm">enquirer@example.com · Online store</p></div>
+          <div class="flex items-center justify-center gap-2 text-sm font-bold text-[var(--color-brand-strong)] a2"><Icon name="search" size={18} /> Match found: existing contact</div>
+          <div class="wt-card a3"><div class="wt-ch"><Icon name="users" size={16} /> CRM · Contact record</div>
+            <ul class="p-3 text-sm grid gap-1"><li>Sample Enquirer · <span class="text-[var(--color-muted)]">existing since sample date</span></li><li class="wt-new a4">+ New deal: Online store</li><li class="wt-new a5">+ Source: sample-campaign</li></ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="wt-scene" data-scene="2" aria-hidden="true">
+        <div class="wt-route w-[min(34rem,94%)]">
+          <div class="wt-card a1 text-center p-3"><Icon name="workflow" size={22} class="mx-auto text-[var(--color-brand-strong)]" /><p class="mt-1 text-sm font-bold">Rule: service = Online store</p></div>
+          <div class="grid grid-cols-3 gap-2">
+            <div class="wt-team a2 is-hit"><Icon name="browser" size={18} />Web team</div>
+            <div class="wt-team a2"><Icon name="code" size={18} />Software</div>
+            <div class="wt-team a2"><Icon name="chart" size={18} />Data</div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-sm">
+            <div class="wt-card a3 p-3 flex items-center gap-2"><Icon name="mail" size={18} class="text-[var(--color-brand-strong)]" />Team notified</div>
+            <div class="wt-card a4 p-3 flex items-center gap-2"><Icon name="clock" size={18} class="text-[var(--color-brand-strong)]" />Follow-up task due today</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="wt-scene" data-scene="3" aria-hidden="true">
+        <div class="wt-card w-[min(32rem,94%)]">
+          <div class="wt-ch"><Icon name="chart" size={16} /> Weekly enquiries · sample data</div>
+          <div class="p-4 grid grid-cols-3 gap-3 text-center">
+            <div class="wt-kpi a1"><b>14</b><span>Enquiries</span></div>
+            <div class="wt-kpi a2"><b>9</b><span>Qualified</span></div>
+            <div class="wt-kpi a3"><b>Search</b><span>Top source</span></div>
+          </div>
+          <div class="px-4 pb-4 grid gap-1.5 text-xs">
+            {[['Search', 72], ['Campaign', 54], ['Referral', 30]].map(([l, w], i) => (
+              <div class="flex items-center gap-2"><span class="w-16">{l}</span><span class="h-3 rounded bg-[#207de9] wt-bar" style={`width:${w}%;animation-delay:${0.8 + i * 0.3}s`}></span></div>
+            ))}
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="mt-4 grid gap-3 md:grid-cols-[1fr_auto] md:items-center">
+      <div aria-live="polite" aria-atomic="true">
+        <p class="text-sm font-bold text-[var(--color-brand-strong)]" data-wt-count>Step 1 of 4</p>
+        <p class="font-bold text-[var(--color-heading)]" data-wt-title>{scenes[0].title}</p>
+        <p class="text-sm text-[var(--color-ink)]" data-wt-body>{scenes[0].body}</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="wt-icon-btn" data-wt-prev aria-label="Previous step"><Icon name="prev" size={20} /></button>
+        <button type="button" class="btn btn-primary !min-h-[2.75rem]" data-wt-toggle><span data-wt-toggle-icon><Icon name="pause" size={18} /></span><span data-wt-toggle-label>Pause</span></button>
+        <button type="button" class="btn btn-secondary !min-h-[2.75rem]" data-wt-restart><Icon name="restart" size={18} />Restart</button>
+        <button type="button" class="wt-icon-btn" data-wt-next aria-label="Next step"><Icon name="next" size={20} /></button>
+      </div>
+    </div>
+    <div class="mt-3 grid grid-cols-4 gap-1.5" aria-hidden="true">
+      {scenes.map((_, i) => <span class="wt-prog"><span data-wt-bar={i}></span></span>)}
+    </div>
+    <p class="mt-3 text-xs text-[var(--color-muted)]" data-wt-rm-note hidden>Reduced motion is on, so the walkthrough does not advance automatically. Use the previous and next buttons to step through it.</p>
+  </div>
+  <script type="application/json" data-wt-scenes set:html={JSON.stringify(scenes)} />
+</dialog>
+
+<style>
+  .wt { width: min(52rem, calc(100vw - 1.5rem)); max-height: calc(100dvh - 1.5rem); padding: 0; border: 0; border-radius: 1.25rem; box-shadow: 0 40px 80px -30px rgba(0, 20, 60, .6); overflow: auto; }
+  .wt::backdrop { background: rgba(13, 42, 82, .6); }
+  .wt-inner { padding: 1.25rem; }
+  @media (min-width: 640px) { .wt-inner { padding: 1.75rem; } }
+  .wt-icon-btn { display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; border: 2px solid var(--color-line-strong); background: #fff; color: var(--color-heading); cursor: pointer; flex-shrink: 0; }
+  .wt-icon-btn:hover { border-color: var(--color-brand-strong); color: var(--color-brand-strong); }
+  .wt-stage { position: relative; min-height: 19rem; border-radius: 1rem; background: linear-gradient(160deg, #f9fbff, #e3eefc); border: 1px solid var(--color-line); overflow: hidden; }
+  .wt-scene { position: absolute; inset: 0; display: grid; place-items: center; padding: 2.5rem 1rem 1rem; opacity: 0; visibility: hidden; transition: opacity .35s, visibility .35s; }
+  .wt-scene.is-active { opacity: 1; visibility: visible; }
+  .wt-card { background: #fff; border: 1px solid var(--color-line); border-radius: .875rem; box-shadow: 0 18px 36px -26px rgba(15, 63, 130, .6); overflow: hidden; }
+  .wt-ch { display: flex; align-items: center; gap: .4rem; padding: .5rem .75rem; background: var(--color-panel); border-bottom: 1px solid var(--color-line); font-size: 12px; font-weight: 700; color: var(--color-heading); }
+  .wt-field { display: flex; justify-content: space-between; gap: .75rem; border: 1px solid var(--color-line); border-radius: .5rem; padding: .4rem .6rem; color: var(--color-muted); }
+  .wt-field b { color: var(--color-heading); }
+  .wt-submit { justify-self: start; display: inline-flex; align-items: center; gap: .35rem; padding: .35rem .8rem; border-radius: 999px; background: #e2f4ec; color: #0b5537; font-weight: 700; }
+  .wt-new { color: #0b5537; font-weight: 700; }
+  .wt-route { display: grid; gap: .75rem; }
+  .wt-team { display: flex; flex-direction: column; align-items: center; gap: .3rem; padding: .7rem; border-radius: .75rem; background: #fff; border: 2px solid var(--color-line); font-size: 13px; font-weight: 700; color: var(--color-ink); }
+  .wt-team.is-hit { border-color: var(--color-brand-strong); color: var(--color-brand-strong); }
+  .wt-kpi { border-radius: .75rem; background: var(--color-panel); border: 1px solid var(--color-line); padding: .6rem .3rem; }
+  .wt-kpi b { display: block; font-size: 1.25rem; color: var(--color-heading); }
+  .wt-kpi span { font-size: 11px; color: var(--color-muted); font-weight: 600; }
+  .wt-prog { display: block; height: 4px; border-radius: 4px; background: #dbe6f3; overflow: hidden; }
+  .wt-prog span { display: block; height: 100%; width: 0; background: var(--color-brand-strong); }
+
+  /* Staged reveal inside the active scene. Paused with the dialog. */
+  .wt-scene .a1, .wt-scene .a2, .wt-scene .a3, .wt-scene .a4, .wt-scene .a5, .wt-scene .wt-bar { opacity: 0; }
+  .wt-scene.is-active .a1 { animation: wt-in .5s ease-out .3s both; }
+  .wt-scene.is-active .a2 { animation: wt-in .5s ease-out 1.2s both; }
+  .wt-scene.is-active .a3 { animation: wt-in .5s ease-out 2.1s both; }
+  .wt-scene.is-active .a4 { animation: wt-in .5s ease-out 3s both; }
+  .wt-scene.is-active .a5 { animation: wt-in .5s ease-out 3.9s both; }
+  .wt-scene.is-active .wt-bar { animation: wt-grow .9s ease-out both; transform-origin: left; }
+  .wt[data-paused="true"] .wt-scene * { animation-play-state: paused !important; }
+  .wt[data-static="true"] .wt-scene * { animation: none !important; opacity: 1 !important; }
+  @keyframes wt-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes wt-grow { from { opacity: 1; transform: scaleX(0); } to { opacity: 1; transform: scaleX(1); } }
+</style>
+
+<script>
+  const dlg = document.querySelector<HTMLDialogElement>('[data-walkthrough]');
+  const openers = document.querySelectorAll<HTMLButtonElement>('[data-walkthrough-open]');
+  if (dlg && openers.length) {
+    const wt: HTMLDialogElement = dlg;
+    const SCENE_MS = Number(wt.dataset.sceneMs) || 6000;
+    const scenes: { title: string; body: string }[] = JSON.parse(wt.querySelector('script[data-wt-scenes]')!.textContent || '[]');
+    const sceneEls = Array.from(wt.querySelectorAll<HTMLElement>('.wt-scene'));
+    const bars = Array.from(wt.querySelectorAll<HTMLElement>('[data-wt-bar]'));
+    const $ = <T extends HTMLElement>(s: string) => wt.querySelector<T>(s)!;
+    const toggleBtn = $<HTMLButtonElement>('[data-wt-toggle]');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let current = 0, playing = false, elapsed = 0, last = 0, raf = 0;
+    let returnFocus: HTMLElement | null = null;
+
+    const pauseIcon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M8 5.5v13M16 5.5v13"/></svg>';
+    const playIcon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>';
+
+    function render() {
+      sceneEls.forEach((el, i) => el.classList.toggle('is-active', i === current));
+      $('[data-wt-count]').textContent = `Step ${current + 1} of ${scenes.length}`;
+      $('[data-wt-title]').textContent = scenes[current].title;
+      $('[data-wt-body]').textContent = scenes[current].body;
+      bars.forEach((b, i) => (b.style.width = i < current ? '100%' : i > current ? '0%' : `${Math.min(100, (elapsed / SCENE_MS) * 100)}%`));
+      $('[data-wt-toggle-icon]').innerHTML = playing ? pauseIcon : playIcon;
+      $('[data-wt-toggle-label]').textContent = playing ? 'Pause' : current === scenes.length - 1 && elapsed >= SCENE_MS ? 'Replay' : 'Play';
+      wt.dataset.paused = String(!playing);
+      ($('[data-wt-prev]') as HTMLButtonElement).disabled = current === 0;
+      ($('[data-wt-next]') as HTMLButtonElement).disabled = current === scenes.length - 1;
+    }
+    function restartSceneAnimations() {
+      const el = sceneEls[current];
+      el.classList.remove('is-active'); void el.offsetWidth; el.classList.add('is-active');
+    }
+    function tick(t: number) {
+      if (!playing) return;
+      elapsed += t - last; last = t;
+      if (elapsed >= SCENE_MS) {
+        if (current < scenes.length - 1) { current++; elapsed = 0; render(); restartSceneAnimations(); }
+        else { elapsed = SCENE_MS; playing = false; render(); return; }
+      }
+      bars[current].style.width = `${Math.min(100, (elapsed / SCENE_MS) * 100)}%`;
+      raf = requestAnimationFrame(tick);
+    }
+    function play() {
+      if (reduce.matches) return;
+      if (current === scenes.length - 1 && elapsed >= SCENE_MS) { current = 0; elapsed = 0; restartSceneAnimations(); }
+      playing = true; last = performance.now(); render(); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
+    }
+    function pause() { playing = false; cancelAnimationFrame(raf); render(); }
+    function go(i: number) { current = Math.max(0, Math.min(scenes.length - 1, i)); elapsed = 0; render(); restartSceneAnimations(); if (playing) { last = performance.now(); } }
+    function restart() { go(0); if (!reduce.matches) play(); }
+
+    function open(from: HTMLElement) {
+      returnFocus = from;
+      wt.dataset.static = String(reduce.matches);
+      $('[data-wt-rm-note]').hidden = !reduce.matches;
+      toggleBtn.hidden = reduce.matches;
+      current = 0; elapsed = 0; playing = false;
+      wt.showModal();
+      render(); restartSceneAnimations();
+      if (!reduce.matches) play();
+      (reduce.matches ? $('[data-wt-next]') : toggleBtn).focus();
+    }
+    function close() { if (wt.open) wt.close(); }
+
+    openers.forEach((b) => b.addEventListener('click', () => open(b)));
+    toggleBtn.addEventListener('click', () => (playing ? pause() : play()));
+    $('[data-wt-restart]').addEventListener('click', restart);
+    $('[data-wt-prev]').addEventListener('click', () => go(current - 1));
+    $('[data-wt-next]').addEventListener('click', () => go(current + 1));
+    $('[data-wt-close]').addEventListener('click', close);
+    wt.addEventListener('click', (e) => { if (e.target === wt) close(); });
+    wt.addEventListener('close', () => {
+      playing = false; cancelAnimationFrame(raf);
+      current = 0; elapsed = 0; render();
+      sceneEls.forEach((el) => el.classList.remove('is-active'));
+      returnFocus?.focus();
+    });
+  }
+</script>

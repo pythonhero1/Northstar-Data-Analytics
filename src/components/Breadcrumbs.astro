@@ -1,0 +1,17 @@
+---
+interface Props { crumbs: { label: string; href: string }[] }
+const { crumbs } = Astro.props;
+const all = [{ label: 'Home', href: '/' }, ...crumbs];
+---
+<nav aria-label="Breadcrumb" class="border-b border-[var(--color-line)] bg-[var(--color-panel)]">
+  <ol class="container-ns flex flex-wrap items-center gap-x-2 gap-y-1 py-3 text-sm">
+    {all.map((c, i) => (
+      <li class="flex items-center gap-2">
+        {i > 0 && <span aria-hidden="true" class="text-[var(--color-muted-graphic)]">/</span>}
+        {i === all.length - 1
+          ? <span aria-current="page" class="font-semibold text-[var(--color-heading)]">{c.label}</span>
+          : <a href={c.href} class="text-[var(--color-ink)] underline-offset-4 hover:underline">{c.label}</a>}
+      </li>
+    ))}
+  </ol>
+</nav>

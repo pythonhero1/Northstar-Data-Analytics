@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import EnquiryBand from '../../components/EnquiryBand.astro';
+import FilterScript from '../../components/FilterScript.astro';
+import { getCollection } from 'astro:content';
+import { getCatalog } from '../../lib/site';
+
+// Only owner-approved entries exist in this collection (schema requires approved: true).
+const cases = (await getCollection('caseStudies')).sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
+const { categories, serviceMap } = await getCatalog();
+const groupsFor = (ids: { id: string }[]) => [...new Set(ids.map((r) => serviceMap.get(r.id)?.data.category.id).filter(Boolean))].join('|');
+---
+<BaseLayout title="Case Studies" description="Case studies of delivered Northstar Data Analytics projects, published with client approval. Coming soon." crumbs={[{ label: 'Case Studies', href: '/case-studies' }]}>
+  <PageHero eyebrow="Case studies" title="Delivered work, published with client approval" lede="Each case study will set out the starting point, constraints, the work delivered and outcomes verified with the client." />
+
+  {cases.length === 0 ? (
+    <section class="section !pt-10" aria-labelledby="soon-h">
+      <div class="container-ns grid gap-8 lg:grid-cols-[1.3fr_1fr]">
+        <div class="rounded-[var(--radius-panel)] border-2 border-dashed border-[var(--color-line-strong)] bg-[var(--color-panel)] p-8 md:p-10" data-case-placeholder>
+          <span class="chip">Coming soon</span>
+          <h2 id="soon-h" class="mt-4">Case studies coming soon</h2>
+          <p class="mt-3 text-[1.0625rem]">We are preparing write-ups of recent projects with the clients involved. Only work they have approved will appear here, with outcomes they have confirmed.</p>
+          <p class="mt-3">In the meantime, you can see how we run projects, read our planning guides or ask us about work similar to yours during a discovery call.</p>
+          <div class="mt-6 flex flex-wrap gap-3">
+            <a href="/company/how-we-work" class="btn btn-primary">How we work</a>
+            <a href="/resources" class="btn btn-secondary">Planning guides</a>
+          </div>
+        </div>
+        <div class="card">
+          <h2 class="!text-[1.25rem]">What each case study will cover</h2>
+          <ul class="mt-4 check-list">
+            <li>Context and the problem to solve</li>
+            <li>Constraints such as timelines, data or existing systems</li>
+            <li>The work delivered and services involved</li>
+            <li>Outcomes verified with the client</li>
+            <li>Client attribution only where approved</li>
+            <li>Links to related services and solutions</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  ) : (
+    <section class="section !pt-10" aria-labelledby="cs-list" data-filter-root>
+      <div class="container-ns">
+        <h2 id="cs-list" class="sr-only">Published case studies</h2>
+        <form class="card !p-4 grid gap-3 md:grid-cols-[1fr_16rem_auto] items-end" role="search" aria-label="Filter case studies">
+          <div class="field"><label for="cs-search">Search</label><input id="cs-search" type="search" data-filter-search /></div>
+          <div class="field"><label for="cs-group">Service group</label><select id="cs-group" data-filter-key="group"><option value="">All</option>{categories.map((c) => <option value={c.id}>{c.data.title}</option>)}</select></div>
+          <button type="button" class="btn btn-secondary" data-filter-reset>Reset</button>
+        </form>
+        <p class="mt-4 text-sm font-semibold text-[var(--color-muted)]" data-filter-count aria-live="polite"></p>
+        <ul class="mt-4 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {cases.map((c) => (
+            <li class="card card-link" data-filter-item data-group={groupsFor(c.data.services)} data-text={`${c.data.title} ${c.data.summary}`.toLowerCase()}>
+              <h3><a class="stretched" href={`/case-studies/${c.id}`}>{c.data.title}</a></h3>
+              <p class="mt-2 text-[0.9375rem]">{c.data.summary}</p>
+            </li>
+          ))}
+        </ul>
+        <div class="mt-6 card text-center" data-filter-empty hidden><p class="font-bold">No case studies match.</p><button type="button" class="btn btn-secondary mt-3" data-filter-reset>Clear filters</button></div>
+      </div>
+      <FilterScript />
+    </section>
+  )}
+  <EnquiryBand heading="Talk to us about a similar project" />
+</BaseLayout>

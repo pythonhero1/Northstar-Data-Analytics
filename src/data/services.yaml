@@ -1,0 +1,1441 @@
+# Web & E-commerce
+- id: business-website-development
+  title: Business Website Development
+  category: web-ecommerce
+  order: 1
+  featured: true
+  icon: layout
+  illustration: site-build
+  headline: A business website built around the enquiries you want to win
+  summary: Fast, clear websites for service businesses and professionals, structured so visitors understand what you offer and know how to take the next step.
+  problem: Many business sites describe the company but never make it easy to act. Service pages are thin, the contact form goes to an unmonitored inbox and nobody can tell which pages lead to work. We build sites that answer buyer questions page by page and capture enquiries into a system someone actually checks.
+  scenarios:
+    business: A local accounting firm needs separate pages for each service, a booking-request form that goes to the right partner's queue, and analytics that show which services attract enquiries.
+    individual: An independent consultant wants a professional site with case notes, a short services menu and a simple way for prospects to request a call, without a company name or a large budget.
+  capabilities:
+    - title: Information architecture
+      body: Sitemap, navigation and page templates planned around the questions buyers ask before they enquire.
+    - title: Conversion paths
+      body: Calls to action, enquiry forms and booking links placed where decisions are made, not only on the contact page.
+    - title: Editable content
+      body: A content management setup your team can update without breaking layouts.
+    - title: Measurement
+      body: Analytics and form events configured so you can see which pages and sources lead to enquiries.
+  deliverables:
+    - Sitemap and page template plan
+    - Designed and built page templates, responsive across devices
+    - Enquiry forms connected to email, CRM or booking tool
+    - Analytics and conversion event setup
+    - Launch checklist and editor training session
+  dependencies:
+    - Your input on services, pricing approach and the tone you want
+    - Access to domain, hosting and any existing analytics
+  process:
+    - title: Discovery
+      body: Goals, audiences, competitors you admire and the actions that matter.
+    - title: Structure and wireframes
+      body: Page list and layout of key pages agreed before visual design.
+    - title: Design and build
+      body: Visual design applied to templates, content loaded and forms connected.
+    - title: QA and launch
+      body: Cross-device testing, form tests, redirects if replacing a site, and go-live.
+  integrations: [Google Analytics 4, Google Tag Manager, HubSpot, Calendly, Mailchimp, Google Business Profile]
+  handover:
+    - Admin access in your name and a short editing guide
+    - A recorded or live walkthrough of common edits
+    - A list of plugins, services and renewal dates
+  faqs:
+    - q: Can you write the content?
+      a: We can structure pages and draft copy from your input. You review and approve everything before launch.
+    - q: Which platform will you use?
+      a: Usually WordPress, Wix or a static site, chosen by who will edit it and what it needs to connect to.
+    - q: How long does a typical build take?
+      a: It depends on the number of templates and how quickly content is ready. We give a timeline with the written scope.
+  relatedSolutions: [lead-intake-routing, client-onboarding]
+  relatedServices: [wordpress-development, website-redesign, sales-marketing-analytics]
+  relatedArticles: [website-migration-checklist]
+  cta: Plan your business website
+
+- id: wordpress-development
+  title: WordPress Development
+  category: web-ecommerce
+  order: 2
+  featured: true
+  icon: pen
+  illustration: cms-blocks
+  headline: WordPress sites your team can update with confidence
+  summary: Custom WordPress themes and block patterns, sensible plugin choices and a lean setup that stays maintainable.
+  problem: WordPress sites often grow into a stack of overlapping plugins and page-builder layouts that are slow and fragile to edit. We build with reusable blocks and a short, documented plugin list so updates are routine rather than risky.
+  scenarios:
+    business: A training provider wants course pages with consistent layouts, an events list and enquiry forms that feed their CRM.
+    individual: A writer wants a blog and portfolio they can update themselves, with a newsletter signup and fast pages.
+  capabilities:
+    - title: Custom block themes
+      body: Block patterns and templates matched to your design so editors assemble pages without breaking them.
+    - title: Plugin discipline
+      body: Each plugin justified, configured and documented, with alternatives considered for anything heavy.
+    - title: Custom post types
+      body: Structured content such as services, events, courses or locations with their own templates.
+    - title: Performance and hygiene
+      body: Caching, image handling and database hygiene configured from the start.
+  deliverables:
+    - Custom block theme or child theme
+    - Reusable block patterns for common page sections
+    - Configured forms, SEO and caching plugins
+    - Staging environment and deployment notes
+    - Editor guide for your content team
+  dependencies:
+    - Hosting that supports current PHP and WordPress versions
+  process:
+    - title: Content model
+      body: Decide which content types, fields and templates the site needs.
+    - title: Theme build
+      body: Develop templates and block patterns on a staging site.
+    - title: Content and integrations
+      body: Load or migrate content and connect forms, analytics and marketing tools.
+    - title: Launch
+      body: Final QA, caching, backups and go-live.
+  integrations: [WooCommerce, Gravity Forms, Yoast SEO, Advanced Custom Fields, Mailchimp, HubSpot]
+  handover:
+    - Administrator account and editor roles configured
+    - Theme source code and plugin list with licence owners
+    - Update and backup procedure
+  faqs:
+    - q: Do you use page builders?
+      a: We prefer the native block editor with custom patterns. If you already rely on a page builder we can work with it and explain the trade-offs.
+    - q: Can you fix an existing WordPress site?
+      a: Yes. We start with a health check of themes, plugins and hosting and recommend whether to repair, rebuild or migrate.
+  relatedSolutions: [lead-intake-routing]
+  relatedServices: [woocommerce-development, wix-to-wordpress-migration, website-maintenance]
+  relatedArticles: [website-migration-checklist]
+  cta: Discuss your WordPress project
+
+- id: wix-development
+  title: Wix & Wix Studio Development
+  category: web-ecommerce
+  order: 3
+  icon: grid
+  illustration: site-build
+  headline: Polished Wix and Wix Studio sites you can manage yourself
+  summary: Design, build and tidy-up of Wix sites for owners who want a hosted platform and easy self-editing.
+  problem: Wix is quick to start, but sites built in a hurry can end up inconsistent across pages and devices, with forms and bookings that are hard to trace. We set up a consistent design system in the editor, connect the apps you need and show you how to keep it tidy.
+  scenarios:
+    business: A studio wants a booking-led site with class pages, Wix Bookings and member sign-ups, managed by front-desk staff.
+    individual: A photographer wants a portfolio with galleries, print sales and a contact form, all editable from a phone.
+  capabilities:
+    - title: Editor setup
+      body: Site-wide styles, reusable sections and responsive layouts in the Wix Editor or Wix Studio, depending on your needs.
+    - title: Wix apps
+      body: Bookings, Stores, Forms and member areas configured to your workflow.
+    - title: Content structure
+      body: Collections for repeated content such as services, galleries or events where the plan supports it.
+    - title: Platform fit review
+      body: An honest assessment of whether Wix suits your plans or whether another platform would serve you better later.
+  deliverables:
+    - Designed and responsive Wix or Wix Studio site
+    - Configured Wix apps and forms
+    - Basic on-page SEO settings
+    - Editing walkthrough and checklist
+  dependencies:
+    - A Wix premium plan in your name suited to the features required
+  process:
+    - title: Discovery
+      body: Goals, content and which Wix features you need.
+    - title: Design
+      body: Key pages designed in the editor and reviewed with you.
+    - title: Build
+      body: Remaining pages, apps and forms set up and tested.
+    - title: Handover
+      body: Walkthrough, ownership transfer and a short guide.
+  integrations: [Wix Bookings, Wix Stores, Wix Forms, Google Analytics 4, Mailchimp]
+  handover:
+    - Site ownership or collaborator role transferred to you
+    - Editing checklist for common updates
+  faqs:
+    - q: Do you build headless sites on Wix?
+      a: Our standard offer covers the Wix Editor and Wix Studio. Headless Wix projects are assessed case by case during discovery.
+    - q: Can I move from Wix later?
+      a: Yes. See our Wix to WordPress Migration service for how content, forms and URLs are moved.
+  relatedSolutions: [client-onboarding]
+  relatedServices: [wix-to-wordpress-migration, business-website-development]
+  relatedArticles: [website-migration-checklist]
+  cta: Start your Wix project
+
+- id: shopify-development
+  title: Shopify Development
+  category: web-ecommerce
+  order: 4
+  featured: true
+  icon: bag
+  illustration: store-catalog
+  headline: Shopify stores set up for smooth checkout and simple operations
+  summary: Theme customization, catalog structure, apps and checkout configuration for brands and creators selling on Shopify.
+  problem: Shopify stores often start with a theme and a handful of apps, then accumulate workarounds for variants, shipping and fulfillment. We structure the catalog and settings around how you actually sell and ship, and keep the app list short.
+  scenarios:
+    business: A homeware brand needs collections by room and style, bundle pricing, and orders that flow into its warehouse system.
+    individual: A creator wants a merch store with print-on-demand items and digital downloads, linked from social profiles.
+  capabilities:
+    - title: Theme customization
+      body: Online Store 2.0 sections and templates adapted to your brand and product types.
+    - title: Catalog structure
+      body: Products, variants, collections, metafields and filters organized for browsing and management.
+    - title: Checkout and shipping
+      body: Payments, taxes, shipping profiles and discounts configured and tested end to end.
+    - title: Apps and integrations
+      body: Reviews, subscriptions, fulfillment and accounting apps selected and connected.
+  deliverables:
+    - Customized theme with documented sections
+    - Configured catalog, collections and filters
+    - Checkout, payments, taxes and shipping setup
+    - Test orders across key scenarios
+    - Store admin walkthrough
+  dependencies:
+    - A Shopify plan and payment provider account in your name
+    - Product data and imagery, or time for us to help prepare them
+  process:
+    - title: Catalog review
+      body: Products, variants, shipping rules and fulfillment process mapped.
+    - title: Theme and templates
+      body: Home, collection, product and cart templates designed and built.
+    - title: Configuration
+      body: Payments, shipping, taxes, apps and notifications set up.
+    - title: Test and launch
+      body: Test orders, refunds and edge cases checked before opening the store.
+  integrations: [Shopify Payments, Klaviyo, ShipStation, QuickBooks, Xero, Printful]
+  handover:
+    - Store ownership and staff accounts in your name
+    - Theme customization notes
+    - Order processing checklist
+  faqs:
+    - q: Can you move my existing store to Shopify?
+      a: Yes. See WooCommerce to Shopify migration, or ask about other platforms during discovery.
+    - q: Do you build custom Shopify apps?
+      a: For specific integration needs we can build private apps or use Shopify Functions. We check whether an existing app is enough first.
+  relatedSolutions: [sales-inventory-reporting, customer-self-service]
+  relatedServices: [woocommerce-shopify-migration, sales-marketing-analytics, performance-optimization]
+  relatedArticles: [website-migration-checklist, planning-a-business-dashboard]
+  cta: Plan your Shopify store
+
+- id: woocommerce-development
+  title: WooCommerce Development
+  category: web-ecommerce
+  order: 5
+  icon: cart
+  illustration: store-catalog
+  headline: WooCommerce stores that combine content and commerce on WordPress
+  summary: Stores built on WordPress and WooCommerce for sellers who want full control over content, hosting and custom checkout logic.
+  problem: WooCommerce is flexible, which also means stores can become slow and fragile as extensions pile up. We build a focused store with the extensions you need, configured for performance and documented for updates.
+  scenarios:
+    business: A specialist parts supplier needs trade pricing for logged-in customers and product data imported from a supplier spreadsheet.
+    individual: A ceramicist wants to sell limited batches alongside a blog and workshop booking, all on one WordPress site.
+  capabilities:
+    - title: Store build
+      body: Product templates, cart and checkout adjusted to your products and customers.
+    - title: Custom pricing and rules
+      body: Wholesale pricing, bundles, subscriptions or bookings using vetted extensions or custom code.
+    - title: Product data
+      body: Bulk import and update routines for catalog data from spreadsheets or supplier feeds.
+    - title: Store performance
+      body: Hosting, caching and database settings tuned for WooCommerce.
+  deliverables:
+    - WooCommerce store on WordPress with custom templates
+    - Payment, tax and shipping configuration
+    - Product import routine and documentation
+    - Test orders and edge-case checks
+  dependencies:
+    - WooCommerce-capable hosting
+    - Payment gateway account in your name
+  process:
+    - title: Requirements
+      body: Products, pricing rules, shipping and payment needs documented.
+    - title: Build
+      body: Store templates and extensions configured on staging.
+    - title: Data
+      body: Products imported and checked.
+    - title: Launch
+      body: Test orders, caching rules and go-live.
+  integrations: [Stripe, PayPal, WooCommerce Subscriptions, ShipStation, Xero, Mailchimp]
+  handover:
+    - Admin access and store management guide
+    - Extension list with licence owners and renewal dates
+    - Update and backup procedure
+  faqs:
+    - q: WooCommerce or Shopify?
+      a: WooCommerce suits sellers who want control and deep content integration. Shopify suits sellers who want a managed platform. We explain the trade-offs for your situation.
+  relatedSolutions: [sales-inventory-reporting]
+  relatedServices: [wordpress-development, woocommerce-shopify-migration, website-maintenance]
+  relatedArticles: [website-migration-checklist]
+  cta: Discuss your WooCommerce store
+
+- id: website-redesign
+  title: Website Redesign
+  category: web-ecommerce
+  order: 6
+  icon: refresh
+  illustration: redesign-compare
+  headline: Redesign your website without losing what already works
+  summary: A planned redesign that keeps rankings, content and integrations while fixing structure, speed and conversion paths.
+  problem: Redesigns often start from a blank page and accidentally throw away pages that rank, forms that feed the CRM and URLs that partners link to. We audit what is performing first, then redesign around it.
+  scenarios:
+    business: A software company's site has grown page by page for five years. They need a clear product structure without losing organic traffic.
+    individual: A coach's site looks dated on mobile. They want a fresh design that keeps their blog posts and booking link working.
+  capabilities:
+    - title: Performance audit
+      body: Traffic, rankings, conversions and technical issues reviewed before design starts.
+    - title: Content decisions
+      body: Each page marked to keep, merge, rewrite or retire, with redirects planned.
+    - title: New design system
+      body: Templates and components that make future pages consistent.
+    - title: Measured launch
+      body: Before-and-after tracking of key pages and conversions.
+  deliverables:
+    - Audit summary with keep, merge and retire decisions
+    - New page templates and design system
+    - Redirect map for changed URLs
+    - Launch QA and post-launch monitoring report
+  process:
+    - title: Audit
+      body: Analytics, search data, content and integrations reviewed.
+    - title: Plan
+      body: New structure, content decisions and redirect map agreed.
+    - title: Design and build
+      body: New templates built and content moved.
+    - title: Launch and monitor
+      body: Redirects verified, then traffic and conversions watched for several weeks.
+  integrations: [Google Search Console, Google Analytics 4, HubSpot, Existing CRM and forms]
+  handover:
+    - Updated editor guide
+    - Redirect map and audit findings
+    - Post-launch monitoring summary
+  faqs:
+    - q: Will the redesign hurt our search rankings?
+      a: Any structural change carries some risk. Auditing first, keeping strong pages and mapping redirects reduces it, and we monitor after launch.
+    - q: Can we change platform at the same time?
+      a: Yes. That combines a redesign with a migration and needs a fuller redirect and content plan.
+  relatedSolutions: [lead-intake-routing]
+  relatedServices: [website-store-migrations, business-website-development, performance-optimization]
+  relatedArticles: [website-migration-checklist]
+  cta: Plan your redesign
+
+- id: website-store-migrations
+  title: Website Store Migrations
+  category: web-ecommerce
+  order: 7
+  featured: true
+  icon: move
+  illustration: redirect-map
+  headline: Move your website or store without losing content, rankings or orders
+  summary: Planned platform migrations with content inventory, URL redirects, data mapping and launch QA, including two dedicated migration paths.
+  problem: A platform move can break links, lose product data and quietly drop forms or tracking. The risk is in the details nobody listed. We inventory everything first, map each item to its new home and verify it after launch.
+  scenarios:
+    business: A retailer outgrowing its store platform needs products, customers and order history moved with redirects for every product URL.
+    individual: A creator on a website builder wants to move to a platform with better blogging tools and keep every post URL working.
+  capabilities:
+    - title: Content and data inventory
+      body: Pages, posts, products, media, forms and integrations listed and classified before anything moves.
+    - title: Mapping and redirects
+      body: Every old URL mapped to a new destination, with one-to-one redirects where content exists.
+    - title: Data migration
+      body: Products, variants, customers and orders moved where the platforms support it, with validation counts.
+    - title: Launch QA
+      body: Redirect checks, form tests, tracking checks and checkout tests before and after DNS changes.
+  deliverables:
+    - Migration inventory and mapping document
+    - Redirect map and verification report
+    - Migrated content and data with count reconciliation
+    - Launch and rollback plan
+  dependencies:
+    - Admin access to the current platform and data exports
+    - A short content freeze during the final move
+  process:
+    - title: Inventory
+      body: Crawl the current site and export data.
+    - title: Map
+      body: Agree destination for every page, product and integration.
+    - title: Migrate and test
+      body: Move data to staging, verify counts and test key journeys.
+    - title: Switch and verify
+      body: DNS change, redirect checks and post-launch monitoring.
+  integrations: [Google Search Console, Google Analytics 4, Platform export tools, CSV and API migrations]
+  handover:
+    - Mapping document and redirect file
+    - Verification report with counts and test results
+    - Post-launch monitoring summary
+  faqs:
+    - q: Which migrations do you handle?
+      a: Common paths include Wix to WordPress and WooCommerce to Shopify in either direction, each with its own page. Other platform pairs are scoped in discovery.
+    - q: Can customer passwords be migrated?
+      a: Usually not, because platforms store them differently. We plan account invitation emails as part of the launch.
+  relatedSolutions: [sales-inventory-reporting]
+  relatedServices: [wix-to-wordpress-migration, woocommerce-shopify-migration, website-redesign]
+  relatedArticles: [website-migration-checklist]
+  cta: Plan your migration
+
+- id: wix-to-wordpress-migration
+  title: Wix to WordPress Migration
+  category: web-ecommerce
+  order: 8
+  icon: swap
+  illustration: redirect-map
+  headline: Move from Wix to WordPress with every page, form and URL accounted for
+  summary: A structured migration from Wix to WordPress covering content inventory, form and integration equivalents, URL redirects and launch QA.
+  problem: Wix does not offer a complete export, so pages, blog posts, media and app features have to be moved deliberately. Forms, bookings and member areas need WordPress equivalents. URLs usually change format, so redirects are essential to keep links and search visibility.
+  scenarios:
+    business: A consultancy on Wix wants more control over its blog and lead forms, and needs every article URL redirected to the new WordPress structure.
+    individual: An author moving from Wix needs their blog archive, newsletter signup and book pages rebuilt on WordPress without broken links.
+  capabilities:
+    - title: Content inventory
+      body: Every page, blog post, collection item and media file listed with its current URL.
+    - title: Feature equivalents
+      body: Wix Forms, Bookings, Stores and member features matched to WordPress plugins or custom builds, with gaps flagged early.
+    - title: URL redirects
+      body: Old Wix URLs mapped to new WordPress permalinks and redirected one to one where content moves.
+    - title: Launch QA
+      body: Redirect checks, form submissions, analytics, search console and mobile layout reviewed before and after the switch.
+  deliverables:
+    - Inventory spreadsheet of Wix content and URLs
+    - Feature equivalence plan for forms and integrations
+    - WordPress site with migrated content
+    - Redirect map and post-launch verification report
+  dependencies:
+    - Access to the Wix site and connected domains
+    - Decision on WordPress hosting
+  process:
+    - title: Inventory
+      body: Crawl and list Wix pages, posts, media and apps in use.
+    - title: Equivalents
+      body: Choose WordPress solutions for each Wix feature and agree any changes.
+    - title: Build and move
+      body: Theme built, content and media moved, forms rebuilt and tested.
+    - title: Redirect and launch
+      body: Redirects deployed, domain moved and every mapped URL checked.
+  integrations: [WordPress, Gravity Forms, WooCommerce, Google Search Console, Google Analytics 4]
+  handover:
+    - WordPress admin access and editing guide
+    - Inventory, equivalents plan and redirect map
+    - Post-launch redirect and form test results
+  faqs:
+    - q: Will my Wix blog posts keep their comments?
+      a: Comments are not part of a standard Wix export. We review what can be retrieved and agree the approach before migration.
+    - q: What happens to my Wix subscription?
+      a: Keep it active until the new site is live and verified, then cancel or downgrade it.
+  relatedSolutions: [lead-intake-routing]
+  relatedServices: [website-store-migrations, wordpress-development, wix-development]
+  relatedArticles: [website-migration-checklist]
+  cta: Plan your Wix to WordPress move
+
+- id: woocommerce-shopify-migration
+  title: WooCommerce ↔ Shopify Migration
+  category: web-ecommerce
+  order: 9
+  icon: swap
+  illustration: platform-move
+  headline: Move between WooCommerce and Shopify in either direction, safely
+  summary: Store migrations from WooCommerce to Shopify or Shopify to WooCommerce with catalog and variant mapping, customer and order history where supported, redirects and checkout QA.
+  problem: Store migrations go wrong in the details. Variants map differently between the two platforms, attributes become options or metafields, URL formats change and checkout settings do not carry over. We map each element explicitly and test payment, shipping and checkout before switching.
+  scenarios:
+    business: A growing brand moves from WooCommerce to Shopify to reduce hosting maintenance, keeping product URLs, reviews and order history.
+    individual: A maker on Shopify wants to move to WooCommerce to combine their store with a long-running WordPress blog.
+  capabilities:
+    - title: Catalog and variant mapping
+      body: Products, variants, attributes, options, metafields, collections and categories mapped between platform models.
+    - title: Customers and orders
+      body: Customer records and order history migrated where both platforms and apps support it, with password reset plans for accounts.
+    - title: Redirects
+      body: Product, collection, category and page URLs redirected from the old structure to the new.
+    - title: Payment, shipping and checkout QA
+      body: Payment gateways, tax, shipping zones, discounts and notifications rebuilt and tested with real test orders.
+  deliverables:
+    - Mapping document for products, variants and collections
+    - Migrated catalog, customers and supported order history
+    - Redirect map and verification report
+    - Checkout test log covering payment, shipping and tax scenarios
+  dependencies:
+    - Store admin access on both platforms
+    - Payment provider accounts for the destination platform
+  process:
+    - title: Audit both platforms
+      body: Products, variants, apps and checkout settings reviewed on the source.
+    - title: Map
+      body: Agree how each data type and feature will be represented on the destination.
+    - title: Migrate and reconcile
+      body: Move data to the new store and reconcile counts and samples.
+    - title: Test and switch
+      body: Test orders, redirect checks, DNS switch and post-launch monitoring.
+  integrations: [Shopify, WooCommerce, Stripe, PayPal, Shopify Payments, Klaviyo, Google Search Console]
+  handover:
+    - Store admin and app ownership in your name
+    - Mapping, redirect and checkout test documentation
+    - Post-launch order and redirect monitoring summary
+  faqs:
+    - q: Can order history be moved?
+      a: Usually yes, using migration tools or APIs, but some fields and statuses differ. We confirm what transfers during the audit.
+    - q: Will customers need new passwords?
+      a: Typically yes. We plan a clear account reactivation email for launch.
+    - q: Do reviews move with products?
+      a: It depends on the review app. We check export and import options before migration.
+  relatedSolutions: [sales-inventory-reporting, customer-self-service]
+  relatedServices: [website-store-migrations, shopify-development, woocommerce-development]
+  relatedArticles: [website-migration-checklist]
+  cta: Plan your store migration
+
+# Custom Software
+- id: web-applications
+  title: Web Applications
+  category: custom-software
+  order: 1
+  featured: true
+  icon: window
+  illustration: app-screens
+  headline: Web applications built around a real workflow, released in stages
+  summary: Browser-based applications for customers or teams, from booking and quoting tools to marketplaces and dashboards.
+  problem: Generic tools force teams to adapt their process to the software. When the workflow is core to how you earn revenue, a focused web application can remove workarounds, but only if scope stays tight and the first release ships.
+  scenarios:
+    business: A training company needs a booking and attendance app that replaces three separate tools and a spreadsheet.
+    individual: A freelance designer wants a simple proposal and approval tool to share with clients.
+  capabilities:
+    - title: Product scoping
+      body: User roles, key journeys and the smallest valuable release defined in writing.
+    - title: Interface design
+      body: Clickable prototypes tested with real users before build.
+    - title: Application build
+      body: Frontend, backend and database built with tests for critical paths.
+    - title: Authentication and roles
+      body: Secure sign-in, permissions and audit logs appropriate to your users.
+  deliverables:
+    - Written scope and release plan
+    - Prototype of key screens
+    - Deployed application with admin access
+    - Source code repository and technical documentation
+  process:
+    - title: Discovery
+      body: Workflow mapping and scope.
+    - title: Prototype
+      body: Key screens tested with users.
+    - title: Build in cycles
+      body: Working features reviewed regularly.
+    - title: Launch and support
+      body: Deployment, monitoring and an agreed support plan.
+  integrations: [Stripe, Google Workspace, Microsoft 365, Twilio, SendGrid, REST and GraphQL APIs]
+  handover:
+    - Source code in a repository you own
+    - Deployment and environment documentation
+    - Admin guide for operational tasks
+  faqs:
+    - q: How do you keep costs predictable?
+      a: By agreeing a scoped first release and reviewing scope at each stage before committing to more.
+    - q: Do you sign NDAs?
+      a: Yes, on request before discovery.
+  relatedSolutions: [approval-workflows, client-onboarding]
+  relatedServices: [client-portals, api-integrations, cloud-deployment]
+  relatedArticles: [workflow-automation-readiness]
+  cta: Scope your web application
+
+- id: mobile-applications
+  title: Mobile Applications
+  category: custom-software
+  order: 2
+  icon: phone
+  illustration: mobile-device
+  headline: Mobile apps for the moments your customers and crews are away from a desk
+  summary: Cross-platform iOS and Android apps for field teams, members and customers, built on a shared codebase where it fits.
+  problem: Many businesses want an app when a responsive website would do. Others genuinely need offline access, camera, location or notifications. We start by checking which you need, then build the smallest app that does the job well.
+  scenarios:
+    business: A field service company needs technicians to see jobs, capture photos and collect signatures, even without signal.
+    individual: A fitness coach wants an app where clients log sessions and receive programme updates.
+  capabilities:
+    - title: Platform decision
+      body: Native, cross-platform or progressive web app compared for your use case.
+    - title: Offline and device features
+      body: Offline storage, camera, location and push notifications where needed.
+    - title: Backend and sync
+      body: APIs and sync logic connecting the app to your systems.
+    - title: Store release
+      body: App Store and Google Play submission prepared under your developer accounts.
+  deliverables:
+    - Platform recommendation and scope
+    - iOS and Android builds from a shared codebase where suitable
+    - Backend API and admin view if required
+    - Store listings and release documentation
+  dependencies:
+    - Apple and Google developer accounts in your name
+  process:
+    - title: Validate
+      body: Confirm a mobile app is the right tool.
+    - title: Design
+      body: Key flows prototyped on devices.
+    - title: Build and test
+      body: Builds tested on real devices with beta testers.
+    - title: Release
+      body: Store submission and launch monitoring.
+  integrations: [React Native, Expo, Firebase, Push notification services, REST APIs]
+  handover:
+    - Source code and build configuration
+    - Store account access and release guide
+  faqs:
+    - q: Do I need an app or a website?
+      a: If people use it occasionally and do not need offline or device features, a well-built web app is often better value. We advise honestly.
+  relatedSolutions: [field-service-operations, customer-self-service]
+  relatedServices: [web-applications, api-integrations]
+  relatedArticles: [workflow-automation-readiness]
+  cta: Discuss your mobile app
+
+- id: client-portals
+  title: Client Portals
+  category: custom-software
+  order: 3
+  featured: true
+  icon: portal
+  illustration: portal-states
+  headline: A secure portal where clients upload, track and approve without chasing you
+  summary: Branded portals where clients sign in to see project status, share documents, approve work and pay invoices.
+  problem: Client work gets lost across email threads, file links and status calls. A portal gives each client one place to see what is happening and what is needed from them, and gives your team fewer interruptions.
+  scenarios:
+    business: An accounting practice wants clients to upload year-end documents, see which items are outstanding and sign engagement letters.
+    individual: An independent architect wants clients to review drawings, leave comments and approve stages.
+  capabilities:
+    - title: Client accounts
+      body: Invitations, secure sign-in and per-client access to documents and records.
+    - title: Status and tasks
+      body: Clear states such as awaiting documents, in review or complete, with reminders.
+    - title: Documents and approvals
+      body: Upload, versioning, comments and approvals with timestamps.
+    - title: Connected back office
+      body: Sync with CRM, practice management or billing systems.
+  deliverables:
+    - Portal application with client and staff views
+    - Notification and reminder emails
+    - Integrations with agreed back-office systems
+    - Admin guide and client help page
+  dependencies:
+    - Agreement on data retention and access rules
+  process:
+    - title: Map the client journey
+      body: Stages, documents and decisions for a typical client.
+    - title: Prototype
+      body: Client and staff screens reviewed.
+    - title: Build and integrate
+      body: Portal built and connected to your systems.
+    - title: Pilot
+      body: Launch with a small group of clients before full rollout.
+  integrations: [HubSpot, Microsoft 365, Google Drive, Stripe, DocuSign, Xero]
+  handover:
+    - Source code and deployment documentation
+    - Staff admin guide and client onboarding template
+  faqs:
+    - q: Can clients sign in without another password?
+      a: Options include email magic links or single sign-on, depending on your clients and security needs.
+  relatedSolutions: [customer-self-service, client-onboarding]
+  relatedServices: [web-applications, ai-knowledge-assistants, api-integrations]
+  relatedArticles: [workflow-automation-readiness]
+  cta: Plan your client portal
+
+- id: internal-business-tools
+  title: Internal Business Tools
+  category: custom-software
+  order: 4
+  icon: table
+  illustration: internal-table
+  headline: Replace the spreadsheet your business depends on with a tool built for it
+  summary: Admin panels, trackers and back-office tools that give teams one reliable record with permissions and history.
+  problem: Critical processes often run on a spreadsheet that one person understands. Versions multiply, formulas break and nobody knows who changed what. An internal tool keeps the familiar workflow but adds structure, validation and an audit trail.
+  scenarios:
+    business: An operations team schedules jobs in a shared spreadsheet and copies details into invoices. They need one tool for both.
+    individual: A property owner managing several rentals wants one place for tenants, maintenance requests and payments.
+  capabilities:
+    - title: Data model
+      body: The spreadsheet's implicit structure turned into proper records and relationships.
+    - title: Forms and validation
+      body: Input forms that prevent common mistakes.
+    - title: Permissions and history
+      body: Role-based access and a log of changes.
+    - title: Exports and reports
+      body: Exports and summaries for the reports you produce today.
+  deliverables:
+    - Internal tool with agreed screens and roles
+    - Data migrated from existing spreadsheets
+    - User guide and admin documentation
+  process:
+    - title: Understand the spreadsheet
+      body: Review how it is used, by whom and what goes wrong.
+    - title: Design
+      body: Screens and data model agreed.
+    - title: Build and migrate
+      body: Tool built and existing data imported.
+    - title: Rollout
+      body: Training and parallel running until the team is confident.
+  integrations: [Google Sheets, Microsoft Excel, Airtable, PostgreSQL, Slack, Microsoft Teams]
+  handover:
+    - Source code or low-code configuration export
+    - Admin and user guides
+  faqs:
+    - q: Do you use low-code tools?
+      a: Where they fit. For simpler tools platforms like Airtable or Retool may be enough. We recommend based on complexity and ownership.
+  relatedSolutions: [approval-workflows, field-service-operations]
+  relatedServices: [web-applications, n8n-workflow-automation, operational-analytics]
+  relatedArticles: [workflow-automation-readiness]
+  cta: Replace your spreadsheet
+
+- id: api-integrations
+  title: API Integrations
+  category: custom-software
+  order: 5
+  featured: true
+  icon: plug
+  illustration: api-sync
+  headline: Connect your tools so information is entered once and flows everywhere
+  summary: Integrations between your website, CRM, accounting, e-commerce and operations tools using APIs and webhooks.
+  problem: When systems do not talk to each other, staff re-key orders, contacts and invoices, and mistakes creep in. A well-designed integration moves data reliably, handles errors and tells someone when something needs attention.
+  scenarios:
+    business: Website enquiries need to become CRM deals, and won deals need to create projects and invoices automatically.
+    individual: A creator wants store orders, email list signups and course enrolments kept in sync.
+  capabilities:
+    - title: Integration design
+      body: Which system owns each record, how conflicts resolve and what triggers a sync.
+    - title: Build
+      body: API clients, webhooks and middleware with retries and idempotency.
+    - title: Monitoring
+      body: Logs, alerts and a simple way to replay failed records.
+    - title: Documentation
+      body: Data mappings and runbooks your team or future developers can follow.
+  deliverables:
+    - Integration design and field mapping
+    - Deployed integration with monitoring
+    - Runbook for common failures
+  dependencies:
+    - API access or credentials for each system, managed in your accounts
+  process:
+    - title: Map systems
+      body: Records, fields and ownership across tools.
+    - title: Design
+      body: Triggers, transformations and error handling.
+    - title: Build and test
+      body: Integration built against test data and sandbox accounts.
+    - title: Go live
+      body: Monitored rollout with backfill if needed.
+  integrations: [HubSpot, Salesforce, Pipedrive, Xero, QuickBooks, Shopify, Stripe, Slack]
+  handover:
+    - Field mapping and runbook
+    - Access to logs and alerts
+  faqs:
+    - q: Custom code or automation platform?
+      a: Simple flows often suit n8n or similar platforms. High-volume or complex logic may need custom code. We recommend based on reliability and maintainability.
+  relatedSolutions: [crm-system-integration, lead-intake-routing, invoice-processing]
+  relatedServices: [n8n-workflow-automation, data-integration-pipelines, web-applications]
+  relatedArticles: [workflow-automation-readiness]
+  cta: Connect your systems
+
+- id: legacy-modernization
+  title: Legacy Modernization
+  category: custom-software
+  order: 6
+  icon: layers
+  illustration: legacy-bridge
+  headline: Modernize an ageing system in stages, without stopping the business
+  summary: Staged replacement or refactoring of older applications that are slow to change, hard to host or rely on unsupported technology.
+  problem: Older systems often hold years of business logic but block new features, integrations and hiring. A full rewrite is risky. We modernize in slices, keeping the old system running while parts are replaced and data stays consistent.
+  scenarios:
+    business: A distribution business runs on an old desktop database. They need web access and integrations without losing two decades of records.
+    individual: A long-running community site built on an unsupported framework needs a secure, maintainable foundation.
+  capabilities:
+    - title: System assessment
+      body: Code, data, integrations, hosting and risks documented.
+    - title: Migration strategy
+      body: Strangler pattern, phased rewrite or targeted refactor, chosen for risk and budget.
+    - title: Data migration
+      body: Data cleaned, transformed and reconciled between old and new systems.
+    - title: Parallel running
+      body: Old and new run side by side until results match.
+  deliverables:
+    - Assessment report and modernization roadmap
+    - Modernized components delivered in stages
+    - Data migration scripts and reconciliation reports
+  dependencies:
+    - Access to source code, database and any documentation
+  process:
+    - title: Assess
+      body: Understand what the current system does.
+    - title: Plan
+      body: Sequence slices by value and risk.
+    - title: Replace in slices
+      body: Build, migrate and switch one area at a time.
+    - title: Retire
+      body: Decommission the old system once all areas move.
+  integrations: [Existing databases, File exports, REST APIs, Cloud hosting]
+  handover:
+    - Updated architecture documentation
+    - Source code and migration scripts
+  faqs:
+    - q: Do we need to rewrite everything?
+      a: Rarely. Many systems benefit more from targeted refactoring and a modern interface on top of existing logic.
+  relatedSolutions: [approval-workflows, crm-system-integration]
+  relatedServices: [api-integrations, web-applications, cloud-deployment]
+  relatedArticles: [workflow-automation-readiness]
+  cta: Assess your legacy system
+
+# AI & Automation
+- id: n8n-workflow-automation
+  title: n8n Workflow Automation
+  category: ai-automation
+  order: 1
+  featured: true
+  icon: workflow
+  illustration: workflow-nodes
+  headline: n8n workflows that move work between your tools reliably
+  summary: Design, build and hosting of n8n workflows for routing, syncing and notifying, with error handling and logs.
+  problem: Small automations built quickly often fail silently. A webhook changes, a record is skipped and nobody notices for weeks. We build n8n workflows with clear naming, error branches, alerts and documentation so they stay dependable.
+  scenarios:
+    business: A professional services firm routes website enquiries by practice area, creates CRM records and posts a summary to the right team channel.
+    individual: A podcaster automates guest booking, from form submission to calendar invite, prep email and episode tracker entry.
+  capabilities:
+    - title: Workflow design
+      body: Triggers, steps, branches and exceptions mapped before building.
+    - title: Build and test
+      body: Workflows built with test data, error branches and retries.
+    - title: Hosting
+      body: n8n Cloud or self-hosted on your infrastructure with backups and updates.
+    - title: Monitoring
+      body: Failure alerts and execution logs reviewed on a schedule.
+  deliverables:
+    - Workflow map and documentation
+    - Built and tested n8n workflows
+    - Hosting setup and credentials guidance
+    - Alerting and log review routine
+  dependencies:
+    - API access to connected tools
+  process:
+    - title: Map the process
+      body: Current steps, volumes and exceptions.
+    - title: Build a pilot
+      body: One workflow running with real but low-risk data.
+    - title: Harden
+      body: Error handling, alerts and edge cases.
+    - title: Expand
+      body: Additional workflows using shared conventions.
+  integrations: [n8n, HubSpot, Google Workspace, Microsoft 365, Slack, Airtable, Webhooks]
+  handover:
+    - Exported workflows and documentation
+    - Admin access and credentials stored in your accounts
+    - Troubleshooting guide
+  faqs:
+    - q: Why n8n rather than Zapier or Make?
+      a: n8n offers self-hosting, complex branching and code steps, which suits data-sensitive or higher-volume workflows. We use other platforms when they fit better.
+    - q: Who maintains the workflows?
+      a: You can, with the documentation provided, or we can maintain them under a support plan.
+  relatedSolutions: [lead-intake-routing, approval-workflows, client-onboarding]
+  relatedServices: [api-integrations, ai-agents, automated-reporting]
+  relatedArticles: [workflow-automation-readiness]
+  cta: Automate a workflow
+
+- id: ai-agents
+  title: AI Agents
+  category: ai-automation
+  order: 2
+  icon: bot
+  illustration: agent-loop
+  headline: AI agents that handle defined tasks and hand off when they should
+  summary: Task-focused AI agents that classify, draft, look up and act across your tools within clear limits and with review steps.
+  problem: Open-ended AI agents can be unpredictable. Useful agents have a narrow job, a defined set of tools, limits on what they can change and a clear point where a person reviews or takes over.
+  scenarios:
+    business: An agent triages support emails, looks up the customer's order, drafts a reply and queues it for a person to approve.
+    individual: A consultant uses an agent to summarize discovery call notes, draft a proposal outline and create follow-up tasks.
+  capabilities:
+    - title: Task definition
+      body: Inputs, allowed actions, limits and success criteria written down.
+    - title: Tool connections
+      body: Read and write access to only the systems the task needs.
+    - title: Evaluation
+      body: Test sets and review of outputs before and after launch.
+    - title: Human handoff
+      body: Approval queues and escalation rules for uncertain or high-impact cases.
+  deliverables:
+    - Agent specification and evaluation set
+    - Deployed agent with logging
+    - Review queue and escalation rules
+    - Cost and usage monitoring
+  process:
+    - title: Define
+      body: Pick one task with clear value and limits.
+    - title: Prototype
+      body: Test with real examples and measure quality.
+    - title: Guard
+      body: Add limits, review steps and monitoring.
+    - title: Launch
+      body: Release to a small group and expand with evidence.
+  integrations: [Anthropic Claude API, OpenAI API, n8n, Gmail, Microsoft Outlook, Zendesk, HubSpot]
+  handover:
+    - Prompts, configuration and evaluation set
+    - Monitoring dashboard and review guide
+  faqs:
+    - q: Can an agent send emails on its own?
+      a: It can, but we usually start with drafts for approval and relax that only where results justify it.
+  relatedSolutions: [lead-intake-routing, customer-self-service]
+  relatedServices: [n8n-workflow-automation, ai-knowledge-assistants, ai-product-development]
+  relatedArticles: [workflow-automation-readiness]
+  cta: Scope an AI agent
+
+- id: ai-knowledge-assistants
+  title: AI Knowledge Assistants
+  category: ai-automation
+  order: 3
+  featured: true
+  icon: book
+  illustration: knowledge-search
+  headline: Answers from your own documents, with the source shown every time
+  summary: Assistants that answer staff or customer questions using your approved policies, manuals and help content, citing their sources.
+  problem: Teams waste time searching shared drives and asking colleagues the same questions. A knowledge assistant can help, but only if it answers from approved sources, shows where answers come from and says when it does not know.
+  scenarios:
+    business: A software company gives support staff an assistant that answers from product docs and past resolved tickets, with links to each source.
+    individual: A course creator adds an assistant that answers student questions from course materials and FAQs.
+  capabilities:
+    - title: Source preparation
+      body: Documents selected, cleaned and kept in sync with their source.
+    - title: Retrieval and answers
+      body: Search plus language model answers grounded in retrieved passages with citations.
+    - title: Access control
+      body: Users see answers only from documents they are allowed to read.
+    - title: Quality review
+      body: Test questions, feedback buttons and a review of unanswered questions.
+  deliverables:
+    - Source inventory and sync setup
+    - Assistant interface in web, chat or help centre
+    - Evaluation set and quality report
+    - Admin guide for updating sources
+  dependencies:
+    - Agreement on which documents are approved sources
+  process:
+    - title: Select sources
+      body: Agree what the assistant may use.
+    - title: Prototype
+      body: Test with real questions and check citations.
+    - title: Integrate
+      body: Add to the tools people already use.
+    - title: Improve
+      body: Review feedback and gaps regularly.
+  integrations: [Google Drive, SharePoint, Notion, Confluence, Zendesk, Slack, Microsoft Teams]
+  handover:
+    - Configuration, prompts and evaluation set
+    - Source update procedure
+  faqs:
+    - q: Will it make things up?
+      a: Grounding in your documents, citations and an instruction to decline when sources do not cover a question reduce this substantially. We measure it with test questions before launch.
+  relatedSolutions: [internal-knowledge-search, customer-self-service]
+  relatedServices: [ai-agents, client-portals, ai-product-development]
+  relatedArticles: [workflow-automation-readiness]
+  cta: Plan a knowledge assistant
+
+- id: intelligent-document-processing
+  title: Intelligent Document Processing
+  category: ai-automation
+  order: 4
+  icon: scan
+  illustration: document-lanes
+  headline: Pull data from invoices, forms and contracts, then review before it posts
+  summary: Extraction of structured data from documents with validation rules, confidence checks and a human review lane.
+  problem: Staff copy figures from PDFs and scans into other systems, line by line. Automated extraction can do most of this, but documents vary. A dependable setup validates results and sends uncertain items to a person rather than posting bad data.
+  scenarios:
+    business: An operations team receives supplier invoices by email in many layouts and needs them coded and queued for approval in the accounting system.
+    individual: A self-employed contractor wants receipts photographed on a phone to become categorized expense records.
+  capabilities:
+    - title: Intake
+      body: Documents collected from email inboxes, upload forms or shared folders.
+    - title: Extraction
+      body: Fields and line items read using OCR and language models.
+    - title: Validation
+      body: Totals, dates, suppliers and duplicates checked against rules and reference data.
+    - title: Review lane
+      body: Low-confidence or failed items shown side by side with the source for correction.
+  deliverables:
+    - Intake and extraction workflow
+    - Validation rules and review interface
+    - Posting integration to your destination system
+    - Accuracy report on sample documents
+  dependencies:
+    - A representative set of sample documents
+  process:
+    - title: Sample
+      body: Collect and categorize real document examples.
+    - title: Extract and measure
+      body: Build extraction and measure field accuracy.
+    - title: Review lane
+      body: Route exceptions to people with clear context.
+    - title: Post
+      body: Send approved data to the destination system.
+  integrations: [Gmail, Microsoft Outlook, Xero, QuickBooks, Google Drive, n8n, OCR services]
+  handover:
+    - Workflow configuration and validation rules
+    - Review guide for staff
+  faqs:
+    - q: What accuracy can we expect?
+      a: It depends on document quality and variety. We measure accuracy on your samples during the pilot and set thresholds for review based on the results.
+  relatedSolutions: [invoice-processing, approval-workflows]
+  relatedServices: [n8n-workflow-automation, api-integrations, ai-agents]
+  relatedArticles: [workflow-automation-readiness]
+  cta: Automate document intake
+
+- id: ai-product-development
+  title: AI Product Development
+  category: ai-automation
+  order: 5
+  icon: cube
+  illustration: ai-product
+  headline: Build and ship an AI-powered product with evaluation and cost control from day one
+  summary: Product development for new applications where AI is a core feature, from prototype through production.
+  problem: AI demos are easy. Products that work reliably for real users, at a sustainable cost, are not. We pair product scoping with evaluation, guardrails and usage monitoring so you can see quality and cost before scaling.
+  scenarios:
+    business: A training company wants an AI feature that generates practice scenarios from course content and gives learners feedback.
+    individual: A solo founder wants to validate an AI writing tool for a niche profession before raising money.
+  capabilities:
+    - title: Opportunity framing
+      body: Which user problem the AI solves and how success will be measured.
+    - title: Prototype and evaluate
+      body: Rapid prototypes tested against evaluation sets.
+    - title: Production build
+      body: Application, model integration, caching and rate limits.
+    - title: Guardrails and monitoring
+      body: Input and output checks, usage limits and cost dashboards.
+  deliverables:
+    - Product scope and evaluation plan
+    - Working prototype and evaluation results
+    - Production application and monitoring
+  process:
+    - title: Frame
+      body: Problem, users and measures.
+    - title: Prototype
+      body: Try approaches and compare results.
+    - title: Build
+      body: Production-grade application.
+    - title: Launch and learn
+      body: Release, monitor and iterate.
+  integrations: [Anthropic Claude API, OpenAI API, Vector databases, Stripe, Next.js, Python]
+  handover:
+    - Source code, prompts and evaluation sets
+    - Cost and quality monitoring setup
+  faqs:
+    - q: Which model will you use?
+      a: We compare models on your evaluation set for quality, speed and cost, and design the product so the model can change later.
+  relatedSolutions: [customer-self-service, internal-knowledge-search]
+  relatedServices: [ai-agents, web-applications, cloud-deployment]
+  relatedArticles: [workflow-automation-readiness]
+  cta: Shape your AI product
+
+# Data Analytics
+- id: business-intelligence-dashboards
+  title: Business Intelligence Dashboards
+  category: data-analytics
+  order: 1
+  featured: true
+  icon: chart
+  illustration: dashboard
+  headline: Dashboards built around the decisions your team makes every week
+  summary: Dashboards for leadership, sales, marketing and operations with agreed metric definitions and reliable data underneath.
+  problem: Dashboards fail when they show everything and answer nothing, or when the numbers disagree with finance. We start with the decisions people make, define each metric and build the fewest views that support those decisions.
+  scenarios:
+    business: A leadership team wants one weekly view of pipeline, revenue, delivery capacity and cash collection.
+    individual: An online educator wants one dashboard of course sales, refunds, email growth and ad spend.
+  capabilities:
+    - title: Metric definitions
+      body: A short, agreed glossary of metrics and how each is calculated.
+    - title: Dashboard design
+      body: Layouts that lead with the key number, show trend and allow drill-down.
+    - title: Data connection
+      body: Live or scheduled connections to sources or a warehouse.
+    - title: Adoption
+      body: Walkthroughs and a review after the first reporting cycles.
+  deliverables:
+    - Metric glossary
+    - Built dashboards in your chosen tool
+    - Data source documentation
+    - Training session
+  process:
+    - title: Decisions and metrics
+      body: Agree what the dashboard is for.
+    - title: Source check
+      body: Confirm data availability and quality.
+    - title: Build
+      body: Dashboards built and checked against known figures.
+    - title: Review
+      body: Adjust after real use.
+  integrations: [Looker Studio, Power BI, Metabase, Google Sheets, BigQuery, HubSpot, Shopify]
+  handover:
+    - Dashboard ownership in your account
+    - Metric glossary and data source notes
+  faqs:
+    - q: Can you build on our existing tool?
+      a: Yes. If you already have Power BI or Looker Studio licences we usually build there.
+  relatedSolutions: [sales-inventory-reporting]
+  relatedServices: [data-integration-pipelines, automated-reporting, operational-analytics]
+  relatedArticles: [planning-a-business-dashboard]
+  cta: Plan your dashboard
+
+- id: data-integration-pipelines
+  title: Data Integration Pipelines
+  category: data-analytics
+  order: 2
+  icon: pipe
+  illustration: pipeline
+  headline: Bring scattered data together so reporting starts from one reliable place
+  summary: Pipelines that extract data from your tools, clean and model it, and load it into a warehouse or reporting layer.
+  problem: Reports built directly on each tool's exports break when columns change, and different tools define customers and revenue differently. A pipeline gathers data on a schedule, applies consistent definitions and keeps history.
+  scenarios:
+    business: A retailer combines store orders, marketplace sales, ad spend and stock levels into one warehouse for reporting.
+    individual: A creator combines income from several platforms into one monthly view for tax and planning.
+  capabilities:
+    - title: Source connectors
+      body: Managed connectors or custom extracts from APIs, databases and files.
+    - title: Modelling
+      body: Clean, tested tables with documented definitions.
+    - title: Scheduling and monitoring
+      body: Regular refreshes with alerts on failures or unusual changes.
+    - title: History
+      body: Snapshots that let you compare periods reliably.
+  deliverables:
+    - Pipeline and warehouse setup
+    - Data models with tests and documentation
+    - Monitoring and alerting
+  dependencies:
+    - API access or exports for each source
+  process:
+    - title: Source audit
+      body: List sources, fields and refresh needs.
+    - title: Ingest
+      body: Set up extraction and loading.
+    - title: Model
+      body: Build clean tables and tests.
+    - title: Operate
+      body: Monitor and document.
+  integrations: [BigQuery, PostgreSQL, Snowflake, dbt, Airbyte, Fivetran, Python]
+  handover:
+    - Pipeline configuration and model code
+    - Data dictionary
+  faqs:
+    - q: Do we need a data warehouse?
+      a: Not always. For a few sources, a well-structured spreadsheet or database may be enough. We recommend the simplest setup that will hold up.
+  relatedSolutions: [sales-inventory-reporting, crm-system-integration]
+  relatedServices: [business-intelligence-dashboards, automated-reporting, api-integrations]
+  relatedArticles: [planning-a-business-dashboard]
+  cta: Connect your data
+
+- id: automated-reporting
+  title: Automated Reporting
+  category: data-analytics
+  order: 3
+  icon: mailclock
+  illustration: report-schedule
+  headline: Weekly reports that assemble and send themselves
+  summary: Scheduled reports and alerts delivered by email, chat or shared document, replacing manual copy and paste.
+  problem: Someone spends hours every week exporting, pasting and formatting the same report. Automation produces the same report on schedule, consistently, and flags when something needs attention.
+  scenarios:
+    business: A sales manager receives a Monday summary of new leads, pipeline changes and overdue follow-ups in Slack.
+    individual: A freelancer gets a monthly summary of invoices sent, paid and overdue.
+  capabilities:
+    - title: Report design
+      body: Content and format agreed with the people who read it.
+    - title: Automation
+      body: Data pulled, calculated and formatted on schedule.
+    - title: Delivery
+      body: Email, Slack, Teams or shared documents.
+    - title: Alerts
+      body: Threshold alerts when metrics move outside expected ranges.
+  deliverables:
+    - Automated report templates
+    - Scheduling and delivery setup
+    - Alert rules
+  process:
+    - title: Collect examples
+      body: Review current reports and who reads them.
+    - title: Automate
+      body: Build the data and formatting steps.
+    - title: Parallel run
+      body: Compare automated output with the manual version.
+    - title: Switch
+      body: Retire the manual process.
+  integrations: [Google Sheets, Looker Studio, n8n, Slack, Microsoft Teams, Email]
+  handover:
+    - Report configuration and schedule documentation
+  faqs:
+    - q: What if the data source is wrong one week?
+      a: Reports include basic checks, such as missing data or unusual changes, and flag them rather than sending misleading figures.
+  relatedSolutions: [sales-inventory-reporting]
+  relatedServices: [business-intelligence-dashboards, n8n-workflow-automation, data-integration-pipelines]
+  relatedArticles: [planning-a-business-dashboard]
+  cta: Automate your reporting
+
+- id: sales-marketing-analytics
+  title: Sales & Marketing Analytics
+  category: data-analytics
+  order: 4
+  icon: target
+  illustration: funnel
+  headline: See which campaigns and channels turn into revenue
+  summary: Conversion tracking, attribution and funnel reporting connecting marketing activity to enquiries, deals and sales.
+  problem: Marketing reports stop at clicks and form fills, while sales reports start at deals. Without the link, budgets go to channels that look busy rather than ones that produce revenue. We connect the two, within the limits of consent and tracking rules.
+  scenarios:
+    business: A B2B company wants to know which campaigns create opportunities that close, not just leads.
+    individual: A coach running ads wants to see which posts and campaigns lead to paid bookings.
+  capabilities:
+    - title: Tracking setup
+      body: Analytics, tag manager and conversion events configured and tested.
+    - title: Source capture
+      body: Campaign and source data stored with each lead or order.
+    - title: Funnel reporting
+      body: Stages from visit to revenue with conversion rates.
+    - title: Consent-aware design
+      body: Tracking configured to respect consent choices and applicable rules.
+  deliverables:
+    - Tracking plan and implementation
+    - CRM source fields and capture
+    - Funnel and channel dashboards
+  dependencies:
+    - Approved consent and cookie settings for your site
+  process:
+    - title: Tracking plan
+      body: Events, conversions and source fields.
+    - title: Implement
+      body: Configure tags, forms and CRM fields.
+    - title: Validate
+      body: Test events and data flow end to end.
+    - title: Report
+      body: Build funnel and channel views.
+  integrations: [Google Analytics 4, Google Tag Manager, Google Ads, Meta Ads, HubSpot, Salesforce, Shopify]
+  handover:
+    - Tracking plan and tag documentation
+    - Dashboard ownership
+  faqs:
+    - q: Can attribution be exact?
+      a: No model is perfect, especially with privacy limits on tracking. We make the assumptions visible so decisions are made with that in mind.
+  relatedSolutions: [lead-intake-routing, crm-system-integration]
+  relatedServices: [business-intelligence-dashboards, business-website-development, data-integration-pipelines]
+  relatedArticles: [planning-a-business-dashboard]
+  cta: Measure what drives revenue
+
+- id: operational-analytics
+  title: Operational Analytics
+  category: data-analytics
+  order: 5
+  icon: activity
+  illustration: ops-board
+  headline: Daily visibility of throughput, backlog and capacity
+  summary: Operational metrics for delivery, service, field and inventory teams, updated often enough to act on.
+  problem: Operations teams usually learn about backlogs, delays and stock problems after they have affected customers. Operational analytics surfaces those signals early, from the systems teams already use.
+  scenarios:
+    business: A field service company tracks jobs scheduled, completed, revisited and overdue by region every morning.
+    individual: A solo maker tracks orders awaiting production, materials on hand and average dispatch time.
+  capabilities:
+    - title: Operational metrics
+      body: Throughput, cycle time, backlog, utilization and quality measures.
+    - title: Near real-time data
+      body: Refreshes timed to how quickly decisions are made.
+    - title: Exception views
+      body: Lists of items needing attention, not only charts.
+    - title: Team adoption
+      body: Screens designed for standups and shift handovers.
+  deliverables:
+    - Operational metric definitions
+    - Dashboards and exception lists
+    - Refresh and alert setup
+  process:
+    - title: Observe
+      body: How work flows and where it stalls.
+    - title: Define
+      body: Metrics and thresholds with team leads.
+    - title: Build
+      body: Data connections and views.
+    - title: Embed
+      body: Use in routines and refine.
+  integrations: [Job management systems, Inventory systems, Google Sheets, Power BI, Metabase, PostgreSQL]
+  handover:
+    - Dashboard ownership and metric definitions
+  faqs:
+    - q: Our operational data is in several tools. Is that a problem?
+      a: It is common. We pull it together with a pipeline or integration before building views.
+  relatedSolutions: [field-service-operations, sales-inventory-reporting, approval-workflows]
+  relatedServices: [business-intelligence-dashboards, data-integration-pipelines, internal-business-tools]
+  relatedArticles: [planning-a-business-dashboard]
+  cta: Get operational visibility
+
+# Cloud & Support
+- id: cloud-deployment
+  title: Cloud Deployment
+  category: cloud-support
+  order: 1
+  icon: server
+  illustration: cloud-deploy
+  headline: Hosting and deployments set up properly, documented and in your name
+  summary: Cloud hosting, environments, automated deployments and backups for websites and applications.
+  problem: Applications are often deployed by hand from one person's laptop, with credentials in their head and no tested backups. We set up repeatable deployments, separate environments and backups you can restore.
+  scenarios:
+    business: A company moves its customer portal from a single ageing server to managed cloud hosting with staging and production environments.
+    individual: A developer-founder wants their side project deployed with automated builds and a sensible monthly cost.
+  capabilities:
+    - title: Hosting selection
+      body: Platform and sizing based on traffic, budget and maintenance capacity.
+    - title: Environments
+      body: Development, staging and production with configuration separated from code.
+    - title: Automated deployment
+      body: Build and deploy pipelines with checks before release.
+    - title: Backups and recovery
+      body: Scheduled backups and a tested restore procedure.
+  deliverables:
+    - Hosting setup in your cloud account
+    - Deployment pipeline
+    - Backup and restore runbook
+    - Cost overview
+  process:
+    - title: Review
+      body: Current hosting, dependencies and risks.
+    - title: Design
+      body: Target setup and migration plan.
+    - title: Build
+      body: Environments, pipelines and backups.
+    - title: Cut over
+      body: Planned switch and verification.
+  integrations: [AWS, Google Cloud, Vercel, Netlify, Cloudflare, Docker, GitHub Actions]
+  handover:
+    - Cloud account ownership and access roles
+    - Deployment and restore runbooks
+  faqs:
+    - q: Whose account is the hosting in?
+      a: Yours. We work with delegated access so you keep control.
+  relatedSolutions: [customer-self-service]
+  relatedServices: [website-maintenance, security-hardening, performance-optimization]
+  relatedArticles: [website-migration-checklist]
+  cta: Plan your deployment
+
+- id: website-maintenance
+  title: Website Maintenance
+  category: cloud-support
+  order: 2
+  featured: true
+  icon: wrench
+  illustration: maintenance-cycle
+  headline: Ongoing care so your website stays updated, backed up and working
+  summary: Scheduled updates, backups, monitoring, fixes and small improvements on an agreed monthly plan.
+  problem: Websites degrade quietly. Plugins go out of date, forms stop sending and backups fail. A maintenance plan makes someone responsible, with a log of what was checked and changed.
+  scenarios:
+    business: A firm's WordPress site needs monthly updates, uptime monitoring and a few content changes each month.
+    individual: An artist wants someone to keep their portfolio site and shop secure and working while they focus on their work.
+  capabilities:
+    - title: Updates
+      body: Core, theme and plugin updates tested on staging where appropriate.
+    - title: Backups
+      body: Scheduled backups stored off-site, with periodic restore tests.
+    - title: Monitoring
+      body: Uptime, form and certificate checks with alerts.
+    - title: Small changes
+      body: Content updates and fixes within the agreed plan.
+  deliverables:
+    - Maintenance plan with schedule and scope
+    - Monthly log of updates and checks
+    - Backup and monitoring setup
+  process:
+    - title: Onboard
+      body: Access, backups and a health check.
+    - title: Stabilize
+      body: Fix urgent issues.
+    - title: Maintain
+      body: Scheduled updates and checks.
+    - title: Report
+      body: Regular summary of what changed.
+  integrations: [WordPress, Shopify, Wix, Uptime monitoring, Off-site backups]
+  handover:
+    - Maintenance log and access register
+  faqs:
+    - q: What does a maintenance plan include?
+      a: The scope is set out in each plan, typically updates, backups, monitoring and a set amount of change requests. Response expectations are written into the agreement.
+  relatedSolutions: [customer-self-service]
+  relatedServices: [security-hardening, performance-optimization, wordpress-development]
+  relatedArticles: [website-migration-checklist]
+  cta: Set up website maintenance
+
+- id: performance-optimization
+  title: Performance Optimization
+  category: cloud-support
+  order: 3
+  icon: gauge
+  illustration: performance-gauge
+  headline: Faster pages, measured before and after
+  summary: Targeted speed work for websites, stores and applications, based on field data and lab measurements.
+  problem: Slow pages lose visitors and orders, but speed work is often guesswork. We measure real user data and lab tests, fix the largest bottlenecks first and report the difference.
+  scenarios:
+    business: An online store's product pages load slowly on mobile, especially image-heavy collections.
+    individual: A blogger's site has become sluggish after years of plugins and embedded media.
+  capabilities:
+    - title: Measurement
+      body: Core Web Vitals, lab tests and server timings reviewed.
+    - title: Front-end fixes
+      body: Images, fonts, scripts and rendering order optimized.
+    - title: Back-end fixes
+      body: Caching, database queries and hosting configuration tuned.
+    - title: Third-party review
+      body: Tags, widgets and apps assessed for their cost to speed.
+  deliverables:
+    - Baseline performance report
+    - Implemented fixes
+    - Before-and-after comparison
+  process:
+    - title: Baseline
+      body: Measure key templates.
+    - title: Prioritize
+      body: Rank fixes by impact and effort.
+    - title: Fix
+      body: Implement and test.
+    - title: Re-measure
+      body: Compare and report.
+  integrations: [PageSpeed Insights, Chrome UX Report, Cloudflare, CDN services, Caching plugins]
+  handover:
+    - Performance report and recommendations
+  faqs:
+    - q: Can you guarantee a particular score?
+      a: No. Scores depend on content, third-party tools and hosting. We commit to measuring, prioritizing and reporting results honestly.
+  relatedSolutions: [customer-self-service]
+  relatedServices: [website-maintenance, cloud-deployment, shopify-development]
+  relatedArticles: [website-migration-checklist]
+  cta: Speed up your site
+
+- id: security-hardening
+  title: Security Hardening
+  category: cloud-support
+  order: 4
+  icon: shield
+  illustration: security-layers
+  headline: Close the common security gaps in your website and applications
+  summary: Practical security reviews and fixes covering access, updates, configuration, backups and monitoring.
+  problem: Most incidents on small business sites come from predictable gaps, such as shared admin passwords, outdated plugins, exposed admin pages and untested backups. We review those areas and close them methodically.
+  scenarios:
+    business: After a phishing scare, a company wants admin access, plugins and backups reviewed across its website and tools.
+    individual: A creator whose store holds customer details wants reassurance that access and updates are under control.
+  capabilities:
+    - title: Access review
+      body: Accounts, roles, multi-factor authentication and shared credentials.
+    - title: Configuration
+      body: Server, application and CMS settings hardened.
+    - title: Dependency hygiene
+      body: Outdated or abandoned components replaced.
+    - title: Detection and recovery
+      body: Logging, alerts and tested backups.
+  deliverables:
+    - Security review report with prioritized actions
+    - Implemented fixes
+    - Access register and recovery plan
+  dependencies:
+    - Formal penetration testing or compliance certification, where needed, is arranged with a specialist provider
+  process:
+    - title: Review
+      body: Access, configuration and components.
+    - title: Prioritize
+      body: Risks ranked by likelihood and impact.
+    - title: Fix
+      body: Changes made and verified.
+    - title: Maintain
+      body: Ongoing checks in a support plan.
+  integrations: [Cloudflare, Password managers, Multi-factor authentication, Web application firewalls]
+  handover:
+    - Review report, access register and recovery plan
+  faqs:
+    - q: Is this a penetration test?
+      a: No. It is a practical hardening review. We can help you scope a penetration test with a specialist if you need one.
+  relatedSolutions: [customer-self-service]
+  relatedServices: [website-maintenance, cloud-deployment, legacy-modernization]
+  relatedArticles: [website-migration-checklist]
+  cta: Harden your site

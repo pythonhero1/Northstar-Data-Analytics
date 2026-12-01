@@ -1,0 +1,148 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PageHero from '../../../components/PageHero.astro';
+import Icon from '../../../components/Icon.astro';
+import FaqList from '../../../components/FaqList.astro';
+import EnquiryBand from '../../../components/EnquiryBand.astro';
+import LinkCard from '../../../components/LinkCard.astro';
+import ServiceIllustration from '../../../components/ServiceIllustration.astro';
+import { getCatalog, serviceUrl, solutionUrl, articleUrl, categoryUrl, enquiryUrl, COMPANY, type Service } from '../../../lib/site';
+
+export async function getStaticPaths() {
+  const { services } = await getCatalog();
+  return services.map((s) => ({ params: { category: s.data.category.id, service: s.id }, props: { svc: s } }));
+}
+interface Props { svc: Service }
+const { svc } = Astro.props;
+const { categoryMap, pick, serviceMap, solutionMap, articleMap } = await getCatalog();
+const d = svc.data;
+const cat = categoryMap.get(d.category.id)!;
+const relSolutions = pick(solutionMap, d.relatedSolutions);
+const relServices = pick(serviceMap, d.relatedServices);
+const relArticles = pick(articleMap, d.relatedArticles);
+const migrationChildren = svc.id === 'website-store-migrations' ? [serviceMap.get('wix-to-wordpress-migration')!, serviceMap.get('woocommerce-shopify-migration')!] : [];
+---
+<BaseLayout
+  title={d.title}
+  description={d.summary}
+  crumbs={[{ label: 'Services', href: '/services' }, { label: cat.data.title, href: categoryUrl(cat.id) }, { label: d.title, href: serviceUrl(svc) }]}
+  schema={[{ '@context': 'https://schema.org', '@type': 'Service', name: d.title, description: d.summary, serviceType: cat.data.title, provider: { '@type': 'Organization', name: COMPANY.name }, audience: [{ '@type': 'BusinessAudience' }, { '@type': 'PeopleAudience' }] }]}
+>
+  <PageHero eyebrow={d.title} title={d.headline} lede={d.summary}>
+    <Fragment slot="actions">
+      <a href={enquiryUrl({ service: svc.id })} class="btn btn-primary">{d.cta}<Icon name="arrow" size={18} /></a>
+      <a href="#scope" class="btn btn-secondary">What's included</a>
+    </Fragment>
+    <ServiceIllustration slot="art" kind={d.illustration} caption={`${d.title}: an illustrative view of the work. Sample values only.`} />
+  </PageHero>
+
+  <section class="section" aria-labelledby="problem-h">
+    <div class="container-ns grid gap-10 lg:grid-cols-[1.2fr_1fr]">
+      <div>
+        <h2 id="problem-h">The problem this solves</h2>
+        <p class="mt-4 text-[1.125rem]">{d.problem}</p>
+      </div>
+      <div class="grid gap-3 content-start">
+        <div class="scn"><p class="scn-h"><Icon name="building" size={18} />Business example</p><p>{d.scenarios.business}</p></div>
+        {d.scenarios.individual && <div class="scn"><p class="scn-h"><Icon name="user" size={18} />Individual example</p><p>{d.scenarios.individual}</p><a href={enquiryUrl({ audience: 'individual', service: svc.id })} class="mt-2 inline-flex items-center gap-1 text-sm font-bold">Start as an individual <Icon name="arrow" size={16} /></a></div>}
+      </div>
+    </div>
+  </section>
+
+  {migrationChildren.length > 0 && (
+    <section class="section !pt-0" aria-labelledby="paths-h">
+      <div class="container-ns">
+        <h2 id="paths-h" class="!text-[1.5rem]">Dedicated migration paths</h2>
+        <div class="mt-5 grid gap-4 md:grid-cols-2">
+          {migrationChildren.map((m) => <LinkCard href={serviceUrl(m)} title={m.data.title} body={m.data.summary} icon={m.data.icon} />)}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section section-panel" aria-labelledby="cap-h">
+    <div class="container-ns">
+      <h2 id="cap-h">What we do</h2>
+      <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {d.capabilities.map((c) => (
+          <div class="card">
+            <span class="icon-tile !w-10 !h-10"><Icon name="checkcircle" size={20} /></span>
+            <h3 class="mt-3 !text-[1.0625rem]">{c.title}</h3>
+            <p class="mt-1.5 text-[0.9375rem]">{c.body}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="scope" class="section" aria-labelledby="scope-h">
+    <div class="container-ns grid gap-10 lg:grid-cols-3">
+      <div>
+        <h2 id="scope-h" class="!text-[1.5rem]">Typical deliverables</h2>
+        <ul class="mt-4 check-list">{d.deliverables.map((x) => <li>{x}</li>)}</ul>
+      </div>
+      <div>
+        <h2 class="!text-[1.5rem]">What handover includes</h2>
+        <ul class="mt-4 check-list">{d.handover.map((x) => <li>{x}</li>)}</ul>
+      </div>
+      <div>
+        {d.dependencies.length > 0 && (
+          <>
+            <h2 class="!text-[1.5rem]">Dependencies</h2>
+            <ul class="mt-4 grid gap-2">{d.dependencies.map((x) => <li class="flex gap-2"><Icon name="key" size={18} class="mt-1 text-[var(--color-amber)]" /><span>{x}</span></li>)}</ul>
+          </>
+        )}
+        <p class="mt-6 text-sm text-[var(--color-muted)]">Final scope, exclusions and price are set out in a written proposal after discovery.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-pale" aria-labelledby="proc-h">
+    <div class="container-ns">
+      <h2 id="proc-h">How the work runs</h2>
+      <ol class="mt-8 grid gap-4 md:grid-cols-4">
+        {d.process.map((p, i) => (
+          <li class="card !p-5 relative">
+            <span class="text-sm font-extrabold text-[var(--color-brand-strong)]">Step {i + 1}</span>
+            <h3 class="mt-1 !text-[1.0625rem]">{p.title}</h3>
+            <p class="mt-1.5 text-[0.9375rem]">{p.body}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="int-h">
+    <div class="container-ns grid gap-10 lg:grid-cols-[1fr_1.3fr]">
+      <div>
+        <h2 id="int-h" class="!text-[1.5rem]">Tools and integrations</h2>
+        <p class="mt-2 text-sm text-[var(--color-muted)]">Common examples. We confirm fit and access for your accounts during discovery.</p>
+        <ul class="mt-4 flex flex-wrap gap-2">{d.integrations.map((t) => <li class="chip">{t}</li>)}</ul>
+      </div>
+      <FaqList faqs={d.faqs} id="svc-faq" />
+    </div>
+  </section>
+
+  <section class="section section-panel" aria-labelledby="rel-h">
+    <div class="container-ns">
+      <h2 id="rel-h">Related solutions and services</h2>
+      <div class="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {relSolutions.map((s) => <LinkCard href={solutionUrl(s.id)} title={s.data.title} body={s.data.summary} icon={s.data.icon} meta="Solution" />)}
+        {relServices.map((s) => <LinkCard href={serviceUrl(s)} title={s.data.title} body={s.data.summary} icon={s.data.icon} meta="Service" />)}
+      </div>
+      {relArticles.length > 0 && (
+        <p class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <span class="font-bold text-[var(--color-heading)]">Read next:</span>
+          {relArticles.map((a) => <a href={articleUrl(a.id)} class="inline-flex items-center gap-1.5 font-semibold"><Icon name="book" size={18} />{a.data.title}</a>)}
+        </p>
+      )}
+    </div>
+  </section>
+
+  <EnquiryBand heading={d.cta} body={`Tell us about your ${d.title.toLowerCase()} project. The enquiry form opens with this service selected, and you can change it.`} service={svc.id} />
+</BaseLayout>
+<style>
+  .scn { border: 1px solid var(--color-line); border-radius: var(--radius-card); background: var(--color-panel); padding: 1.125rem 1.25rem; }
+  .scn-h { display: flex; align-items: center; gap: .5rem; font-weight: 800; color: var(--color-heading); margin-bottom: .375rem; }
+  .scn-h :global(svg) { color: var(--color-brand-strong); }
+</style>

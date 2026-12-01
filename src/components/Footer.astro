@@ -1,0 +1,67 @@
+---
+import Wordmark from './Wordmark.astro';
+import Icon from './Icon.astro';
+import { getCatalog, categoryUrl, solutionUrl, industryUrl, enquiryUrl, COMPANY } from '../lib/site';
+const { categories, solutions, industries } = await getCatalog();
+const year = new Date().getFullYear();
+---
+<footer class="bg-[#0d2a52] text-[#dbe7f6] mt-auto">
+  <div class="container-ns py-14 grid gap-10 lg:grid-cols-[1.3fr_1fr_1fr_1fr_1fr]">
+    <div>
+      <a href="/" aria-label={`${COMPANY.name} home`} class="inline-block rounded-md"><Wordmark inverse /></a>
+      <p class="mt-4 text-[0.9375rem] leading-relaxed max-w-sm">Websites, custom software, AI workflows and reporting for businesses and individual clients. We work with you directly from discovery to handover.</p>
+      <div class="mt-5 flex flex-wrap gap-3">
+        <a href={enquiryUrl({ audience: 'business' })} class="footer-pill"><Icon name="building" size={18} />For businesses</a>
+        <a href={enquiryUrl({ audience: 'individual' })} class="footer-pill"><Icon name="user" size={18} />For individuals</a>
+      </div>
+      {COMPANY.email && <a href={`mailto:${COMPANY.email}`} class="mt-4 inline-flex items-center gap-2 font-semibold text-white"><Icon name="mail" size={18} />{COMPANY.email}</a>}
+    </div>
+    <nav aria-labelledby="f-services">
+      <h2 id="f-services" class="footer-h">Services</h2>
+      <ul class="footer-list">
+        <li><a href="/services">All services</a></li>
+        {categories.map((c) => <li><a href={categoryUrl(c.id)}>{c.data.title}</a></li>)}
+      </ul>
+    </nav>
+    <nav aria-labelledby="f-solutions">
+      <h2 id="f-solutions" class="footer-h">Solutions</h2>
+      <ul class="footer-list">
+        <li><a href="/solutions">All solutions</a></li>
+        {solutions.slice(0, 5).map((s) => <li><a href={solutionUrl(s.id)}>{s.data.title}</a></li>)}
+      </ul>
+    </nav>
+    <nav aria-labelledby="f-industries">
+      <h2 id="f-industries" class="footer-h">Industries</h2>
+      <ul class="footer-list">
+        <li><a href="/industries">All industries</a></li>
+        {industries.map((s) => <li><a href={industryUrl(s.id)}>{s.data.title}</a></li>)}
+      </ul>
+    </nav>
+    <nav aria-labelledby="f-company">
+      <h2 id="f-company" class="footer-h">Company</h2>
+      <ul class="footer-list">
+        <li><a href="/company">About Northstar</a></li>
+        <li><a href="/company/how-we-work">How We Work</a></li>
+        <li><a href="/case-studies">Case Studies</a></li>
+        <li><a href="/resources">Resources</a></li>
+        <li><a href="/contact">Discuss Your Project</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="border-t border-white/15">
+    <div class="container-ns py-5 flex flex-col sm:flex-row gap-2 justify-between text-sm text-[#b9cbe3]">
+      <p>© {year} {COMPANY.name}. All rights reserved.</p>
+      <p>Diagrams and sample figures on this site are illustrative unless stated otherwise.</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer-h { color: #fff; font-size: .8125rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; margin-bottom: .875rem; }
+  .footer-list li { margin-bottom: .4rem; }
+  .footer-list a { color: #dbe7f6; text-decoration: none; font-size: .9375rem; }
+  .footer-list a:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+  .footer-pill { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: .5rem 1rem; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.35); color: #fff; font-weight: 700; font-size: .9375rem; text-decoration: none; }
+  .footer-pill:hover { background: rgba(255,255,255,.1); }
+  footer :global(:focus-visible) { outline-color: #8fc0ff; }
+</style>

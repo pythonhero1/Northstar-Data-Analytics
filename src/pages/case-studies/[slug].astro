@@ -1,0 +1,53 @@
+---
+/** Reusable case-study detail template. Pages exist only for owner-approved entries. */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import EnquiryBand from '../../components/EnquiryBand.astro';
+import LinkCard from '../../components/LinkCard.astro';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { getCatalog, serviceUrl, solutionUrl, industryUrl } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const cases = await getCollection('caseStudies');
+  return cases.map((c) => ({ params: { slug: c.id }, props: { cs: c } }));
+}
+interface Props { cs: CollectionEntry<'caseStudies'> }
+const { cs } = Astro.props;
+const { Content } = await render(cs);
+const { pick, serviceMap, solutionMap, industryMap } = await getCatalog();
+const d = cs.data;
+const services = pick(serviceMap, d.services);
+const solutions = pick(solutionMap, d.solutions);
+const sector = d.sector ? industryMap.get(d.sector.id) : undefined;
+---
+<BaseLayout title={d.title} description={d.summary} ogType="article" crumbs={[{ label: 'Case Studies', href: '/case-studies' }, { label: d.title, href: `/case-studies/${cs.id}` }]}>
+  <PageHero eyebrow={`Case study · ${d.clientAttribution}`} title={d.title} lede={d.summary} />
+  <section class="section" aria-labelledby="ctx-h">
+    <div class="container-ns grid gap-10 lg:grid-cols-[1.4fr_1fr]">
+      <div>
+        <h2 id="ctx-h">The challenge</h2>
+        <p class="mt-3">{d.challenge}</p>
+        <h2 class="mt-10 !text-[1.5rem]">Constraints</h2>
+        <ul class="mt-3 check-list">{d.constraints.map((c) => <li>{c}</li>)}</ul>
+        <h2 class="mt-10 !text-[1.5rem]">The work</h2>
+        <ul class="mt-3 check-list">{d.work.map((c) => <li>{c}</li>)}</ul>
+        <div class="prose-ns mt-8"><Content /></div>
+      </div>
+      <aside class="grid gap-4 content-start">
+        <div class="card"><h2 class="!text-[1.125rem]">Verified outcomes</h2><dl class="mt-3 grid gap-3">{d.outcomes.map((o) => <div><dt class="text-sm text-[var(--color-muted)]">{o.label}</dt><dd class="text-xl font-extrabold text-[var(--color-heading)]">{o.value}</dd></div>)}</dl></div>
+        {sector && <a class="chip self-start" href={industryUrl(sector.id)}><Icon name={sector.data.icon} size={16} />{sector.data.title}</a>}
+      </aside>
+    </div>
+  </section>
+  <section class="section section-panel" aria-labelledby="rel-h">
+    <div class="container-ns">
+      <h2 id="rel-h">Services and solutions involved</h2>
+      <div class="mt-6 grid gap-4 md:grid-cols-3">
+        {services.map((s) => <LinkCard href={serviceUrl(s)} title={s.data.title} body={s.data.summary} icon={s.data.icon} meta="Service" />)}
+        {solutions.map((s) => <LinkCard href={solutionUrl(s.id)} title={s.data.title} body={s.data.summary} icon={s.data.icon} meta="Solution" />)}
+      </div>
+    </div>
+  </section>
+  <EnquiryBand />
+</BaseLayout>

@@ -1,0 +1,17 @@
+# Astro implementation
+
+Use Astro with TypeScript and Tailwind CSS if the repo has no existing styling system. Default to static pages with JS only for interactive pieces. Use Astro content collections with schemas and shared templates for services, solutions, industries, case studies and articles. A static taxonomy can be typed in TypeScript. Keep navigation and route cross-links derived from shared data and check reference IDs at build time. Separate layouts, section components, content and deploy configuration.
+
+Follow PAGE-BLUEPRINTS.md for public content requirements and related links.
+
+Core shells: homepage, category hubs, service detail, solution detail, industry detail, case study index/detail, resources index/article, company, policies, contact and 404. Serve an actual 404 response for unknown routes according to the deployment target. Record the final choice of URL conventions and build target.
+
+Each service detail needs a distinct buyer problem, capabilities, scope or deliverables, process, relevant integrations, cross-links, FAQs and a CTA. Solutions need a workflow with inputs and outcomes. Industry pages need relevant use cases and verified claims. Case studies need approved project evidence. Resources need genuine editorial copy. Keep cross-links contextual and omit links to unshipped review routes.
+
+Build Discuss Your Project around selecting a service or business goal, then capturing project details. Website URL is optional. Include accessible labels, validation and pending/success/error states. Verify server-side validation, secret storage, spam controls and delivery through a configured adapter in the deployment environment. Keep a transparent preview mode when credentials are absent. Never show a delivery confirmation for a preview or failed submission. Require approved production data handling copy before enabling the live form.
+
+Keep searchable or filterable case study and resources collections functional with keyboard and empty states. Ship the case-study hub with a clearly labeled “Case studies coming soon” placeholder and reusable detail template. The owner will supply cases after implementation. Keep placeholder content out of testimonial and project schema, with no public links to fictional detail pages. The placeholder satisfies implementation acceptance. Publish original resources under the company byline. Review and register added routes in the manifest. Create accurate page titles, descriptions, breadcrumbs, social metadata and organization/service/article schema where appropriate. Generate production canonical URLs and sitemap from the confirmed domain. Use private preview access controls when required and noindex as an indexing control.
+
+The migration overview links to two dedicated services. Wix to WordPress covers content inventory, equivalents for forms and integrations, URL redirects and launch QA. WooCommerce and Shopify covers both directions, with catalog and variant mapping, customer and order history where supported, redirects, and payment, shipping and checkout QA.
+
+In the direct enquiry flow use an editable project type of “For my business or organization” or “For myself.” Support entry without a preselection. Company name is optional for individuals and never blocks their submission. Carry the audience and service choice into validated enquiry data. Offer approved company email or other approved brand channels when available so clients can reach Northstar directly. Keep individual identities private on all public surfaces.

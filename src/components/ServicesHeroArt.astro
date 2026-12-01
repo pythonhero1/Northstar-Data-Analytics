@@ -1,0 +1,73 @@
+---
+import Icon from './Icon.astro';
+---
+<figure class="sha" aria-labelledby="sha-cap">
+  <figcaption id="sha-cap" class="sr-only">Animated illustration: a website sends data to connected business systems, an automation step routes it and an analytics view updates. Everything runs on a cloud and support layer.</figcaption>
+  <svg class="sha-lines" viewBox="0 0 520 400" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M190 105 C 250 105, 260 105, 300 105" class="flow-dash" stroke="#207de9"/>
+    <path d="M400 150 C 400 175, 400 185, 400 200" class="flow-dash" stroke="#207de9"/>
+    <path d="M330 245 C 270 245, 250 260, 200 262" class="flow-dash" stroke="#0e7c6b"/>
+  </svg>
+
+  <div class="sha-node n-web float-a">
+    <div class="sha-h"><Icon name="browser" size={16} />Website</div>
+    <div class="p-3 grid gap-1.5">
+      <div class="h-2.5 w-3/4 rounded bg-[#cfe0f7]"></div>
+      <div class="h-2 w-full rounded bg-[#e3ebf5]"></div>
+      <div class="mt-1 inline-flex self-start rounded-full bg-[#175bb5] px-2.5 py-1 text-[10px] font-bold text-white">Enquire</div>
+    </div>
+  </div>
+
+  <div class="sha-node n-sys">
+    <div class="sha-h"><Icon name="plug" size={16} />Connected systems</div>
+    <ul class="p-2.5 grid grid-cols-3 gap-1.5 text-[10px] font-bold text-center">
+      <li class="sys s1"><Icon name="users" size={16} />CRM</li>
+      <li class="sys s2"><Icon name="cart" size={16} />Store</li>
+      <li class="sys s3"><Icon name="receipt" size={16} />Billing</li>
+    </ul>
+  </div>
+
+  <div class="sha-node n-auto float-b">
+    <div class="sha-h"><Icon name="workflow" size={16} />Automation step</div>
+    <div class="p-3 text-[11px] grid gap-1">
+      <span class="rule">If service = Store → Web team</span>
+      <span class="rule r2">Notify + create task</span>
+    </div>
+  </div>
+
+  <div class="sha-node n-data float-a">
+    <div class="sha-h"><Icon name="chart" size={16} />Analytics view</div>
+    <svg viewBox="0 0 150 56" class="w-full px-3 pt-2 pb-3" aria-hidden="true">
+      {[20, 30, 26, 38, 34, 48].map((h, i) => <rect class="bar-grow" style={`animation-delay:${i * .18}s`} x={4 + i * 24} y={54 - h} width="16" height={h} rx="3" fill={i === 5 ? '#175bb5' : '#a9cbf4'} />)}
+    </svg>
+  </div>
+
+  <div class="sha-base"><Icon name="cloud" size={18} />Cloud &amp; Support · deploy · maintain · optimize</div>
+  <span class="illustrative absolute right-3 top-3">Illustrative</span>
+</figure>
+
+<style>
+  .sha { position: relative; aspect-ratio: 520 / 400; width: 100%; max-width: 560px; margin-inline: auto; border-radius: 1.5rem; background: radial-gradient(circle at 70% 30%, #d7e8fc, #f3f8fe 70%); border: 1px solid var(--color-line); overflow: hidden; }
+  .sha-lines { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .sha-lines path { fill: none; stroke-width: 2.5; }
+  .sha-node { position: absolute; background: #fff; border: 1px solid var(--color-line); border-radius: .875rem; box-shadow: 0 20px 36px -26px rgba(15,63,130,.55); overflow: hidden; }
+  .sha-h { display: flex; align-items: center; gap: .35rem; padding: .4rem .6rem; background: var(--color-panel); border-bottom: 1px solid var(--color-line); font-size: 11px; font-weight: 800; color: var(--color-heading); }
+  .sha-h :global(svg) { color: var(--color-brand-strong); }
+  .n-web { left: 5%; top: 10%; width: 32%; }
+  .n-sys { right: 5%; top: 12%; width: 44%; }
+  .n-auto { right: 8%; top: 50%; width: 40%; }
+  .n-data { left: 6%; top: 52%; width: 34%; }
+  .sys { display: flex; flex-direction: column; align-items: center; gap: .2rem; padding: .4rem .2rem; border-radius: .5rem; background: var(--color-panel); color: var(--color-heading); animation: sha-ping 4.5s ease-in-out infinite; }
+  .sys :global(svg) { color: var(--color-brand-strong); }
+  .s2 { animation-delay: 1.5s; } .s3 { animation-delay: 3s; }
+  .rule { display: block; border-radius: .4rem; padding: .3rem .45rem; background: #e6f0fd; color: #0f3f82; font-weight: 700; }
+  .rule.r2 { background: #e2f4ec; color: #0b5537; }
+  .sha-base { position: absolute; left: 5%; right: 5%; bottom: 5%; display: flex; align-items: center; justify-content: center; gap: .5rem; padding: .55rem; border-radius: .75rem; background: #0f3f82; color: #fff; font-size: 11.5px; font-weight: 700; }
+  @keyframes sha-ping { 0%, 70%, 100% { box-shadow: 0 0 0 0 rgba(32,125,233,0); } 80% { box-shadow: 0 0 0 3px rgba(32,125,233,.45); } }
+  @media (max-width: 560px) {
+    .sha { aspect-ratio: 390 / 470; }
+    .n-web { top: 9%; width: 40%; } .n-sys { top: 9%; width: 50%; }
+    .n-data { top: 44%; width: 42%; } .n-auto { top: 44%; width: 48%; }
+  }
+  @media (max-width: 480px) { .sha-h { font-size: 9.5px; } .sys { font-size: 8.5px; } .rule { font-size: 9px; } .sha-base { font-size: 9.5px; } }
+</style>

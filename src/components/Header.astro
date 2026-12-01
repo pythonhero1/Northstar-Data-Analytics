@@ -1,0 +1,305 @@
+---
+import Icon from './Icon.astro';
+import Wordmark from './Wordmark.astro';
+import { getCatalog, serviceUrl, categoryUrl, solutionUrl, industryUrl, articleUrl, enquiryUrl, COMPANY } from '../lib/site';
+
+const { categories, servicesIn, solutions, industries, articles } = await getCatalog();
+const path = Astro.url.pathname;
+const isActive = (prefix: string) => path === prefix || path.startsWith(prefix + '/');
+
+const serviceGroups = categories.map((c) => {
+  const all = servicesIn(c.id);
+  const featured = all.filter((s) => s.data.featured);
+  const shown = (featured.length >= 3 ? featured : all).slice(0, 4);
+  return { cat: c, shown, total: all.length };
+});
+
+const solutionGroups = [
+  { label: 'Win and serve customers', ids: ['lead-intake-routing', 'client-onboarding', 'customer-self-service', 'crm-system-integration'] },
+  { label: 'Run operations', ids: ['invoice-processing', 'approval-workflows', 'field-service-operations'] },
+  { label: 'Know and report', ids: ['internal-knowledge-search', 'sales-inventory-reporting'] },
+].map((g) => ({ ...g, items: g.ids.map((id) => solutions.find((s) => s.id === id)!).filter(Boolean) }));
+// Every solution must appear in a group.
+const grouped = new Set(solutionGroups.flatMap((g) => g.ids));
+const ungrouped = solutions.filter((s) => !grouped.has(s.id));
+if (ungrouped.length) solutionGroups[solutionGroups.length - 1].items.push(...ungrouped);
+
+const resourceLinks = [{ label: 'All resources', href: '/resources' }, ...articles.map((a) => ({ label: a.data.title, href: articleUrl(a.id) }))];
+const companyLinks = [
+  { label: 'About Northstar', href: '/company' },
+  { label: 'How We Work', href: '/company/how-we-work' },
+  { label: 'Discuss Your Project', href: '/contact' },
+];
+---
+<header class="site-header sticky top-0 z-50 bg-white" data-site-header>
+  <div class="hidden md:block bg-[var(--color-panel)] border-b border-[var(--color-line)] text-sm">
+    <div class="container-ns flex items-center justify-between gap-4 py-1.5">
+      <p class="text-[var(--color-ink)]">Working directly with businesses and individual clients, from discovery to handover.</p>
+      <div class="flex items-center gap-5">
+        {COMPANY.email && (
+          <a href={`mailto:${COMPANY.email}`} class="inline-flex items-center gap-1.5 font-semibold text-[var(--color-ink)] hover:text-[var(--color-brand-strong)]"><Icon name="mail" size={16} />{COMPANY.email}</a>
+        )}
+        <a href={enquiryUrl({ audience: 'individual' })} class="font-semibold text-[var(--color-ink)] hover:text-[var(--color-brand-strong)]">Projects for individuals</a>
+        <a href="/company/how-we-work" class="font-semibold text-[var(--color-ink)] hover:text-[var(--color-brand-strong)]">How we work</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="border-b border-[var(--color-line)]">
+    <div class="container-ns flex items-center justify-between gap-4 h-[4.25rem]">
+      <a href="/" class="shrink-0 rounded-md" aria-label={`${COMPANY.name} home`}><Wordmark /></a>
+
+      <nav aria-label="Main" class="hidden lg:block" data-desktop-nav>
+        <ul class="flex items-center gap-0.5">
+          <li data-menu-item>
+            <button type="button" class="nav-trigger" aria-expanded="false" aria-controls="menu-services" data-menu-trigger data-active={isActive('/services') ? 'true' : undefined}>Services <Icon name="chevron" size={16} class="chev" /></button>
+            <div id="menu-services" class="mega-panel" hidden data-menu-panel>
+              <div class="container-ns grid grid-cols-[1fr_17rem] gap-8 py-7">
+                <div>
+                  <div class="grid grid-cols-3 gap-x-8 gap-y-7">
+                    {serviceGroups.map(({ cat, shown, total }) => (
+                      <section aria-labelledby={`mm-${cat.id}`}>
+                        <a href={categoryUrl(cat.id)} id={`mm-${cat.id}`} class="mega-heading">
+                          <span class="icon-tile !w-9 !h-9 !rounded-lg"><Icon name={cat.data.icon} size={20} /></span>
+                          <span>{cat.data.navTitle}</span>
+                        </a>
+                        <ul class="mt-2.5 space-y-0.5">
+                          {shown.map((s) => <li><a class="mega-link" href={serviceUrl(s)}>{s.data.title}</a></li>)}
+                          <li><a class="mega-link font-semibold !text-[var(--color-brand-strong)]" href={categoryUrl(cat.id)}>All {total} {cat.data.navTitle} services</a></li>
+                        </ul>
+                      </section>
+                    ))}
+                  </div>
+                  <a href="/services" class="mt-6 inline-flex items-center gap-2 font-bold text-[var(--color-brand-strong)] hover:underline underline-offset-4">Explore All Services <Icon name="arrow" size={18} /></a>
+                </div>
+                <aside class="rounded-[var(--radius-panel)] bg-[var(--color-pale)] p-5" aria-label="Start a project">
+                  <p class="font-bold text-[var(--color-heading)] text-lg leading-snug">Start a project with Northstar</p>
+                  <p class="mt-1.5 text-sm text-[var(--color-ink)]">Tell us what you want to achieve. We reply with next steps and a scoping call.</p>
+                  <div class="mt-4 grid gap-2.5">
+                    <a href={enquiryUrl({ audience: 'business' })} class="mega-cta"><Icon name="building" size={20} /><span><strong>For a business</strong><small>Teams, firms and organizations</small></span></a>
+                    <a href={enquiryUrl({ audience: 'individual' })} class="mega-cta"><Icon name="user" size={20} /><span><strong>For myself</strong><small>Professionals, creators and personal projects</small></span></a>
+                  </div>
+                </aside>
+              </div>
+            </div>
+          </li>
+          <li data-menu-item>
+            <button type="button" class="nav-trigger" aria-expanded="false" aria-controls="menu-solutions" data-menu-trigger data-active={isActive('/solutions') ? 'true' : undefined}>Solutions <Icon name="chevron" size={16} class="chev" /></button>
+            <div id="menu-solutions" class="mega-panel" hidden data-menu-panel>
+              <div class="container-ns grid grid-cols-[1fr_1fr_1fr_15rem] gap-8 py-7">
+                {solutionGroups.map((g) => (
+                  <section>
+                    <p class="text-xs font-bold uppercase tracking-wider text-[var(--color-muted)]">{g.label}</p>
+                    <ul class="mt-3 space-y-1">
+                      {g.items.map((s) => (
+                        <li><a class="mega-row" href={solutionUrl(s.id)}><Icon name={s.data.icon} size={20} class="text-[var(--color-brand-strong)]" /><span>{s.data.title}</span></a></li>
+                      ))}
+                    </ul>
+                  </section>
+                ))}
+                <div class="border-l border-[var(--color-line)] pl-6">
+                  <p class="text-sm text-[var(--color-ink)]">Solutions describe a business problem and the end-to-end workflow that fixes it.</p>
+                  <a href="/solutions" class="mt-3 inline-flex items-center gap-2 font-bold text-[var(--color-brand-strong)] hover:underline underline-offset-4">All solutions <Icon name="arrow" size={18} /></a>
+                </div>
+              </div>
+            </div>
+          </li>
+          <li data-menu-item>
+            <button type="button" class="nav-trigger" aria-expanded="false" aria-controls="menu-industries" data-menu-trigger data-active={isActive('/industries') ? 'true' : undefined}>Industries <Icon name="chevron" size={16} class="chev" /></button>
+            <div id="menu-industries" class="mega-panel" hidden data-menu-panel>
+              <div class="container-ns grid grid-cols-[1fr_15rem] gap-8 py-7">
+                <ul class="grid grid-cols-3 gap-x-6 gap-y-2">
+                  {industries.map((i) => (
+                    <li><a class="mega-row !items-start" href={industryUrl(i.id)}><Icon name={i.data.icon} size={20} class="mt-0.5 text-[var(--color-brand-strong)]" /><span><span class="block">{i.data.title}</span><small class="block font-normal text-[var(--color-muted)] text-[0.8125rem] leading-snug mt-0.5">{i.data.summary.split(' for ')[0]}</small></span></a></li>
+                  ))}
+                </ul>
+                <div class="border-l border-[var(--color-line)] pl-6">
+                  <p class="text-sm text-[var(--color-ink)]">Not a business? Personal and professional projects follow the same direct process.</p>
+                  <a href={enquiryUrl({ audience: 'individual' })} class="mt-3 inline-flex items-center gap-2 font-bold text-[var(--color-brand-strong)] hover:underline underline-offset-4">Projects for individuals <Icon name="arrow" size={18} /></a>
+                  <a href="/industries" class="mt-2 inline-flex items-center gap-2 font-bold text-[var(--color-brand-strong)] hover:underline underline-offset-4">All industries <Icon name="arrow" size={18} /></a>
+                </div>
+              </div>
+            </div>
+          </li>
+          <li><a href="/case-studies" class="nav-trigger" aria-current={isActive('/case-studies') ? 'page' : undefined}>Case Studies</a></li>
+          <li data-menu-item class="relative">
+            <button type="button" class="nav-trigger" aria-expanded="false" aria-controls="menu-resources" data-menu-trigger data-active={isActive('/resources') ? 'true' : undefined}>Resources <Icon name="chevron" size={16} class="chev" /></button>
+            <div id="menu-resources" class="small-panel" hidden data-menu-panel>
+              <ul>{resourceLinks.map((l) => <li><a class="mega-link" href={l.href}>{l.label}</a></li>)}</ul>
+            </div>
+          </li>
+          <li data-menu-item class="relative">
+            <button type="button" class="nav-trigger" aria-expanded="false" aria-controls="menu-company" data-menu-trigger data-active={isActive('/company') ? 'true' : undefined}>Company <Icon name="chevron" size={16} class="chev" /></button>
+            <div id="menu-company" class="small-panel" hidden data-menu-panel>
+              <ul>{companyLinks.map((l) => <li><a class="mega-link" href={l.href}>{l.label}</a></li>)}</ul>
+            </div>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <a href="/contact" class="btn btn-primary hidden sm:inline-flex !min-h-[2.75rem] !px-5 text-[0.9375rem]">Discuss Your Project</a>
+        <button type="button" class="lg:hidden inline-flex items-center gap-2 rounded-full border-2 border-[var(--color-line-strong)] px-3.5 min-h-[2.75rem] font-bold text-[var(--color-heading)]" aria-expanded="false" aria-controls="mobile-menu" data-mobile-toggle>
+          <Icon name="menu" size={20} class="icon-open" /><Icon name="close" size={20} class="icon-close hidden" /><span data-mobile-label>Menu</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <nav id="mobile-menu" aria-label="Main" class="lg:hidden hidden border-b border-[var(--color-line)] bg-white max-h-[calc(100dvh-4.25rem)] overflow-y-auto" data-mobile-menu>
+    <div class="container-ns py-4">
+      <a href="/contact" class="btn btn-primary w-full sm:hidden mb-4">Discuss Your Project</a>
+      <ul class="divide-y divide-[var(--color-line)]">
+        <li>
+          <button type="button" class="m-trigger" aria-expanded="false" aria-controls="m-services" data-m-trigger>Services <Icon name="chevron" size={20} class="chev" /></button>
+          <div id="m-services" hidden class="pb-4">
+            <a href="/services" class="m-link font-bold">Explore All Services</a>
+            {serviceGroups.map(({ cat }) => (
+              <div class="mt-3">
+                <a href={categoryUrl(cat.id)} class="m-link font-bold !text-[var(--color-heading)] flex items-center gap-2"><Icon name={cat.data.icon} size={18} class="text-[var(--color-brand-strong)]" />{cat.data.navTitle}</a>
+                <ul class="pl-7">{servicesIn(cat.id).map((s) => <li><a class="m-link" href={serviceUrl(s)}>{s.data.title}</a></li>)}</ul>
+              </div>
+            ))}
+          </div>
+        </li>
+        <li>
+          <button type="button" class="m-trigger" aria-expanded="false" aria-controls="m-solutions" data-m-trigger>Solutions <Icon name="chevron" size={20} class="chev" /></button>
+          <ul id="m-solutions" hidden class="pb-4">
+            <li><a class="m-link font-bold" href="/solutions">All solutions</a></li>
+            {solutions.map((s) => <li><a class="m-link" href={solutionUrl(s.id)}>{s.data.title}</a></li>)}
+          </ul>
+        </li>
+        <li>
+          <button type="button" class="m-trigger" aria-expanded="false" aria-controls="m-industries" data-m-trigger>Industries <Icon name="chevron" size={20} class="chev" /></button>
+          <ul id="m-industries" hidden class="pb-4">
+            <li><a class="m-link font-bold" href="/industries">All industries</a></li>
+            {industries.map((s) => <li><a class="m-link" href={industryUrl(s.id)}>{s.data.title}</a></li>)}
+            <li><a class="m-link" href={enquiryUrl({ audience: 'individual' })}>Projects for individuals</a></li>
+          </ul>
+        </li>
+        <li><a href="/case-studies" class="m-trigger">Case Studies</a></li>
+        <li>
+          <button type="button" class="m-trigger" aria-expanded="false" aria-controls="m-resources" data-m-trigger>Resources <Icon name="chevron" size={20} class="chev" /></button>
+          <ul id="m-resources" hidden class="pb-4">{resourceLinks.map((l) => <li><a class="m-link" href={l.href}>{l.label}</a></li>)}</ul>
+        </li>
+        <li>
+          <button type="button" class="m-trigger" aria-expanded="false" aria-controls="m-company" data-m-trigger>Company <Icon name="chevron" size={20} class="chev" /></button>
+          <ul id="m-company" hidden class="pb-4">{companyLinks.map((l) => <li><a class="m-link" href={l.href}>{l.label}</a></li>)}</ul>
+        </li>
+      </ul>
+      {COMPANY.email && <a href={`mailto:${COMPANY.email}`} class="mt-4 inline-flex items-center gap-2 font-semibold"><Icon name="mail" size={18} />{COMPANY.email}</a>}
+    </div>
+  </nav>
+</header>
+
+<style>
+  .nav-trigger { display: inline-flex; align-items: center; gap: .25rem; min-height: 2.75rem; padding: .5rem .7rem; border-radius: .5rem; font-weight: 700; font-size: .9375rem; color: var(--color-heading); text-decoration: none; background: none; border: 0; cursor: pointer; position: relative; }
+  .nav-trigger:hover, .nav-trigger[aria-expanded="true"] { color: var(--color-brand-strong); background: var(--color-pale); }
+  .nav-trigger[data-active="true"]::after, .nav-trigger[aria-current="page"]::after { content: ""; position: absolute; left: .7rem; right: .7rem; bottom: .2rem; height: 2px; background: var(--color-brand); border-radius: 2px; }
+  .nav-trigger :global(.chev) { transition: transform .15s; }
+  .nav-trigger[aria-expanded="true"] :global(.chev) { transform: rotate(180deg); }
+  .mega-panel { position: absolute; left: 0; right: 0; top: 100%; background: var(--color-panel); border-top: 1px solid var(--color-line); border-bottom: 1px solid var(--color-line); box-shadow: 0 24px 40px -24px rgba(15, 63, 130, .35); }
+  .small-panel { position: absolute; left: 0; top: calc(100% + 2px); min-width: 17rem; background: #fff; border: 1px solid var(--color-line); border-radius: .875rem; padding: .5rem; box-shadow: 0 18px 36px -20px rgba(15, 63, 130, .4); }
+  .mega-heading { display: flex; align-items: center; gap: .625rem; font-weight: 800; color: var(--color-heading); text-decoration: none; }
+  .mega-heading:hover span:last-child { color: var(--color-brand-strong); text-decoration: underline; text-underline-offset: 4px; }
+  .mega-link { display: block; padding: .375rem .5rem; margin-inline: -.5rem; border-radius: .375rem; color: var(--color-ink); text-decoration: none; font-size: .9375rem; font-weight: 500; }
+  .mega-link:hover { background: #fff; color: var(--color-brand-strong); }
+  .small-panel .mega-link { margin: 0; padding: .55rem .75rem; }
+  .small-panel .mega-link:hover { background: var(--color-pale); }
+  .mega-row { display: flex; align-items: center; gap: .625rem; padding: .5rem; margin-inline: -.5rem; border-radius: .5rem; color: var(--color-heading); font-weight: 600; font-size: .9375rem; text-decoration: none; }
+  .mega-row:hover { background: #fff; color: var(--color-brand-strong); }
+  .mega-cta { display: flex; gap: .75rem; align-items: center; padding: .75rem .875rem; border-radius: .75rem; background: #fff; border: 1px solid var(--color-line); color: var(--color-brand-strong); text-decoration: none; }
+  .mega-cta:hover { border-color: var(--color-brand); }
+  .mega-cta strong { display: block; color: var(--color-heading); font-size: .9375rem; }
+  .mega-cta small { display: block; color: var(--color-muted); font-size: .8125rem; line-height: 1.35; }
+  .m-trigger { display: flex; width: 100%; align-items: center; justify-content: space-between; min-height: 3.25rem; font-weight: 700; font-size: 1.0625rem; color: var(--color-heading); background: none; border: 0; text-decoration: none; cursor: pointer; }
+  .m-trigger[aria-expanded="true"] :global(.chev) { transform: rotate(180deg); }
+  .m-link { display: block; padding: .5rem 0; color: var(--color-ink); text-decoration: none; }
+  .m-link:hover { color: var(--color-brand-strong); }
+</style>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-site-header]');
+  if (header) {
+    const items = Array.from(header.querySelectorAll<HTMLElement>('[data-menu-item]'));
+    const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+    let closeTimer: number | undefined;
+    let hoverOpened: HTMLElement | null = null;
+    let hoverOpenedAt = 0;
+
+    const setOpen = (item: HTMLElement, open: boolean) => {
+      const trigger = item.querySelector<HTMLButtonElement>('[data-menu-trigger]')!;
+      const panel = item.querySelector<HTMLElement>('[data-menu-panel]')!;
+      trigger.setAttribute('aria-expanded', String(open));
+      panel.hidden = !open;
+    };
+    const closeAll = (except?: HTMLElement) => items.forEach((i) => i !== except && setOpen(i, false));
+    const openItem = () => items.find((i) => i.querySelector('[aria-expanded="true"]'));
+
+    items.forEach((item) => {
+      const trigger = item.querySelector<HTMLButtonElement>('[data-menu-trigger]')!;
+      trigger.addEventListener('click', () => {
+        // A mouse user who opened the panel by hovering expects the click to keep it open.
+        if (hoverOpened === item && performance.now() - hoverOpenedAt < 700) { hoverOpened = null; return; }
+        hoverOpened = null;
+        const willOpen = trigger.getAttribute('aria-expanded') !== 'true';
+        closeAll(item);
+        setOpen(item, willOpen);
+      });
+      // Optional hover with a close delay so the pointer can travel into the panel.
+      item.addEventListener('pointerenter', (e) => {
+        if (e.pointerType !== 'mouse' || !fine.matches) return;
+        window.clearTimeout(closeTimer);
+        closeAll(item);
+        if (trigger.getAttribute('aria-expanded') !== 'true') { hoverOpened = item; hoverOpenedAt = performance.now(); }
+        setOpen(item, true);
+      });
+      item.addEventListener('pointerleave', (e) => {
+        if (e.pointerType !== 'mouse' || !fine.matches) return;
+        closeTimer = window.setTimeout(() => { setOpen(item, false); if (hoverOpened === item) hoverOpened = null; }, 220);
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      const open = openItem();
+      if (open) {
+        setOpen(open, false);
+        open.querySelector<HTMLButtonElement>('[data-menu-trigger]')!.focus();
+      }
+      const mt = header.querySelector<HTMLButtonElement>('[data-mobile-toggle]');
+      if (mt?.getAttribute('aria-expanded') === 'true') { toggleMobile(false); mt.focus(); }
+    });
+    document.addEventListener('click', (e) => {
+      if (!header.contains(e.target as Node)) closeAll();
+    });
+    header.addEventListener('focusout', (e) => {
+      const next = e.relatedTarget as Node | null;
+      const open = openItem();
+      if (open && next && !open.contains(next)) setOpen(open, false);
+    });
+
+    // Mobile menu
+    const mToggle = header.querySelector<HTMLButtonElement>('[data-mobile-toggle]');
+    const mMenu = header.querySelector<HTMLElement>('[data-mobile-menu]');
+    function toggleMobile(open: boolean) {
+      if (!mToggle || !mMenu) return;
+      mToggle.setAttribute('aria-expanded', String(open));
+      mMenu.classList.toggle('hidden', !open);
+      mToggle.querySelector('.icon-open')?.classList.toggle('hidden', open);
+      mToggle.querySelector('.icon-close')?.classList.toggle('hidden', !open);
+      const label = mToggle.querySelector('[data-mobile-label]');
+      if (label) label.textContent = open ? 'Close' : 'Menu';
+    }
+    mToggle?.addEventListener('click', () => toggleMobile(mToggle.getAttribute('aria-expanded') !== 'true'));
+    header.querySelectorAll<HTMLButtonElement>('[data-m-trigger]').forEach((t) => {
+      t.addEventListener('click', () => {
+        const panel = document.getElementById(t.getAttribute('aria-controls')!)!;
+        const open = t.getAttribute('aria-expanded') !== 'true';
+        t.setAttribute('aria-expanded', String(open));
+        panel.hidden = !open;
+      });
+    });
+    window.matchMedia('(min-width: 1024px)').addEventListener('change', (m) => { if (m.matches) toggleMobile(false); else closeAll(); });
+  }
+</script>

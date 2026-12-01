@@ -1,0 +1,155 @@
+- id: ecommerce-retail
+  title: E-commerce & Retail
+  order: 1
+  icon: bag
+  headline: Digital systems for stores that sell online, in person and through marketplaces
+  summary: Storefronts, migrations, inventory reporting and customer service automation for online and multichannel retailers.
+  intro: Retailers juggle storefronts, marketplaces, stock, fulfillment and customer questions, usually across several tools that do not share data. We help connect the storefront to the operations behind it and give buyers and managers reliable numbers.
+  workflows:
+    - title: Catalog and storefront
+      body: Product data, collections and checkout configured for how customers browse and buy.
+    - title: Orders to fulfillment
+      body: Orders flowing to warehouse, shipping and accounting tools without re-keying.
+    - title: Stock and reordering
+      body: Sales and inventory combined to show cover and trigger reorder reviews.
+    - title: Customer questions
+      body: Order status and returns information available without contacting support.
+  constraints:
+    - Peak trading periods limit when changes can go live
+    - Product data quality varies between suppliers and channels
+    - Payment, tax and consumer rules vary by market
+  integrations: [Shopify, WooCommerce, Marketplaces, ShipStation, Klaviyo, Xero, QuickBooks]
+  measures: [Conversion rate, Average order value, Stock-outs on top products, Order processing time, Support contacts per order]
+  solutions: [sales-inventory-reporting, customer-self-service, invoice-processing]
+  services: [shopify-development, woocommerce-development, woocommerce-shopify-migration, data-integration-pipelines, business-intelligence-dashboards]
+  cta: Discuss your store
+
+- id: saas-technology
+  title: SaaS & Technology
+  order: 2
+  icon: code
+  headline: Websites, portals and data systems for software and technology companies
+  summary: Marketing sites, customer portals, knowledge assistants and product analytics for software companies.
+  intro: Software companies need a website that explains complex products clearly, a customer experience that scales support, and data that links marketing, product usage and revenue. We build the systems around the product so the product team can focus on it.
+  workflows:
+    - title: Product marketing site
+      body: Clear product pages, documentation links and trial or demo request paths.
+    - title: Customer self-service
+      body: Portals and knowledge assistants grounded in product documentation.
+    - title: CRM and billing alignment
+      body: Trials, subscriptions and usage connected to CRM records.
+    - title: Revenue analytics
+      body: Funnel and retention reporting from first visit to renewal.
+  constraints:
+    - Product changes quickly, so content must be easy to update
+    - Customer data handling must match your security commitments
+    - Multiple tools already in place across marketing, sales and support
+  integrations: [HubSpot, Salesforce, Stripe, Intercom, Zendesk, Segment, BigQuery]
+  measures: [Trial or demo conversion, Support tickets per account, Time to first value, Net revenue retention]
+  solutions: [customer-self-service, crm-system-integration, internal-knowledge-search, lead-intake-routing]
+  services: [client-portals, ai-knowledge-assistants, sales-marketing-analytics, web-applications, business-website-development]
+  cta: Discuss your SaaS project
+
+- id: professional-services
+  title: Professional Services
+  order: 3
+  icon: briefcase
+  headline: Client acquisition and delivery systems for firms that sell expertise
+  summary: Lead intake, client onboarding, portals and document automation for consultancies, accountants, legal and advisory firms.
+  intro: Professional firms win work through trust and reputation, then deliver it through documents, deadlines and client communication. We help firms capture and route enquiries properly, onboard clients consistently and reduce administrative load.
+  workflows:
+    - title: Enquiry to engagement
+      body: Enquiries routed by practice area, followed up quickly and converted to engagements.
+    - title: Client onboarding
+      body: Agreements, identity and document collection handled in a structured flow.
+    - title: Document-heavy work
+      body: Data extraction from client documents with review before use.
+    - title: Knowledge reuse
+      body: Internal search over precedents, templates and procedures.
+  constraints:
+    - Confidentiality expectations around client documents
+    - Professional and regulatory obligations that vary by field and jurisdiction
+    - Partners with limited time to review new tools
+  integrations: [Microsoft 365, Google Workspace, HubSpot, Practice management systems, DocuSign, Xero]
+  measures: [Enquiry response time, Time to onboard, Administrative hours per client, Utilization]
+  solutions: [lead-intake-routing, client-onboarding, approval-workflows, internal-knowledge-search, invoice-processing]
+  services: [business-website-development, client-portals, n8n-workflow-automation, intelligent-document-processing, ai-knowledge-assistants]
+  cta: Discuss your firm's project
+
+- id: real-estate-property
+  title: Real Estate & Property
+  order: 4
+  icon: home
+  headline: Listings, enquiries and property operations connected
+  summary: Listing websites, enquiry routing, tenant and owner portals, and maintenance workflows for agencies and property managers.
+  intro: Property businesses handle a constant flow of enquiries, viewings, documents and maintenance requests. We help connect listing sites, CRMs and property management tools so leads are followed up and operations stay visible.
+  workflows:
+    - title: Listings and enquiries
+      body: Listings published consistently and enquiries routed to the right agent.
+    - title: Tenant and owner communication
+      body: Portals for documents, statements and maintenance requests.
+    - title: Maintenance coordination
+      body: Requests triaged, assigned to contractors and tracked to completion.
+    - title: Portfolio reporting
+      body: Occupancy, arrears and maintenance metrics in one view.
+  constraints:
+    - Listing data often comes from third-party feeds
+    - Tenancy and data protection rules depend on location
+    - Contractors work outside your core systems
+  integrations: [Property management systems, Listing feeds, CRM, DocuSign, Accounting software]
+  measures: [Enquiry response time, Viewing-to-offer rate, Maintenance resolution time, Arrears]
+  solutions: [lead-intake-routing, client-onboarding, field-service-operations, crm-system-integration]
+  services: [business-website-development, client-portals, api-integrations, operational-analytics, n8n-workflow-automation]
+  cta: Discuss your property project
+
+- id: education-training
+  title: Education & Training
+  order: 5
+  icon: cap
+  headline: Enrolment, learner support and reporting for training providers
+  summary: Course websites, enrolment flows, learner portals and knowledge assistants for training providers, course creators and educators.
+  intro: Training providers and course creators need to market courses, handle enrolments and payments, support learners and report on completion. We connect those steps so administration does not grow with every new cohort.
+  workflows:
+    - title: Course marketing and enrolment
+      body: Course pages, schedules, payments and enrolment confirmation.
+    - title: Learner support
+      body: Answers to common learner questions from course materials and policies.
+    - title: Approvals and records
+      body: Funding, attendance and certificate approvals with records kept.
+    - title: Completion reporting
+      body: Attendance, progress and completion reported by course and cohort.
+  constraints:
+    - Learning platforms vary in API access
+    - Learner data needs careful handling, particularly for younger learners
+    - Seasonal enrolment peaks
+  integrations: [Learning management systems, Stripe, Calendly, Mailchimp, Google Workspace, Zoom]
+  measures: [Enrolment conversion, Learner questions per cohort, Completion rate, Administrative time per learner]
+  solutions: [customer-self-service, client-onboarding, approval-workflows, internal-knowledge-search]
+  services: [wordpress-development, ai-knowledge-assistants, web-applications, automated-reporting]
+  cta: Discuss your training project
+
+- id: industrial-field-services
+  title: Industrial & Field Services
+  order: 6
+  icon: factory
+  headline: Office and field connected, from job request to invoice
+  summary: Scheduling, mobile job capture, document processing and operational dashboards for trades, maintenance and industrial service businesses.
+  intro: Field and industrial service businesses depend on getting the right person, parts and information to the right site. We help replace paper and spreadsheets with connected scheduling, mobile capture and reporting.
+  workflows:
+    - title: Job intake and scheduling
+      body: Requests captured and scheduled by skill, location and availability.
+    - title: Mobile job capture
+      body: Job sheets, photos and signatures captured on site, even offline.
+    - title: Supplier documents
+      body: Supplier invoices and delivery notes extracted and approved.
+    - title: Operational visibility
+      body: Jobs, revisits, utilization and invoice lag tracked daily.
+  constraints:
+    - Limited connectivity on some sites
+    - Mixed technical comfort across crews
+    - Health, safety and inspection records may need to be retained
+  integrations: [Field service platforms, Xero, QuickBooks, Google Workspace, Mobile devices]
+  measures: [Jobs per technician per day, Revisit rate, Invoice lag, Overdue jobs]
+  solutions: [field-service-operations, invoice-processing, approval-workflows, sales-inventory-reporting]
+  services: [mobile-applications, internal-business-tools, operational-analytics, intelligent-document-processing]
+  cta: Discuss your field operations

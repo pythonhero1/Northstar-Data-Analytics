@@ -1,0 +1,67 @@
+---
+import Icon from '../Icon.astro';
+---
+<figure class="hero-art" aria-labelledby="hero-art-cap">
+  <figcaption id="hero-art-cap" class="sr-only">Illustration: a website enquiry form feeds a CRM queue, and a reporting view shows enquiries by source. Sample values are illustrative.</figcaption>
+  <svg class="absolute inset-0 w-full h-full" viewBox="0 0 520 440" preserveAspectRatio="none" aria-hidden="true">
+    <defs><radialGradient id="hg" cx="65%" cy="35%" r="70%"><stop offset="0" stop-color="#d7e8fc"/><stop offset="1" stop-color="#f3f8fe" stop-opacity="0"/></radialGradient></defs>
+    <rect width="520" height="440" fill="url(#hg)"/>
+    <path d="M150 170 C 230 170, 250 120, 330 112" fill="none" stroke="#207de9" stroke-width="2" class="flow-dash"/>
+    <path d="M200 300 C 260 300, 280 340, 330 340" fill="none" stroke="#0e7c6b" stroke-width="2" class="flow-dash"/>
+  </svg>
+
+  <div class="panel p-form float-a">
+    <div class="ph"><Icon name="browser" size={16} /> Website · Get a quote</div>
+    <div class="grid gap-2 p-3">
+      <div class="fld"><span>Project</span><b>Online store</b></div>
+      <div class="fld"><span>Audience</span><b>For myself</b></div>
+      <div class="fld"><span>Source</span><b>sample-campaign</b></div>
+      <span class="btnx">Send enquiry</span>
+    </div>
+  </div>
+
+  <div class="panel p-crm float-b">
+    <div class="ph"><Icon name="users" size={16} /> CRM queue</div>
+    <ul class="p-2 grid gap-1.5">
+      <li class="row new"><span class="dot bg-[#207de9]"></span>New · Online store<em>Web team</em></li>
+      <li class="row"><span class="dot bg-[#0e7c6b]"></span>Qualified · Client portal<em>Software</em></li>
+      <li class="row"><span class="dot bg-[#a35f00]"></span>Follow up · Dashboard<em>Data</em></li>
+    </ul>
+  </div>
+
+  <div class="panel p-report float-a">
+    <div class="ph"><Icon name="chart" size={16} /> Enquiries by source</div>
+    <div class="p-3">
+      <svg viewBox="0 0 180 64" class="w-full" aria-hidden="true">
+        {[26, 38, 30, 46, 40, 56].map((h, i) => <rect class="bar-grow" style={`animation-delay:${i * .2}s`} x={4 + i * 30} y={62 - h} width="20" height={h} rx="4" fill={i === 5 ? '#175bb5' : '#a9cbf4'} />)}
+      </svg>
+      <div class="mt-1 flex justify-between text-[10px] font-semibold text-[var(--color-muted)]"><span>Search</span><span>Social</span><span>Referral</span></div>
+    </div>
+  </div>
+  <span class="illustrative absolute left-3 bottom-3">Illustrative</span>
+</figure>
+
+<style>
+  .hero-art { position: relative; aspect-ratio: 520 / 440; width: 100%; max-width: 560px; margin-inline: auto; border-radius: 1.5rem; background: linear-gradient(160deg, #f9fbff, #e8f1fd); border: 1px solid var(--color-line); overflow: hidden; }
+  .panel { position: absolute; background: #fff; border: 1px solid var(--color-line); border-radius: .875rem; box-shadow: 0 22px 40px -28px rgba(15, 63, 130, .55); font-size: 11px; overflow: hidden; }
+  .ph { display: flex; align-items: center; gap: .4rem; padding: .45rem .7rem; background: var(--color-panel); border-bottom: 1px solid var(--color-line); font-weight: 700; color: var(--color-heading); }
+  .ph :global(svg) { color: var(--color-brand-strong); }
+  .p-form { left: 5%; top: 9%; width: 44%; }
+  .p-crm { right: 5%; top: 14%; width: 46%; }
+  .p-report { right: 9%; bottom: 9%; width: 44%; }
+  .fld { display: flex; justify-content: space-between; gap: .5rem; border: 1px solid var(--color-line); border-radius: .4rem; padding: .3rem .45rem; color: var(--color-muted); }
+  .fld b { color: var(--color-heading); font-weight: 700; }
+  .btnx { justify-self: start; background: #175bb5; color: #fff; font-weight: 700; padding: .3rem .7rem; border-radius: 999px; }
+  .row { display: flex; align-items: center; gap: .4rem; padding: .35rem .45rem; border-radius: .4rem; color: var(--color-heading); font-weight: 600; }
+  .row em { margin-left: auto; font-style: normal; color: var(--color-muted); font-weight: 600; }
+  .row.new { background: #eaf3fe; animation: ns-hl 3s ease-in-out infinite; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; }
+  @keyframes ns-hl { 0%, 100% { background: #eaf3fe; } 50% { background: #d4e6fc; } }
+  @media (max-width: 560px) {
+    .hero-art { aspect-ratio: 390 / 560; }
+    .panel { font-size: 10.5px; }
+    .p-form { left: 4%; top: 4%; width: 66%; }
+    .p-crm { right: 4%; top: 37%; width: 70%; }
+    .p-report { left: 6%; right: auto; bottom: 4%; width: 60%; }
+  }
+</style>

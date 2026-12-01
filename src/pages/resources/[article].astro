@@ -1,0 +1,68 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import EnquiryBand from '../../components/EnquiryBand.astro';
+import LinkCard from '../../components/LinkCard.astro';
+import { render } from 'astro:content';
+import { getCatalog, articleUrl, serviceUrl, solutionUrl, COMPANY, type Article } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const { articles } = await getCatalog();
+  return articles.map((a) => ({ params: { article: a.id }, props: { art: a } }));
+}
+interface Props { art: Article }
+const { art } = Astro.props;
+const { pick, serviceMap, solutionMap } = await getCatalog();
+const { Content } = await render(art);
+const d = art.data;
+const services = pick(serviceMap, d.relatedServices);
+const solutions = pick(solutionMap, d.relatedSolutions);
+const iso = (x: Date) => x.toISOString().slice(0, 10);
+const fmt = (x: Date) => x.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const org = { '@type': 'Organization', name: COMPANY.name };
+---
+<BaseLayout
+  title={d.title} description={d.description} ogType="article"
+  crumbs={[{ label: 'Resources', href: '/resources' }, { label: d.title, href: articleUrl(art.id) }]}
+  schema={[{ '@context': 'https://schema.org', '@type': 'Article', headline: d.title, description: d.description, datePublished: iso(d.published), dateModified: iso(d.updated ?? d.published), author: org, publisher: org }]}
+>
+  <article>
+    <header class="bg-[linear-gradient(180deg,#eef5fe_0%,#ffffff_100%)]">
+      <div class="container-ns py-12 md:py-16 max-w-4xl">
+        <p class="eyebrow">{d.topic} guide · {d.readingMinutes} min read</p>
+        <h1 class="mt-3">{d.title}</h1>
+        <p class="lede mt-4">{d.description}</p>
+        <p class="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[var(--color-muted)]">
+          <span class="inline-flex items-center gap-1.5 font-semibold text-[var(--color-heading)]"><Icon name="building" size={16} />{COMPANY.name}</span>
+          <span aria-hidden="true">·</span>
+          <span>Published <time datetime={iso(d.published)}>{fmt(d.published)}</time></span>
+          <span aria-hidden="true">·</span>
+          <span>For {d.audience.join(' and ').toLowerCase()}</span>
+        </p>
+      </div>
+    </header>
+    <div class="container-ns grid gap-12 lg:grid-cols-[1fr_18rem] py-10">
+      <div class="prose-ns min-w-0"><Content /></div>
+      <aside class="lg:sticky lg:top-28 self-start grid gap-4" aria-label="Related services">
+        <div class="card !p-5">
+          <p class="font-bold text-[var(--color-heading)]">Related services</p>
+          <ul class="mt-3 grid gap-2 text-[0.9375rem]">{services.map((s) => <li><a href={serviceUrl(s)} class="inline-flex items-start gap-2"><Icon name={s.data.icon} size={18} class="mt-0.5" />{s.data.title}</a></li>)}</ul>
+        </div>
+        <div class="card !p-5 bg-[var(--color-pale)] border-transparent">
+          <p class="font-bold text-[var(--color-heading)]">Planning a project like this?</p>
+          <p class="mt-1 text-sm">Send a short description and we will reply with questions and next steps.</p>
+          <a href={`/contact?service=${services[0].id}`} class="btn btn-primary mt-3 w-full">Discuss Your Project</a>
+        </div>
+      </aside>
+    </div>
+  </article>
+  {solutions.length > 0 && (
+    <section class="section section-panel" aria-labelledby="rel-sol">
+      <div class="container-ns">
+        <h2 id="rel-sol" class="!text-[1.5rem]">See it applied</h2>
+        <div class="mt-6 grid gap-4 md:grid-cols-3">{solutions.map((s) => <LinkCard href={solutionUrl(s.id)} title={s.data.title} body={s.data.summary} icon={s.data.icon} meta="Solution" />)}</div>
+      </div>
+    </section>
+  )}
+  <EnquiryBand service={services[0].id} />
+</BaseLayout>

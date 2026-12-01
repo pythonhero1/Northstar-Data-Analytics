@@ -1,0 +1,72 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { COMPANY, IS_PREVIEW_BUILD } from '../lib/site';
+
+export interface Crumb { label: string; href: string }
+interface Props {
+  title: string;
+  description: string;
+  crumbs?: Crumb[];
+  noindex?: boolean;
+  ogType?: 'website' | 'article';
+  schema?: Record<string, unknown>[];
+}
+const { title, description, crumbs = [], noindex = false, ogType = 'website', schema = [] } = Astro.props;
+const site = Astro.site;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const canonical = site ? new URL(path, site).href : undefined;
+const fullTitle = path === '/' ? `${COMPANY.name} | Websites, Software, AI and Analytics` : `${title} | ${COMPANY.name}`;
+const robots = noindex || IS_PREVIEW_BUILD ? 'noindex, nofollow' : 'index, follow';
+
+const org = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: COMPANY.name,
+  description: COMPANY.description,
+  ...(site ? { url: site.href } : {}),
+  ...(COMPANY.email ? { email: COMPANY.email } : {}),
+};
+const breadcrumbLd = crumbs.length
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [{ label: 'Home', href: '/' }, ...crumbs].map((c, i) => ({
+        '@type': 'ListItem', position: i + 1, name: c.label, ...(site ? { item: new URL(c.href, site).href } : {}),
+      })),
+    }
+  : null;
+const ld = [org, ...(breadcrumbLd ? [breadcrumbLd] : []), ...schema];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content={robots} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:site_name" content={COMPANY.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={ogType} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta name="twitter:card" content="summary" />
+    <meta name="theme-color" content="#175bb5" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {site && <link rel="sitemap" href="/sitemap-index.xml" />}
+    {ld.map((obj) => <script type="application/ld+json" set:html={JSON.stringify(obj)} />)}
+  </head>
+  <body class="min-h-screen flex flex-col">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header />
+    <main id="main" tabindex="-1" class="flex-1 outline-none">
+      {crumbs.length > 0 && <Breadcrumbs crumbs={crumbs} />}
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

@@ -1,0 +1,34 @@
+---
+import Icon from './Icon.astro';
+import { enquiryUrl } from '../lib/site';
+interface Props { heading?: string; body?: string; service?: string; goal?: string; primaryLabel?: string }
+const {
+  heading = 'Tell us what you want to achieve',
+  body = 'Share a few details about your project. We reply with questions, next steps and a time for a scoping call. Businesses and individuals use the same direct process.',
+  service, goal, primaryLabel = 'Discuss Your Project',
+} = Astro.props;
+---
+<section class="section" aria-labelledby="enquiry-band">
+  <div class="container-ns">
+    <div class="relative overflow-hidden rounded-[1.5rem] bg-[linear-gradient(120deg,#0f3f82_0%,#175bb5_55%,#207de9_100%)] px-6 py-10 md:px-12 md:py-14 text-white">
+      <svg class="absolute -right-10 -top-10 w-72 h-72 opacity-20" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="90" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="4 8"/><circle cx="100" cy="100" r="55" fill="none" stroke="#fff" stroke-width="1.5"/><path d="M100 40 106 94 160 100 106 106 100 160 94 106 40 100 94 94Z" fill="#fff"/></svg>
+      <div class="relative grid gap-8 lg:grid-cols-[1.4fr_1fr] items-center">
+        <div>
+          <h2 id="enquiry-band" class="!text-white">{heading}</h2>
+          <p class="mt-3 text-[#e3eefc] text-lg max-w-2xl">{body}</p>
+        </div>
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+          <a href={enquiryUrl({ audience: 'business', service, goal })} class="band-opt"><Icon name="building" /><span><strong>{primaryLabel}</strong><small>For a business or organization</small></span><Icon name="arrow" size={20} class="ml-auto" /></a>
+          <a href={enquiryUrl({ audience: 'individual', service, goal })} class="band-opt"><Icon name="user" /><span><strong>{primaryLabel}</strong><small>For myself, no company needed</small></span><Icon name="arrow" size={20} class="ml-auto" /></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<style>
+  .band-opt { display: flex; align-items: center; gap: .875rem; padding: 1rem 1.125rem; border-radius: 1rem; background: #fff; color: var(--color-brand-strong); text-decoration: none; box-shadow: 0 10px 24px -16px rgba(0,0,0,.5); }
+  .band-opt:hover { background: #f2f7ff; }
+  .band-opt strong { display: block; color: var(--color-heading); }
+  .band-opt small { display: block; color: var(--color-muted); font-size: .875rem; }
+  .band-opt:focus-visible { outline-color: #fff; outline-offset: 3px; }
+</style>

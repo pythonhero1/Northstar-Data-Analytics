@@ -1,0 +1,68 @@
+path	template	working_title	status
+/	home	Home	required
+/services	section-hub	Services	required
+/services/web-ecommerce	service-category	Web & E-commerce	required
+/services/web-ecommerce/business-website-development	service	Business Website Development	required
+/services/web-ecommerce/wordpress-development	service	WordPress Development	required
+/services/web-ecommerce/wix-development	service	Wix & Wix Studio Development	required
+/services/web-ecommerce/shopify-development	service	Shopify Development	required
+/services/web-ecommerce/woocommerce-development	service	WooCommerce Development	required
+/services/web-ecommerce/website-redesign	service	Website Redesign	required
+/services/web-ecommerce/website-store-migrations	service	Website Store Migrations	required
+/services/web-ecommerce/wix-to-wordpress-migration	service	Wix to WordPress Migration	required
+/services/web-ecommerce/woocommerce-shopify-migration	service	WooCommerce ↔ Shopify Migration	required
+/services/custom-software	service-category	Custom Software	required
+/services/custom-software/web-applications	service	Web Applications	required
+/services/custom-software/mobile-applications	service	Mobile Applications	required
+/services/custom-software/client-portals	service	Client Portals	required
+/services/custom-software/internal-business-tools	service	Internal Business Tools	required
+/services/custom-software/api-integrations	service	API Integrations	required
+/services/custom-software/legacy-modernization	service	Legacy Modernization	required
+/services/ai-automation	service-category	AI & Automation	required
+/services/ai-automation/n8n-workflow-automation	service	n8n Workflow Automation	required
+/services/ai-automation/ai-agents	service	AI Agents	required
+/services/ai-automation/ai-knowledge-assistants	service	AI Knowledge Assistants	required
+/services/ai-automation/intelligent-document-processing	service	Intelligent Document Processing	required
+/services/ai-automation/ai-product-development	service	AI Product Development	required
+/services/data-analytics	service-category	Data Analytics	required
+/services/data-analytics/business-intelligence-dashboards	service	Business Intelligence Dashboards	required
+/services/data-analytics/data-integration-pipelines	service	Data Integration Pipelines	required
+/services/data-analytics/automated-reporting	service	Automated Reporting	required
+/services/data-analytics/sales-marketing-analytics	service	Sales & Marketing Analytics	required
+/services/data-analytics/operational-analytics	service	Operational Analytics	required
+/services/cloud-support	service-category	Cloud & Support	required
+/services/cloud-support/cloud-deployment	service	Cloud Deployment	required
+/services/cloud-support/website-maintenance	service	Website Maintenance	required
+/services/cloud-support/performance-optimization	service	Performance Optimization	required
+/services/cloud-support/security-hardening	service	Security Hardening	required
+/solutions	section-hub	Solutions	required
+/solutions/lead-intake-routing	solution	Lead Intake Routing	required
+/solutions/customer-self-service	solution	Customer Self Service	required
+/solutions/invoice-processing	solution	Invoice Processing	required
+/solutions/approval-workflows	solution	Approval Workflows	required
+/solutions/internal-knowledge-search	solution	Internal Knowledge Search	required
+/solutions/crm-system-integration	solution	CRM System Integration	required
+/solutions/sales-inventory-reporting	solution	Sales Inventory Reporting	required
+/solutions/client-onboarding	solution	Client Onboarding	required
+/solutions/field-service-operations	solution	Field Service Operations	required
+/industries	section-hub	Industries	required
+/industries/ecommerce-retail	industry	E-commerce Retail	required
+/industries/saas-technology	industry	SaaS Technology	required
+/industries/professional-services	industry	Professional Services	required
+/industries/real-estate-property	industry	Real Estate Property	required
+/industries/education-training	industry	Education Training	required
+/industries/industrial-field-services	industry	Industrial Field Services	required
+/case-studies	case-study-index	Case Studies	required
+/resources	resource-index	Resources	required
+/resources/website-migration-checklist	article	Website Migration Checklist	required
+/resources/workflow-automation-readiness	article	Workflow Automation Readiness	required
+/resources/planning-a-business-dashboard	article	Planning a Business Dashboard	required
+/company	company	About Northstar	required
+/company/how-we-work	approach	How We Work	required
+/contact	contact	Discuss Your Project	required
+/404	not-found	Page Not Found	required
+/privacy	policy	Privacy Policy	review
+/terms	policy	Terms of Use	review
+/cookies	policy	Cookie Policy	review
+/pricing	pricing	Packages and Pricing	review
+/resources/project-readiness-assessment	assessment	Project Readiness Assessment	review

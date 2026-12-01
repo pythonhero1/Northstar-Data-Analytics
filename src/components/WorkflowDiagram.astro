@@ -1,0 +1,48 @@
+---
+import Icon from './Icon.astro';
+interface Props { steps: { label: string; detail: string; human: boolean }[]; inputs: string[]; outputs: string[]; title: string }
+const { steps, inputs, outputs, title } = Astro.props;
+---
+<figure class="wf" aria-labelledby="wf-cap">
+  <div class="wf-frame">
+    <span class="illustrative absolute top-3 right-3">Illustrative workflow</span>
+    <div class="grid gap-4 lg:grid-cols-[11rem_1fr_11rem] items-stretch">
+      <div class="wf-io">
+        <p class="wf-io-h"><Icon name="inbox" size={16} />Inputs</p>
+        <ul>{inputs.map((x) => <li>{x}</li>)}</ul>
+      </div>
+      <ol class="wf-steps">
+        {steps.map((s, i) => (
+          <li class:list={['wf-step', s.human && 'is-human']} style={`animation-delay:${i * .35}s`}>
+            <span class="wf-n">{i + 1}</span>
+            <span>
+              <strong class="flex items-center gap-1.5">{s.label}{s.human && <span class="wf-tag"><Icon name="user" size={12} />Person reviews</span>}</strong>
+              <span class="block text-sm text-[var(--color-ink)] mt-0.5">{s.detail}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+      <div class="wf-io">
+        <p class="wf-io-h"><Icon name="checkcircle" size={16} />Outputs</p>
+        <ul>{outputs.map((x) => <li>{x}</li>)}</ul>
+      </div>
+    </div>
+  </div>
+  <figcaption id="wf-cap" class="mt-3 text-sm text-[var(--color-muted)]">{title} workflow. Steps marked “Person reviews” keep a human decision in the loop.</figcaption>
+</figure>
+<style>
+  .wf-frame { position: relative; border-radius: var(--radius-panel); border: 1px solid var(--color-line); background: linear-gradient(160deg, #f9fbff, #eaf2fd); padding: 2.75rem 1.25rem 1.25rem; }
+  .wf-io { background: #fff; border: 1px solid var(--color-line); border-radius: .875rem; padding: .875rem 1rem; font-size: .875rem; }
+  .wf-io-h { display: flex; align-items: center; gap: .375rem; font-weight: 800; color: var(--color-heading); margin-bottom: .375rem; font-size: .8125rem; text-transform: uppercase; letter-spacing: .06em; }
+  .wf-io-h :global(svg) { color: var(--color-brand-strong); }
+  .wf-io li { padding: .25rem 0; border-bottom: 1px dashed var(--color-line); }
+  .wf-io li:last-child { border-bottom: 0; }
+  .wf-steps { display: grid; gap: .5rem; position: relative; }
+  .wf-steps::before { content: ""; position: absolute; left: 1.05rem; top: .75rem; bottom: .75rem; width: 2px; background: repeating-linear-gradient(180deg, #207de9 0 5px, transparent 5px 10px); }
+  .wf-step { position: relative; display: flex; gap: .75rem; align-items: flex-start; background: #fff; border: 1px solid var(--color-line); border-radius: .75rem; padding: .625rem .75rem .625rem .5rem; animation: wf-in .5s ease-out both; }
+  .wf-step.is-human { border-color: #e7b45c; background: #fffaf0; }
+  .wf-step strong { color: var(--color-heading); flex-wrap: wrap; }
+  .wf-n { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--color-brand-strong); color: #fff; font-weight: 800; font-size: .75rem; flex-shrink: 0; position: relative; z-index: 1; }
+  .wf-tag { display: inline-flex; align-items: center; gap: .2rem; font-size: .6875rem; font-weight: 800; color: #7a4600; background: #fff1da; border-radius: 999px; padding: .05rem .45rem; }
+  @keyframes wf-in { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+</style>

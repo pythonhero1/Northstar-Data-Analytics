@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import EnquiryBand from '../../components/EnquiryBand.astro';
+import { getCatalog, industryUrl, enquiryUrl } from '../../lib/site';
+const { industries, pick, solutionMap } = await getCatalog();
+---
+<BaseLayout title="Industries" description="Sector workflows, integrations and measures for e-commerce, SaaS, professional services, property, education and field services." crumbs={[{ label: 'Industries', href: '/industries' }]}>
+  <PageHero eyebrow="Industries" title="Built around how your sector actually works" lede="Industry pages describe recognizable workflows, common integrations and the measures teams in that sector care about. They are a starting point for discovery, not a template we force onto your business." />
+  <section class="section !pt-10" aria-labelledby="ind-list">
+    <div class="container-ns">
+      <h2 id="ind-list" class="sr-only">All industries</h2>
+      <ul class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {industries.map((i) => (
+          <li class="card card-link flex flex-col">
+            <span class="icon-tile"><Icon name={i.data.icon} /></span>
+            <h3 class="mt-4"><a class="stretched" href={industryUrl(i.id)}>{i.data.title}</a></h3>
+            <p class="mt-2 text-[0.9375rem]">{i.data.summary}</p>
+            <p class="mt-3 text-xs font-bold uppercase tracking-wider text-[var(--color-muted)]">Typical solutions</p>
+            <p class="mt-1 text-sm">{pick(solutionMap, i.data.solutions).slice(0, 3).map((s) => s.data.title).join(' · ')}</p>
+            <span class="mt-auto pt-4 inline-flex items-center gap-1.5 text-sm font-bold text-[var(--color-brand-strong)]" aria-hidden="true">Explore {i.data.title} <Icon name="arrow" size={16} /></span>
+          </li>
+        ))}
+      </ul>
+      <div class="mt-10 card bg-[var(--color-pale)] border-transparent grid gap-4 md:grid-cols-[auto_1fr_auto] items-center">
+        <span class="icon-tile !bg-white"><Icon name="user" /></span>
+        <div>
+          <h2 class="!text-[1.25rem]">Not a business?</h2>
+          <p class="mt-1">Independent professionals, creators and people with personal projects work with us directly too, whatever their field. Company name is optional.</p>
+        </div>
+        <a href={enquiryUrl({ audience: 'individual' })} class="btn btn-primary">Start a personal project</a>
+      </div>
+    </div>
+  </section>
+  <EnquiryBand heading="Discuss a project in your sector" />
+</BaseLayout>
