@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import OrbitArt from '../../components/OrbitArt.astro';
 import PageHero from '../../components/PageHero.astro';
 import Icon from '../../components/Icon.astro';
 import FaqList from '../../components/FaqList.astro';
@@ -22,17 +23,20 @@ const principles = [
 <BaseLayout title="How We Work" description="How Northstar Data Analytics runs projects: discovery, written scope, design and build in short cycles, testing, launch, handover and optional ongoing support." crumbs={[{ label: 'Company', href: '/company' }, { label: 'How We Work', href: '/company/how-we-work' }]}>
   <PageHero eyebrow="How we work" title="A clear process from first conversation to handover" lede="You work directly with the Northstar team at every stage. Here is what each stage involves and what you receive at the end of it." >
     <Fragment slot="actions"><a href="/contact" class="btn btn-primary">Start with an enquiry</a></Fragment>
+    <OrbitArt slot="art" icon="refresh" label="Your project" items={DELIVERY_STEPS.map((x, i) => ({ icon: ['search', 'pen', 'code', 'checkcircle', 'key'][i], label: x.title }))} />
   </PageHero>
 
   <section class="section" aria-labelledby="stages-h">
     <div class="container-ns">
       <h2 id="stages-h">The five stages</h2>
-      <ol class="mt-8 grid gap-5">
+      <ol class="tl mt-8" data-timeline>
         {DELIVERY_STEPS.map((s, i) => (
-          <li class="card !p-6 grid gap-4 md:grid-cols-[4rem_1fr_18rem] items-start">
-            <span class="grid place-items-center w-14 h-14 rounded-2xl bg-[var(--color-brand-strong)] text-white text-xl font-extrabold">{i + 1}</span>
+          <li class="tl-step" data-timeline-step>
+            <span class="tl-dot" aria-hidden="true">{i + 1}</span>
+            <div class="card !p-6 grid gap-4 md:grid-cols-[1fr_18rem] items-start">
             <div><h3 class="!text-[1.25rem]">{s.title}</h3><p class="mt-2">{s.detail}</p></div>
             <div class="rounded-xl bg-[var(--color-pale)] p-4 text-[0.9375rem]"><p class="font-bold text-[var(--color-heading)] flex items-center gap-1.5"><Icon name="checkcircle" size={18} class="text-[var(--color-success)]" />You receive</p><p class="mt-1">{s.youGet}</p></div>
+            </div>
           </li>
         ))}
       </ol>

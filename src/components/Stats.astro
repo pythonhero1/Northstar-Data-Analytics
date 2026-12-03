@@ -1,0 +1,6 @@
+---
+import { getCatalog } from '../lib/site';
+const { categories, services, solutions, industries } = await getCatalog();
+const stats = [[categories.length, 'Service groups', '/services'], [services.length, 'Services', '/services#groups'], [solutions.length, 'Solutions', '/solutions'], [industries.length, 'Industries', '/industries']] as const;
+---
+<ul class="stats">{stats.map(([n, l, h]) => <li class="contents"><a class="stat" href={h}><b data-count={n}>{n}</b><span>{l}</span></a></li>)}</ul>

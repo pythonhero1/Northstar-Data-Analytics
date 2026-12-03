@@ -1,6 +1,6 @@
 # 2026-12-01 Hero motion prototype
 
-Status: prototype built and verified locally, **awaiting owner review**. Not committed or pushed. Do not apply the motion style to other pages until approved.
+Status: committed and pushed in `78473fb`. On 2026-12-03 the owner asked for motion across the whole site; see `2026-12-03-sitewide-motion.md`.
 
 ## Goal
 One original motion prototype for the homepage hero: a website enquiry arrives, is routed to the right CRM team, and appears in the analytics dashboard. HTML cards and labels; original local Lottie assets for connectors and status changes; Northstar blue palette; short sequence ending in a readable static state.
@@ -21,7 +21,7 @@ One original motion prototype for the homepage hero: a website enquiry arrives, 
 - Full regression: 31/31 Playwright, static crawler passes, axe clean on homepage.
 
 ## Deviations
-- Pending cards first used 55% opacity; axe flagged text contrast mid-sequence. Replaced with dashed border + panel tint at full text contrast.
+- Pending cards first used 55% opacity; axe flagged text contrast mid-sequence. Replaced with dashed border + panel tint. Team names kept a 60% fade until 2026-12-03, when it was removed.
 - axe test: walkthrough scan now waits for scene 1 to finish revealing; timeout raised for this slower machine.
 
 ## Next (after approval)

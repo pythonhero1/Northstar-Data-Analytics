@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Timeline from '../../../components/Timeline.astro';
 import PageHero from '../../../components/PageHero.astro';
 import Icon from '../../../components/Icon.astro';
 import FaqList from '../../../components/FaqList.astro';
@@ -84,11 +85,7 @@ const d = cat.data;
     <div class="container-ns grid gap-12 lg:grid-cols-2">
       <div>
         <h2 id="proc-h">How {d.title} projects run</h2>
-        <ol class="mt-6 grid gap-4">
-          {d.process.map((p, i) => (
-            <li class="flex gap-4"><span class="num">{i + 1}</span><span><strong class="block text-[var(--color-heading)]">{p.title}</strong>{p.body}</span></li>
-          ))}
-        </ol>
+        <Timeline steps={d.process} />
         <a href="/company/how-we-work" class="btn btn-ghost mt-4">How we work <Icon name="arrow" size={18} /></a>
       </div>
       <FaqList faqs={d.faqs} id="cat-faq" />
@@ -97,6 +94,3 @@ const d = cat.data;
 
   <EnquiryBand heading={`Start a ${d.navTitle} project`} goal={cat.id} />
 </BaseLayout>
-<style>
-  .num { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: #fff; color: var(--color-brand-strong); font-weight: 800; flex-shrink: 0; border: 1px solid var(--color-line); }
-</style>

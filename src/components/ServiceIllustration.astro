@@ -61,7 +61,7 @@ const opsCfg: Record<string, { title: string; items: string[] }> = {
 const ops = opsCfg[kind] ?? opsCfg['cloud-deploy'];
 const tone: Record<string, string> = { brand: 'bg-[#e6f0fd] text-[#0f3f82]', amber: 'bg-[#fff1da] text-[#7a4600]', success: 'bg-[#e2f4ec] text-[#0b5537]' };
 ---
-<figure class="illus" data-kind={kind}>
+<figure class="illus" data-tilt data-kind={kind}>
   <div class="illus-frame">
     <span class="illustrative absolute top-3 right-3 z-10">Illustrative</span>
 
@@ -70,7 +70,7 @@ const tone: Record<string, string> = { brand: 'bg-[#e6f0fd] text-[#0f3f82]', amb
         <div class="mini-browser">
           <div class="mb-bar"><i></i><i></i><i></i><span>yourbusiness.com/services</span></div>
           <div class="p-4 grid gap-3">
-            <div class="h-3 w-2/3 rounded bg-[#cfe0f7]"></div>
+            <div class="mb-part h-3 w-2/3 rounded bg-[#cfe0f7]"></div>
             <div class="h-2 w-5/6 rounded bg-[#e3ebf5]"></div>
             {kind === 'redesign-compare' ? (
               <div class="grid grid-cols-3 gap-2 text-[11px] font-bold">
@@ -79,16 +79,16 @@ const tone: Record<string, string> = { brand: 'bg-[#e6f0fd] text-[#0f3f82]', amb
             ) : kind === 'cms-blocks' ? (
               <div class="grid grid-cols-3 gap-2">{['Hero', 'Services', 'Form'].map((b, i) => <span class="block-chip" style={`animation-delay:${i * .5}s`}>{b} block</span>)}</div>
             ) : (
-              <div class="grid grid-cols-2 gap-2"><div class="h-12 rounded-lg bg-[#eef5fe]"></div><div class="h-12 rounded-lg bg-[#eef5fe]"></div></div>
+              <div class="grid grid-cols-2 gap-2"><div class="mb-part h-12 rounded-lg bg-[#dbe9fb]"></div><div class="mb-part h-12 rounded-lg bg-[#dbe9fb]"></div></div>
             )}
-            <div class="rounded-lg border border-[var(--color-line)] p-3 grid gap-2">
+            <div class="mb-part rounded-lg border border-[var(--color-line)] p-3 grid gap-2">
               <span class="text-[11px] font-bold text-[var(--color-heading)]">Request a quote</span>
               <div class="h-2.5 rounded bg-[#e3ebf5]"></div><div class="h-2.5 w-3/4 rounded bg-[#e3ebf5]"></div>
-              <span class="self-start rounded-full bg-[#175bb5] px-3 py-1 text-[10px] font-bold text-white">Send</span>
+              <span class="justify-self-start rounded-full bg-[#175bb5] px-3 py-1 text-[10px] font-bold text-white">Send</span>
             </div>
           </div>
         </div>
-        <div class="toast"><Icon name="checkcircle" size={18} class="text-[var(--color-success)]" /><span><strong>Enquiry captured</strong> · source: organic search → CRM</span></div>
+        <div class="toast mb-part"><Icon name="checkcircle" size={18} class="text-[var(--color-success)]" /><span><strong>Enquiry captured</strong> · source: organic search → CRM</span></div>
       </div>
     )}
 

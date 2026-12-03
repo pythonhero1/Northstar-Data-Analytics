@@ -1,5 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import OrbitArt from '../../components/OrbitArt.astro';
+import Timeline from '../../components/Timeline.astro';
 import PageHero from '../../components/PageHero.astro';
 import Icon from '../../components/Icon.astro';
 import EnquiryBand from '../../components/EnquiryBand.astro';
@@ -25,6 +27,7 @@ const guides = articles.filter((a) => a.data.relatedSolutions.some((r) => r.id =
       <a href={enquiryUrl({ service: services[0].id })} class="btn btn-primary">{d.cta}<Icon name="arrow" size={18} /></a>
       <a href="#workflow" class="btn btn-secondary">See the workflow</a>
     </Fragment>
+    <OrbitArt slot="art" icon={d.icon} label={d.title} items={services.map((s) => ({ icon: s.data.icon, label: s.data.title }))} />
   </PageHero>
 
   <section class="section" aria-labelledby="fr-h">
@@ -56,7 +59,7 @@ const guides = articles.filter((a) => a.data.relatedSolutions.some((r) => r.id =
       </div>
       <div>
         <h2 class="!text-[1.5rem]">Implementation steps</h2>
-        <ol class="mt-4 grid gap-3">{d.implementation.map((s, i) => <li class="flex gap-3"><span class="n">{i + 1}</span><span><strong class="block text-[var(--color-heading)]">{s.title}</strong>{s.body}</span></li>)}</ol>
+        <Timeline steps={d.implementation} />
       </div>
       <div>
         <h2 class="!text-[1.5rem]">Suggested measures</h2>
@@ -83,6 +86,3 @@ const guides = articles.filter((a) => a.data.relatedSolutions.some((r) => r.id =
 
   <EnquiryBand heading={d.cta} service={services[0].id} />
 </BaseLayout>
-<style>
-  .n { display: inline-grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--color-pale); color: var(--color-brand-strong); font-weight: 800; font-size: .8125rem; flex-shrink: 0; }
-</style>

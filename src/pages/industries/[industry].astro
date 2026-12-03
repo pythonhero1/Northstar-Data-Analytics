@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import OrbitArt from '../../components/OrbitArt.astro';
 import PageHero from '../../components/PageHero.astro';
 import Icon from '../../components/Icon.astro';
 import EnquiryBand from '../../components/EnquiryBand.astro';
@@ -26,6 +27,7 @@ const cases = (await getCollection('caseStudies')).filter((c) => c.data.sector?.
       <a href={enquiryUrl({ audience: 'business' })} class="btn btn-primary">{d.cta}<Icon name="arrow" size={18} /></a>
       <a href="#solutions" class="btn btn-secondary">Relevant solutions</a>
     </Fragment>
+    <OrbitArt slot="art" icon={d.icon} label={d.title} items={solutions.map((s) => ({ icon: s.data.icon, label: s.data.title }))} />
   </PageHero>
 
   <section class="section" aria-labelledby="wf-h">

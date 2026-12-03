@@ -3,17 +3,18 @@ import Icon from './Icon.astro';
 interface Props { steps: { label: string; detail: string; human: boolean }[]; inputs: string[]; outputs: string[]; title: string }
 const { steps, inputs, outputs, title } = Astro.props;
 ---
-<figure class="wf" aria-labelledby="wf-cap">
+<figure class="wf" data-wf aria-labelledby="wf-cap">
   <div class="wf-frame">
+    <button type="button" class="wf-run" data-wf-run hidden><Icon name="play" size={16} /><span data-wf-label>Run workflow</span></button>
     <span class="illustrative absolute top-3 right-3">Illustrative workflow</span>
     <div class="grid gap-4 lg:grid-cols-[11rem_1fr_11rem] items-stretch">
-      <div class="wf-io">
+      <div class="wf-io" data-wf-io>
         <p class="wf-io-h"><Icon name="inbox" size={16} />Inputs</p>
         <ul>{inputs.map((x) => <li>{x}</li>)}</ul>
       </div>
       <ol class="wf-steps">
         {steps.map((s, i) => (
-          <li class:list={['wf-step', s.human && 'is-human']} style={`animation-delay:${i * .35}s`}>
+          <li data-wf-step class:list={['wf-step', s.human && 'is-human']} style={`animation-delay:${i * .35}s`}>
             <span class="wf-n">{i + 1}</span>
             <span>
               <strong class="flex items-center gap-1.5">{s.label}{s.human && <span class="wf-tag"><Icon name="user" size={12} />Person reviews</span>}</strong>
@@ -22,7 +23,7 @@ const { steps, inputs, outputs, title } = Astro.props;
           </li>
         ))}
       </ol>
-      <div class="wf-io">
+      <div class="wf-io" data-wf-io>
         <p class="wf-io-h"><Icon name="checkcircle" size={16} />Outputs</p>
         <ul>{outputs.map((x) => <li>{x}</li>)}</ul>
       </div>
@@ -31,7 +32,7 @@ const { steps, inputs, outputs, title } = Astro.props;
   <figcaption id="wf-cap" class="mt-3 text-sm text-[var(--color-muted)]">{title} workflow. Steps marked “Person reviews” keep a human decision in the loop.</figcaption>
 </figure>
 <style>
-  .wf-frame { position: relative; border-radius: var(--radius-panel); border: 1px solid var(--color-line); background: linear-gradient(160deg, #f9fbff, #eaf2fd); padding: 2.75rem 1.25rem 1.25rem; }
+  .wf-frame { position: relative; border-radius: var(--radius-panel); border: 1px solid var(--color-line); background: linear-gradient(160deg, #f9fbff, #eaf2fd); padding: 4rem 1.25rem 1.25rem; }
   .wf-io { background: #fff; border: 1px solid var(--color-line); border-radius: .875rem; padding: .875rem 1rem; font-size: .875rem; }
   .wf-io-h { display: flex; align-items: center; gap: .375rem; font-weight: 800; color: var(--color-heading); margin-bottom: .375rem; font-size: .8125rem; text-transform: uppercase; letter-spacing: .06em; }
   .wf-io-h :global(svg) { color: var(--color-brand-strong); }
@@ -44,5 +45,35 @@ const { steps, inputs, outputs, title } = Astro.props;
   .wf-step strong { color: var(--color-heading); flex-wrap: wrap; }
   .wf-n { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--color-brand-strong); color: #fff; font-weight: 800; font-size: .75rem; flex-shrink: 0; position: relative; z-index: 1; }
   .wf-tag { display: inline-flex; align-items: center; gap: .2rem; font-size: .6875rem; font-weight: 800; color: #7a4600; background: #fff1da; border-radius: 999px; padding: .05rem .45rem; }
+  .wf-run { position: absolute; top: .6rem; left: 1.25rem; display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem; padding: .3rem 1rem; border: 0; border-radius: 999px; background: var(--color-brand-strong); color: #fff; font-weight: 700; font-size: .875rem; cursor: pointer; }
+  .wf-run[hidden] { display: none; }
+  .wf-run:hover { background: var(--color-brand-deep); }
+  .wf-step, .wf-io { transition: transform .4s cubic-bezier(.34,1.56,.64,1), box-shadow .3s, border-color .3s; }
+  .wf-step:hover { transform: translateX(6px); }
+  .is-now { border-color: var(--color-brand) !important; box-shadow: 0 0 0 3px rgba(32,125,233,.25), 0 18px 30px -18px rgba(23,91,181,.7); }
+  .wf-step.is-now { transform: translateX(8px) scale(1.015); }
+  .is-past .wf-n { background: var(--color-success); }
   @keyframes wf-in { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
 </style>
+
+<script>
+  import { motionOK } from '../scripts/motion';
+  document.querySelectorAll<HTMLElement>('[data-wf]').forEach((x) => {
+    const io = Array.from(x.querySelectorAll<HTMLElement>('[data-wf-io]'));
+    const chain = [io[0], ...Array.from(x.querySelectorAll<HTMLElement>('[data-wf-step]')), io[1]];
+    const btn = x.querySelector<HTMLButtonElement>('[data-wf-run]')!;
+    const label = x.querySelector<HTMLElement>('[data-wf-label]')!;
+    let timers: number[] = [];
+    const clear = () => { timers.forEach(clearTimeout); timers = []; chain.forEach((c) => c.classList.remove('is-now', 'is-past')); };
+    const run = () => {
+      clear();
+      label.textContent = 'Running…';
+      chain.forEach((c, i) => timers.push(window.setTimeout(() => { chain[i - 1]?.classList.replace('is-now', 'is-past'); c.classList.add('is-now'); }, i * 1000)));
+      timers.push(window.setTimeout(() => { clear(); label.textContent = 'Run again'; }, chain.length * 1000 + 400));
+    };
+    btn.hidden = false;
+    btn.addEventListener('click', run);
+    const seen = new IntersectionObserver((es) => { if (es[0].isIntersecting) { seen.disconnect(); if (motionOK()) run(); } }, { threshold: 0.4 });
+    seen.observe(x);
+  });
+</script>

@@ -1,0 +1,6 @@
+---
+import Icon from './Icon.astro';
+import { getCatalog } from '../lib/site';
+const { services } = await getCatalog();
+---
+<div class="mq" aria-hidden="true"><div class="mq-track">{[0, 1].map(() => services.map((s) => <span><Icon name={s.data.icon} size={18} />{s.data.title}</span>))}</div></div>

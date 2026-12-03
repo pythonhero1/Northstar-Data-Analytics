@@ -1,0 +1,15 @@
+---
+interface Props { steps: readonly { title: string; body: string }[]; horizontal?: boolean; dark?: boolean }
+const { steps, horizontal = false, dark = false } = Astro.props;
+---
+<ol class:list={['tl mt-8', horizontal && 'tl-h']} data-timeline>
+  {steps.map((s, i) => (
+    <li class="tl-step" data-timeline-step>
+      <span class="tl-dot" aria-hidden="true">{i + 1}</span>
+      <div class={dark ? 'tl-card' : 'card !p-5 h-full'}>
+        <h3 class="!text-[1.0625rem]">{s.title}</h3>
+        <p class="mt-1.5 text-[0.9375rem]">{s.body}</p>
+      </div>
+    </li>
+  ))}
+</ol>

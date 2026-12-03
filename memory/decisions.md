@@ -10,3 +10,5 @@
 - Owner designated WebFX as the primary reference for visual structure, font, colors and mega menu. The build uses Inter and the verified WebFX-led tokens and adapted navigation in docs/WEBFX-DESIGN-SYSTEM.md.
 
 - 2026-12-01 (build session, agent-recorded; owner to confirm): Astro 5 static build, no trailing slash, `SITE_URL` gates canonicals/sitemap/indexing, review routes gated by `NORTHSTAR_INCLUDE_REVIEW`, live enquiry gated by endpoint + `PUBLIC_DATA_HANDLING_APPROVED`. Owner instruction this session: ask before pushing or publishing.
+
+- 2026-12-03 (owner): the static design was too simple. The owner wants dynamic, interactive motion across the whole site. Implementation and limits: plans/2026-12-03-sitewide-motion.md.

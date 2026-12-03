@@ -1,5 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroBackdrop from '../components/HeroBackdrop.astro';
+import SplitHeading from '../components/SplitHeading.astro';
 import Icon from '../components/Icon.astro';
 import { getCatalog, GOALS, COMPANY, ENQUIRY_ENDPOINT } from '../lib/site';
 
@@ -10,11 +12,12 @@ const LIVE = Boolean(ENQUIRY_ENDPOINT) && import.meta.env.PUBLIC_DATA_HANDLING_A
 const config = { endpoint: LIVE ? ENQUIRY_ENDPOINT : '', serviceCategory, serviceIds: services.map((s) => s.id) };
 ---
 <BaseLayout title="Discuss Your Project" description="Tell Northstar Data Analytics about your website, software, automation or analytics project. For businesses and individuals; company name optional." crumbs={[{ label: 'Discuss Your Project', href: '/contact' }]}>
-  <section class="bg-[linear-gradient(180deg,#eef5fe_0%,#ffffff_100%)]">
+  <section class="has-bd bg-[linear-gradient(180deg,#eef5fe_0%,#ffffff_100%)]">
+    <HeroBackdrop />
     <div class="container-ns py-10 md:py-14 grid gap-10 lg:grid-cols-[1.5fr_1fr]">
       <div>
         <p class="eyebrow">Discuss your project</p>
-        <h1 class="mt-2">Tell us what you want to achieve</h1>
+        <SplitHeading class="mt-2" text="Tell us what you want to achieve" />
         <p class="lede mt-3">Two short steps. Choose a goal, then share a few details. Businesses and individuals use the same form, and a company name is optional.</p>
 
         {!LIVE && (

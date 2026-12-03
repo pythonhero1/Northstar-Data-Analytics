@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import OrbitArt from '../../components/OrbitArt.astro';
 import PageHero from '../../components/PageHero.astro';
 import Icon from '../../components/Icon.astro';
 import EnquiryBand from '../../components/EnquiryBand.astro';
@@ -7,7 +8,9 @@ import { getCatalog, industryUrl, enquiryUrl } from '../../lib/site';
 const { industries, pick, solutionMap } = await getCatalog();
 ---
 <BaseLayout title="Industries" description="Sector workflows, integrations and measures for e-commerce, SaaS, professional services, property, education and field services." crumbs={[{ label: 'Industries', href: '/industries' }]}>
-  <PageHero eyebrow="Industries" title="Built around how your sector actually works" lede="Industry pages describe recognizable workflows, common integrations and the measures teams in that sector care about. They are a starting point for discovery, not a template we force onto your business." />
+  <PageHero eyebrow="Industries" title="Built around how your sector actually works" lede="Industry pages describe recognizable workflows, common integrations and the measures teams in that sector care about. They are a starting point for discovery, not a template we force onto your business.">
+    <OrbitArt slot="art" icon="building" label="Industries" items={industries.map((s) => ({ icon: s.data.icon, label: s.data.title }))} />
+  </PageHero>
   <section class="section !pt-10" aria-labelledby="ind-list">
     <div class="container-ns">
       <h2 id="ind-list" class="sr-only">All industries</h2>

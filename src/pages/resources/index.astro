@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import OrbitArt from '../../components/OrbitArt.astro';
 import PageHero from '../../components/PageHero.astro';
 import Icon from '../../components/Icon.astro';
 import EnquiryBand from '../../components/EnquiryBand.astro';
@@ -10,7 +11,9 @@ const topics = [...new Set(articles.map((a) => a.data.topic))].sort();
 const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 ---
 <BaseLayout title="Resources" description="Practical guides from Northstar Data Analytics on planning website migrations, workflow automation and business dashboards." crumbs={[{ label: 'Resources', href: '/resources' }]}>
-  <PageHero eyebrow="Resources" title="Guides for scoping and comparing your options" lede="Practical, vendor-neutral guides written by the Northstar team to help you plan a project, ask the right questions and prepare before you commission work." />
+  <PageHero eyebrow="Resources" title="Guides for scoping and comparing your options" lede="Practical, vendor-neutral guides written by the Northstar team to help you plan a project, ask the right questions and prepare before you commission work.">
+    <OrbitArt slot="art" icon="book" label="Guides" items={topics.map((t, i) => ({ icon: ['workflow', 'chart', 'swap', 'search', 'pen'][i % 5], label: t }))} />
+  </PageHero>
   <section class="section !pt-10" aria-labelledby="lib-h" data-filter-root>
     <div class="container-ns">
       <h2 id="lib-h" class="sr-only">Resource library</h2>

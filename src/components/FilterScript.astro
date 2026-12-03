@@ -4,34 +4,51 @@
  */
 ---
 <script>
+  import { motionOK } from '../scripts/motion';
   document.querySelectorAll<HTMLElement>('[data-filter-root]').forEach((root) => {
     const search = root.querySelector<HTMLInputElement>('[data-filter-search]');
     const selects = Array.from(root.querySelectorAll<HTMLSelectElement>('[data-filter-key]'));
     const items = Array.from(root.querySelectorAll<HTMLElement>('[data-filter-item]'));
+    const chips = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-filter-chip]'));
+    const groups = Array.from(root.querySelectorAll<HTMLElement>('[data-filter-group]'));
+    let chip = '';
     const count = root.querySelector<HTMLElement>('[data-filter-count]');
     const empty = root.querySelector<HTMLElement>('[data-filter-empty]');
+    let started = false;
+    const setChip = (v: string) => { chip = v; chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.filterChip === v))); };
     const apply = () => {
       const q = (search?.value || '').trim().toLowerCase();
+      const moving = motionOK();
+      const before = moving ? new Map(items.filter((i) => !i.hidden).map((i) => [i, i.getBoundingClientRect()])) : null;
       let shown = 0;
       items.forEach((it) => {
         const okText = !q || (it.dataset.text || '').includes(q);
         const okSel = selects.every((s) => !s.value || (it.dataset[s.dataset.filterKey!] || '').split('|').includes(s.value));
-        const ok = okText && okSel;
+        const ok = okText && okSel && (!chip || (it.dataset.chip || '').split('|').includes(chip));
         it.hidden = !ok;
         if (ok) shown++;
+      });
+      groups.forEach((g) => (g.hidden = !g.querySelector('[data-filter-item]:not([hidden])')));
+      if (before && started) items.filter((i) => !i.hidden).forEach((i) => {
+        const a = before.get(i), b = i.getBoundingClientRect();
+        if (!a) i.animate([{ opacity: 0, transform: 'scale(.9)' }, { opacity: 1, transform: 'none' }], { duration: 350, easing: 'ease-out' });
+        else if (a.left !== b.left || a.top !== b.top) i.animate([{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.16,1,.3,1)' });
       });
       if (count) count.textContent = `${shown} of ${items.length} shown`;
       if (empty) empty.hidden = shown !== 0;
     };
     search?.addEventListener('input', apply);
+    chips.forEach((c) => c.addEventListener('click', () => { setChip(c.dataset.filterChip!); apply(); }));
     selects.forEach((s) => s.addEventListener('change', apply));
     root.querySelectorAll('[data-filter-reset]').forEach((b) => b.addEventListener('click', () => {
       if (search) search.value = '';
       selects.forEach((s) => (s.value = ''));
+      setChip('');
       apply();
       search?.focus();
     }));
     root.querySelector('form')?.addEventListener('submit', (e) => e.preventDefault());
     apply();
+    started = true;
   });
 </script>

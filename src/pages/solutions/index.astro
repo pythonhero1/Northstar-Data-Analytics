@@ -1,19 +1,29 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import OrbitArt from '../../components/OrbitArt.astro';
+import FilterScript from '../../components/FilterScript.astro';
 import PageHero from '../../components/PageHero.astro';
 import Icon from '../../components/Icon.astro';
 import EnquiryBand from '../../components/EnquiryBand.astro';
 import { getCatalog, solutionUrl } from '../../lib/site';
-const { solutions, pick, serviceMap } = await getCatalog();
+const { categories, solutions, pick, serviceMap } = await getCatalog();
 ---
 <BaseLayout title="Solutions" description="End-to-end workflows for common business problems: lead intake, self-service, invoice processing, approvals, knowledge search, CRM integration, reporting, onboarding and field operations." crumbs={[{ label: 'Solutions', href: '/solutions' }]}>
-  <PageHero eyebrow="Solutions" title="Solutions for the problems that slow a business down" lede="Each solution starts from a specific friction, maps the workflow that removes it and lists the services that deliver it. Use them to recognize your situation and see what a fix involves." />
-  <section class="section !pt-10" aria-labelledby="sol-list">
+  <PageHero eyebrow="Solutions" title="Solutions for the problems that slow a business down" lede="Each solution starts from a specific friction, maps the workflow that removes it and lists the services that deliver it. Use them to recognize your situation and see what a fix involves.">
+    <OrbitArt slot="art" icon="workflow" label="Solutions" items={solutions.slice(0, 5).map((s) => ({ icon: s.data.icon, label: s.data.title }))} />
+  </PageHero>
+  <section class="section !pt-10" aria-labelledby="sol-list" data-filter-root>
     <div class="container-ns">
       <h2 id="sol-list" class="sr-only">All solutions</h2>
+      <div class="mb-6 flex flex-wrap gap-2" role="group" aria-label="Show solutions that use">
+        <button type="button" class="fchip" data-filter-chip="" aria-pressed="true">All solutions</button>
+        {categories.map((c) => <button type="button" class="fchip" data-filter-chip={c.id} aria-pressed="false">{c.data.title}</button>)}
+      </div>
+      <p class="mb-4 text-sm font-semibold text-[var(--color-muted)]" data-filter-count aria-live="polite"></p>
+      <div class="mb-4 card" data-filter-empty hidden><p>No published solution uses this group yet. <button type="button" class="btn btn-secondary ml-2" data-filter-reset>Show all</button></p></div>
       <ul class="grid gap-5 lg:grid-cols-3 md:grid-cols-2">
         {solutions.map((s) => (
-          <li class="card card-link flex flex-col">
+          <li class="card card-link flex flex-col" data-filter-item data-chip={[...new Set(pick(serviceMap, s.data.services).map((x) => x.data.category.id))].join('|')} data-text="">
             <span class="icon-tile"><Icon name={s.data.icon} /></span>
             <h3 class="mt-4"><a class="stretched" href={solutionUrl(s.id)}>{s.data.title}</a></h3>
             <p class="mt-2 text-[0.9375rem]">{s.data.summary}</p>
@@ -25,5 +35,6 @@ const { solutions, pick, serviceMap } = await getCatalog();
       </ul>
     </div>
   </section>
+  <FilterScript />
   <EnquiryBand heading="Recognize one of these problems?" body="Describe how the process works today. We will suggest a workflow and the services needed to build it." />
 </BaseLayout>

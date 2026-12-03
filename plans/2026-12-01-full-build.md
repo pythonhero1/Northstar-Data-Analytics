@@ -20,7 +20,7 @@ Ship the full Northstar Data Analytics site in Astro + TypeScript covering every
 
 ## Steps
 1. [x] Scaffold, tokens, layout, header/mega menu, footer.
-2. [x] Collections + content for 5 categories, 30 services, 9 solutions, 6 industries, 3 articles.
+2. [x] Collections + content for 5 categories, 29 services, 9 solutions, 6 industries, 3 articles.
 3. [x] Homepage: hero + goal selector, audience entry points, outcome framework, walkthrough dialog, service groups, solutions/industries, case-study placeholder, approach, resources, enquiry.
 4. [x] Hubs and templates: services (animated hero), category, service, solution, industry, case studies, resources (filter), article, company, how we work, contact, 404, gated review routes.
 5. [x] QA tooling: route/link/metadata/privacy crawler (`scripts/verify-site.mjs`), Playwright interaction + viewport screenshots, axe.

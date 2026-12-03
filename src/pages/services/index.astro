@@ -1,5 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import FilterScript from '../../components/FilterScript.astro';
+import SystemBuilder from '../../components/SystemBuilder.astro';
 import PageHero from '../../components/PageHero.astro';
 import ServicesHeroArt from '../../components/ServicesHeroArt.astro';
 import Icon from '../../components/Icon.astro';
@@ -47,12 +49,21 @@ const faqs = [
     </div>
   </section>
 
-  <section id="groups" class="section section-panel" aria-labelledby="groups-h">
+  <section id="groups" class="section section-panel" aria-labelledby="groups-h" data-filter-root>
     <div class="container-ns">
       <h2 id="groups-h">All service groups</h2>
+      <form class="mt-6 grid gap-4" role="search" aria-label="Find a service">
+        <div class="field max-w-xl"><label for="s-search">Find a service</label><input id="s-search" type="search" placeholder="e.g. migration, invoices, dashboard" data-filter-search autocomplete="off" /></div>
+        <div class="flex flex-wrap gap-2" role="group" aria-label="Service group">
+          <button type="button" class="fchip" data-filter-chip="" aria-pressed="true">All groups</button>
+          {categories.map((c) => <button type="button" class="fchip" data-filter-chip={c.id} aria-pressed="false">{c.data.title}</button>)}
+        </div>
+        <p class="text-sm font-semibold text-[var(--color-muted)]" data-filter-count aria-live="polite"></p>
+      </form>
+      <div class="mt-4 card" data-filter-empty hidden><p class="font-bold text-[var(--color-heading)]">No services match that search.</p><button type="button" class="btn btn-secondary mt-3" data-filter-reset>Clear search</button></div>
       <div class="mt-8 grid gap-6">
         {categories.map((c) => (
-          <article class="card !p-6 md:!p-8 grid gap-6 lg:grid-cols-[1fr_1.3fr]" aria-labelledby={`g-${c.id}`}>
+          <article data-filter-group class="card !p-6 md:!p-8 grid gap-6 lg:grid-cols-[1fr_1.3fr]" aria-labelledby={`g-${c.id}`}>
             <div>
               <span class="icon-tile"><Icon name={c.data.icon} /></span>
               <p class="mt-4 text-xs font-bold uppercase tracking-wider text-[var(--color-brand-strong)]">{c.data.outcome}</p>
@@ -68,12 +79,23 @@ const faqs = [
             </div>
             <ul class="grid gap-2 sm:grid-cols-2 content-start">
               {servicesIn(c.id).map((s) => (
-                <li><a href={serviceUrl(s)} class="svc-row"><Icon name={s.data.icon} size={20} /><span><span class="block font-bold text-[var(--color-heading)]">{s.data.title}</span><span class="block text-sm text-[var(--color-muted)] leading-snug mt-0.5">{s.data.summary.split('. ')[0].replace(/\.$/, '')}.</span></span></a></li>
+                <li data-filter-item data-chip={c.id} data-text={`${s.data.title} ${s.data.summary} ${c.data.title}`.toLowerCase()}><a href={serviceUrl(s)} class="svc-row"><Icon name={s.data.icon} size={20} /><span><span class="block font-bold text-[var(--color-heading)]">{s.data.title}</span><span class="block text-sm text-[var(--color-muted)] leading-snug mt-0.5">{s.data.summary.split('. ')[0].replace(/\.$/, '')}.</span></span></a></li>
               ))}
             </ul>
           </article>
         ))}
       </div>
+    </div>
+  </section>
+
+  <FilterScript />
+
+  <section class="section section-pale" aria-labelledby="sb-h">
+    <div class="container-ns">
+      <p class="eyebrow">Try it</p>
+      <h2 id="sb-h" class="mt-2">Build your system</h2>
+      <p class="lede mt-3">Switch parts on and off to see what they can do together.</p>
+      <SystemBuilder />
     </div>
   </section>
 

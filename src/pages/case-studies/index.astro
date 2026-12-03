@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import OrbitArt from '../../components/OrbitArt.astro';
 import PageHero from '../../components/PageHero.astro';
 import EnquiryBand from '../../components/EnquiryBand.astro';
 import FilterScript from '../../components/FilterScript.astro';
@@ -12,7 +13,9 @@ const { categories, serviceMap } = await getCatalog();
 const groupsFor = (ids: { id: string }[]) => [...new Set(ids.map((r) => serviceMap.get(r.id)?.data.category.id).filter(Boolean))].join('|');
 ---
 <BaseLayout title="Case Studies" description="Case studies of delivered Northstar Data Analytics projects, published with client approval. Coming soon." crumbs={[{ label: 'Case Studies', href: '/case-studies' }]}>
-  <PageHero eyebrow="Case studies" title="Delivered work, published with client approval" lede="Each case study will set out the starting point, constraints, the work delivered and outcomes verified with the client." />
+  <PageHero eyebrow="Case studies" title="Delivered work, published with client approval" lede="Each case study will set out the starting point, constraints, the work delivered and outcomes verified with the client.">
+    <OrbitArt slot="art" icon="briefcase" label="Case studies" items={[{ icon: 'search', label: 'Context' }, { icon: 'shield', label: 'Constraints' }, { icon: 'code', label: 'Work delivered' }, { icon: 'checkcircle', label: 'Verified outcomes' }]} />
+  </PageHero>
 
   {cases.length === 0 ? (
     <section class="section !pt-10" aria-labelledby="soon-h">

@@ -1,0 +1,7 @@
+---
+/** h1 whose words animate in. Plain text for search engines and screen readers. */
+interface Props { text: string; class?: string }
+const { text, class: cls } = Astro.props;
+const words = text.split(' ');
+---
+<h1 class={cls}>{words.map((w, i) => <><span class="w" style={`--i:${i}`}>{w}</span>{i < words.length - 1 ? ' ' : ''}</>)}</h1>

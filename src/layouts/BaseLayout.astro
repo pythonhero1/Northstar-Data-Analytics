@@ -1,5 +1,7 @@
 ---
 import '../styles/global.css';
+import '../styles/motion.css';
+import Icon from '../components/Icon.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
@@ -49,6 +51,7 @@ const ld = [org, ...(breadcrumbLd ? [breadcrumbLd] : []), ...schema];
     <meta name="description" content={description} />
     <meta name="robots" content={robots} />
     {canonical && <link rel="canonical" href={canonical} />}
+    <script is:inline>document.documentElement.classList.add('js');try{if(localStorage.getItem('ns-motion')==='off')document.documentElement.dataset.motion='off'}catch(e){}</script>
     <meta property="og:site_name" content={COMPANY.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -68,5 +71,8 @@ const ld = [org, ...(breadcrumbLd ? [breadcrumbLd] : []), ...schema];
       <slot />
     </main>
     <Footer />
+    <button type="button" class="float-ctl motion-btn" data-motion-toggle><Icon name="pause" size={18} class="ic-pause" /><Icon name="play" size={18} class="ic-play" /><span data-motion-label>Pause animations</span></button>
+    <button type="button" class="float-ctl top-btn" data-to-top aria-label="Back to top" tabindex="-1"><Icon name="arrow" size={20} /></button>
+    <script>import '../scripts/motion';</script>
   </body>
 </html>

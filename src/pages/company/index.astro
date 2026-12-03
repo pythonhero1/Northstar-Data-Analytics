@@ -1,5 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import OrbitArt from '../../components/OrbitArt.astro';
+import Timeline from '../../components/Timeline.astro';
+import Stats from '../../components/Stats.astro';
 import PageHero from '../../components/PageHero.astro';
 import Icon from '../../components/Icon.astro';
 import EnquiryBand from '../../components/EnquiryBand.astro';
@@ -31,7 +34,9 @@ const commitments = [
       <a href="/contact" class="btn btn-primary">Discuss Your Project</a>
       <a href="/company/how-we-work" class="btn btn-secondary">How we work</a>
     </Fragment>
+    <OrbitArt slot="art" icon="compass" label="Northstar" items={categories.map((c) => ({ icon: c.data.icon, label: c.data.title }))} />
   </PageHero>
+  <section class="pt-12" aria-label="Northstar at a glance"><div class="container-ns"><Stats /></div></section>
 
   <section class="section" aria-labelledby="mission-h">
     <div class="container-ns grid gap-10 lg:grid-cols-2">
@@ -60,14 +65,12 @@ const commitments = [
     </div>
   </section>
 
-  <section class="section" aria-labelledby="proc-h">
+  <section class="section night" aria-labelledby="proc-h">
     <div class="container-ns">
       <p class="eyebrow">Delivery process</p>
       <h2 id="proc-h" class="mt-2">From discovery to ongoing support</h2>
-      <ol class="mt-8 grid gap-4 md:grid-cols-5">
-        {DELIVERY_STEPS.map((s, i) => <li class="card !p-5"><span class="text-sm font-extrabold text-[var(--color-brand-strong)]">0{i + 1}</span><h3 class="mt-1 !text-[1.0625rem]">{s.title}</h3><p class="mt-1.5 text-[0.9375rem]">{s.short}</p></li>)}
-      </ol>
-      <a href="/company/how-we-work" class="btn btn-ghost mt-4">Read the full process <Icon name="arrow" size={18} /></a>
+      <Timeline horizontal dark steps={DELIVERY_STEPS.map((x) => ({ title: x.title, body: x.short }))} />
+      <a href="/company/how-we-work" class="btn btn-primary mt-8">Read the full process <Icon name="arrow" size={18} /></a>
     </div>
   </section>
 

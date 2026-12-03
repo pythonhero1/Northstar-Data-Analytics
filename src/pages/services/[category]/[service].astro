@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Timeline from '../../../components/Timeline.astro';
 import PageHero from '../../../components/PageHero.astro';
 import Icon from '../../../components/Icon.astro';
 import FaqList from '../../../components/FaqList.astro';
@@ -97,18 +98,10 @@ const migrationChildren = svc.id === 'website-store-migrations' ? [serviceMap.ge
     </div>
   </section>
 
-  <section class="section section-pale" aria-labelledby="proc-h">
+  <section class="section night" aria-labelledby="proc-h">
     <div class="container-ns">
       <h2 id="proc-h">How the work runs</h2>
-      <ol class="mt-8 grid gap-4 md:grid-cols-4">
-        {d.process.map((p, i) => (
-          <li class="card !p-5 relative">
-            <span class="text-sm font-extrabold text-[var(--color-brand-strong)]">Step {i + 1}</span>
-            <h3 class="mt-1 !text-[1.0625rem]">{p.title}</h3>
-            <p class="mt-1.5 text-[0.9375rem]">{p.body}</p>
-          </li>
-        ))}
-      </ol>
+      <Timeline horizontal dark steps={d.process} />
     </div>
   </section>
 

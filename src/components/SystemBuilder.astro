@@ -1,0 +1,92 @@
+---
+/** Visitors switch parts on and off and watch the connections form. */
+import Icon from './Icon.astro';
+import { enquiryUrl, categoryUrl } from '../lib/site';
+const nodes = [
+  { id: 'website', label: 'Website', icon: 'browser', x: 17, y: 16, cat: 'web-ecommerce', on: true },
+  { id: 'store', label: 'Online store', icon: 'cart', x: 17, y: 50, cat: 'web-ecommerce', on: false },
+  { id: 'portal', label: 'Client portal', icon: 'portal', x: 17, y: 84, cat: 'custom-software', on: false },
+  { id: 'crm', label: 'CRM', icon: 'users', x: 50, y: 30, cat: 'custom-software', on: true },
+  { id: 'automation', label: 'Automation', icon: 'workflow', x: 50, y: 70, cat: 'ai-automation', on: false },
+  { id: 'dashboard', label: 'Dashboard', icon: 'chart', x: 83, y: 50, cat: 'data-analytics', on: true },
+];
+const edges = [
+  ['website', 'crm', 'Website enquiries become CRM records.'],
+  ['store', 'crm', 'Store orders update customer records.'],
+  ['portal', 'crm', 'Client portal requests appear in the CRM.'],
+  ['website', 'automation', 'Website forms start follow-up steps on their own.'],
+  ['store', 'automation', 'New orders trigger fulfilment tasks.'],
+  ['portal', 'automation', 'Portal uploads are routed for review.'],
+  ['crm', 'automation', 'CRM changes assign tasks and send reminders.'],
+  ['crm', 'dashboard', 'The dashboard shows which enquiries turn into work.'],
+  ['automation', 'dashboard', 'The dashboard shows where work is waiting.'],
+  ['website', 'dashboard', 'Website visits feed the dashboard.'],
+  ['store', 'dashboard', 'Sales figures feed the dashboard.'],
+];
+const at = (id: string) => nodes.find((n) => n.id === id)!;
+const on = (id: string) => at(id).on;
+const curve = (a: string, b: string) => {
+  if (a === 'website' && b === 'dashboard') return 'M17 16 C 40 2, 78 2, 83 50'; // passes above the CRM
+  const p = at(a);
+  const q = at(b);
+  const m = (p.x + q.x) / 2;
+  return `M${p.x} ${p.y} C ${m} ${p.y}, ${m} ${q.y}, ${q.x} ${q.y}`;
+};
+---
+<div class="sb" data-builder>
+  <div class="sb-map" role="group" aria-label="Parts of your system">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      {edges.map(([a, b]) => <path data-edge={`${a} ${b}`} class:list={['sb-edge', on(a) && on(b) && 'is-on']} d={curve(a, b)} vector-effect="non-scaling-stroke" />)}
+    </svg>
+    {nodes.map((n) => (
+      <button type="button" class="sb-node" style={`left:${n.x}%;top:${n.y}%`} data-node={n.id} data-cat={n.cat} aria-pressed={n.on ? 'true' : 'false'}><Icon name={n.icon} size={26} /><span>{n.label}</span></button>
+    ))}
+  </div>
+  <div class="sb-out" aria-live="polite">
+    <h3>How your parts connect</h3>
+    <ul class="check-list mt-4" data-sb-list>
+      {edges.map(([a, b, t]) => <li data-line={`${a} ${b}`} hidden={!(on(a) && on(b))}>{t}</li>)}
+    </ul>
+    <p data-sb-empty hidden class="mt-4">Choose at least two parts that work together to see a connection.</p>
+    <div class="mt-6 flex flex-wrap gap-3">
+      <a class="btn btn-primary" data-sb-cta href={enquiryUrl({ goal: 'not-sure' })}>Discuss this setup <Icon name="arrow" size={18} /></a>
+      <a class="btn btn-secondary" href={categoryUrl('custom-software')}>About integrations</a>
+    </div>
+    <p class="mt-4 text-sm text-[var(--color-muted)]">A simplified picture. We confirm what fits your tools during discovery.</p>
+  </div>
+</div>
+<style>
+  .sb { display: grid; gap: 1.5rem; margin-top: 2.5rem; }
+  .sb > * { min-width: 0; }
+  @media (min-width: 1024px) { .sb { grid-template-columns: 1.35fr 1fr; } }
+  .sb-map { position: relative; min-height: 25rem; border-radius: 1.5rem; border: 1px solid var(--color-line); background: radial-gradient(circle at 1px 1px, #c9dcf3 1.2px, transparent 0) 0 0 / 22px 22px, linear-gradient(150deg,#fff,#eaf3fe); overflow: hidden; }
+  .sb-map svg:first-child { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .sb-edge { fill: none; stroke: #c3d3e8; stroke-width: 1.5; stroke-dasharray: 2 7; opacity: .7; transition: stroke .4s, opacity .4s; }
+  .sb-edge.is-on { stroke: #207de9; stroke-width: 3; stroke-dasharray: 7 7; opacity: 1; animation: ns-dash 1.1s linear infinite; }
+  .sb-node { position: absolute; transform: translate(-50%,-50%); display: grid; justify-items: center; align-content: center; gap: .3rem; width: min(8.5rem, 29%); min-height: 5.25rem; padding: .6rem .3rem; border-radius: 1.1rem; border: 2px dashed #8fa8c6; background: #fff; color: var(--color-ink); font-weight: 700; font-size: clamp(.75rem, 2.9vw, .9375rem); line-height: 1.2; cursor: pointer; transition: transform .35s cubic-bezier(.34,1.56,.64,1), background-color .3s, color .3s, border-color .3s, box-shadow .3s; }
+  .sb-node:hover { transform: translate(-50%,-50%) scale(1.06); border-color: var(--color-brand); }
+  .sb-node[aria-pressed="true"] { background: var(--color-brand-strong); border: 2px solid #5ab0ff; color: #fff; box-shadow: 0 20px 34px -18px rgba(23,91,181,.95); }
+  .sb-out { padding: 1.75rem; border-radius: 1.5rem; background: #fff; border: 1px solid var(--color-line); }
+  .sb-out li:not([hidden]) { animation: ns-item2 .45s cubic-bezier(.16,1,.3,1); }
+</style>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-builder]').forEach((x) => {
+    const nodes = Array.from(x.querySelectorAll<HTMLButtonElement>('[data-node]'));
+    const cta = x.querySelector<HTMLAnchorElement>('[data-sb-cta]')!;
+    const paint = () => {
+      const picked = nodes.filter((n) => n.getAttribute('aria-pressed') === 'true');
+      const ids = new Set(picked.map((n) => n.dataset.node));
+      const both = (s: string) => s.split(' ').every((id) => ids.has(id));
+      x.querySelectorAll<SVGPathElement>('[data-edge]').forEach((e) => e.classList.toggle('is-on', both(e.dataset.edge!)));
+      let shown = 0;
+      x.querySelectorAll<HTMLElement>('[data-line]').forEach((l) => { l.hidden = !both(l.dataset.line!); if (!l.hidden) shown++; });
+      x.querySelector<HTMLElement>('[data-sb-empty]')!.hidden = shown > 0;
+      const cats = [...new Set(picked.map((n) => n.dataset.cat!))];
+      const url = new URL(cta.href);
+      url.searchParams.set('goal', cats.length === 1 ? cats[0] : 'not-sure');
+      cta.href = url.pathname + url.search;
+    };
+    nodes.forEach((n) => n.addEventListener('click', () => { n.setAttribute('aria-pressed', String(n.getAttribute('aria-pressed') !== 'true')); paint(); }));
+    paint();
+  });
+</script>
