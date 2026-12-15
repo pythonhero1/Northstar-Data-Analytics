@@ -13,7 +13,7 @@ const stages = [
       {stages.map((s) => (
         <li class="bn-lane" data-lane={s.id}>
           <div class="bn-h"><b>{s.t}</b><span class="mono text-xs" data-rate>{s.rate}/hr</span></div>
-          <div class="bn-wip" data-wip aria-label={`Orders waiting at ${s.t}`}></div>
+          <div class="bn-wip" data-wip role="img" aria-label={`Orders waiting at ${s.t}`}></div>
           <div class="bn-staff">
             <button type="button" class="ui-btn" data-less aria-label={`Remove a person from ${s.t}`}>−</button>
             <span class="mono" data-staff>2 staff</span>

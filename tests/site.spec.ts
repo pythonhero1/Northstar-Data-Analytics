@@ -401,14 +401,14 @@ test('Inter font and palette tokens on representative templates', async ({ page 
     const s = await page.evaluate(() => {
       const cs = (el: Element | null) => (el ? getComputedStyle(el) : null);
       return {
-        body: cs(document.body)!.fontFamily, h1: cs(document.querySelector('h1'))!.fontFamily, h1Color: cs(document.querySelector('h1'))!.color,
+        body: cs(document.body)!.fontFamily, h1: cs(document.querySelector('h1'))!.fontFamily, h1Color: cs(document.querySelector('h1'))!.color, h1Dark: !!document.querySelector('h1')!.closest('.env-night, .ink'),
         cta: cs(document.querySelector('header .btn-primary'))!.backgroundColor,
         interLoaded: [...document.fonts].some((f) => /Inter/.test(f.family) && f.status === 'loaded'),
       };
     });
     expect(s.body, url).toMatch(/Inter/);
     expect(s.h1, url).toMatch(/Inter/);
-    expect(s.h1Color, url).toBe('rgb(34, 34, 34)');
+    expect(s.h1Color, url).toBe(s.h1Dark ? 'rgb(255, 255, 255)' : 'rgb(34, 34, 34)');
     expect(s.cta, url).toBe('rgb(23, 91, 181)');
     expect(s.interLoaded, url).toBe(true);
   }

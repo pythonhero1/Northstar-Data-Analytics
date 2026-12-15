@@ -1,16 +1,31 @@
 ---
-import { prism, TONES, type Tone } from '../../lib/iso';
+/**
+ * Lit isometric box. Faces use per-scene gradients (Scene defs) so the key light
+ * reads from the upper left; a tight contact shadow grounds it and edge
+ * highlights catch the light on the front edges.
+ */
+import { prism, P, pts, type Tone } from '../../lib/iso';
 interface Props { x: number; y: number; z?: number; w: number; d: number; h: number; tone?: Tone; scene: string; shadow?: boolean; class?: string; stroke?: string }
 const { x, y, z = 0, w, d, h, tone = 'white', scene, shadow = true, class: cls, stroke } = Astro.props;
 const p = prism({ x, y, z, w, d, h });
-const [t, l, r] = TONES[tone];
-const edge = stroke ?? (tone === 'ink' || tone === 'deep' ? 'rgba(140,190,255,.35)' : 'rgba(255,255,255,.7)');
+const t = z + h;
+const dark = tone === 'ink' || tone === 'deep' || tone === 'blue' || tone === 'violet' || tone === 'teal';
+const edge = stroke ?? (dark ? 'rgba(170,210,255,.55)' : 'rgba(255,255,255,.95)');
+const back = dark ? 'rgba(170,210,255,.22)' : 'rgba(255,255,255,.55)';
+const front = pts([P(x, y + d, t), P(x + w, y + d, t), P(x + w, y, t)]);
+const rear = pts([P(x, y + d, t), P(x, y, t), P(x + w, y, t)]);
+const corner = pts([P(x + w, y + d, t), P(x + w, y + d, z)]);
+const contact = pts([P(x - 2, y - 2, z), P(x + w + 4, y - 2, z), P(x + w + 4, y + d + 4, z), P(x - 2, y + d + 4, z)]);
 ---
 <g class={cls}>
-  {shadow && <polygon points={p.shadow} fill="rgba(13,42,90,.30)" filter={`url(#${scene}-soft)`} />}
-  <polygon points={p.left} fill={l} />
-  <polygon points={p.right} fill={r} />
-  <polygon points={p.top} fill={t} stroke={edge} stroke-width="1" />
-  <polygon points={p.top} fill={`url(#${scene}-sheen)`} opacity=".7" />
+  {shadow && <polygon points={p.shadow} fill="rgba(13,42,90,.26)" filter={`url(#${scene}-soft)`} />}
+  {shadow && <polygon points={contact} fill="rgba(8,24,56,.38)" filter={`url(#${scene}-ao)`} />}
+  <polygon points={p.left} fill={`url(#${scene}-gl-${tone})`} />
+  <polygon points={p.right} fill={`url(#${scene}-gr-${tone})`} />
+  <polygon points={p.top} fill={`url(#${scene}-gt-${tone})`} />
+  <polygon points={p.top} fill={`url(#${scene}-sheen)`} opacity=".55" />
+  {h > 3 && <polyline points={corner} fill="none" stroke={edge} stroke-opacity=".45" stroke-width=".8" />}
+  <polyline points={rear} fill="none" stroke={back} stroke-width=".8" stroke-linejoin="round" />
+  <polyline points={front} fill="none" stroke={edge} stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" />
   <slot />
 </g>

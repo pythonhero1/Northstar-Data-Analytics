@@ -16,7 +16,7 @@ import { getCatalog, categoryUrl, serviceUrl, solutionUrl, articleUrl } from '..
 
 const { categories, servicesIn, solutions, articles, industries } = await getCatalog();
 const ATLAS = [['web-ecommerce', 'website', 0, 0], ['custom-software', 'software', 170, 0], ['ai-automation', 'ai', 340, 0], ['data-analytics', 'analytics', 85, 170], ['cloud-support', 'cloud', 255, 170]] as const;
-const avb: [number, number, number, number] = [-260, -60, 760, 470];
+const avb: [number, number, number, number] = [-330, -78, 832, 508];
 const problems = [
   ['Our website does not bring in enquiries', 'web-ecommerce'],
   ['We type the same data into three systems', 'custom-software'],
@@ -36,7 +36,7 @@ const faqs = [
   description="Web and e-commerce, custom software, AI and automation, data analytics, and cloud and support services from Northstar Data Analytics."
   crumbs={[{ label: 'Services', href: '/services' }]}
 >
-  <section class="svh pat-iso" aria-labelledby="svh-h">
+  <section class="svh env-studio" aria-labelledby="svh-h">
     <div class="container-ns pt-8 md:pt-12 pb-10 hero-in">
       <div class="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] items-end">
         <div><p class="kicker">Services · 5 groups · {categories.reduce((n, c) => n + servicesIn(c.id).length, 0)} services</p><h1 id="svh-h" class="mt-4 h-xl">Services that connect your website to your operations</h1></div>
@@ -45,7 +45,7 @@ const faqs = [
           <div class="mt-6 flex flex-wrap gap-2"><a href="#groups" class="btn btn-primary">Browse service groups</a><a href="/contact" class="btn btn-line">Discuss Your Project</a></div>
         </div>
       </div>
-      <div class="atlas mt-6">
+      <div class="atlas">
         <Scene vb={avb} id="atlas" label="Five service groups shown as connected modules on one platform. Illustrative.">
           <Prism scene="atlas" x={-40} y={-40} w={540} d={370} h={8} tone="white" />
           <Flow scene="atlas" id="a1" path={[[60, 60, 8], [400, 60, 8]]} packets={3} dur={5} />
@@ -146,8 +146,10 @@ const faqs = [
 </BaseLayout>
 
 <style>
-  .svh { background-color: #f7faff; border-bottom: 1px solid var(--color-line); }
-  .atlas { position: relative; }
+  .svh { position: relative; overflow: clip; border-bottom: 1px solid var(--color-line); }
+  .atlas { position: relative; max-width: 62rem; margin: clamp(3rem, 2rem + 3vw, 4.5rem) auto -1rem; }
+  .atlas::before { content: ""; position: absolute; inset: 20% 5% 0; background: radial-gradient(50% 50% at 50% 60%, rgba(58,145,242,.22), transparent 70%); filter: blur(20px); z-index: 0; pointer-events: none; }
+  .atlas > :global(svg) { position: relative; }
   .atlas-pins { position: absolute; inset: 0; pointer-events: none; }
   .atlas-pins li { position: absolute; transform: translate(-50%, -100%); }
   .atlas-pin { pointer-events: auto; display: inline-flex; align-items: center; gap: .45rem; padding: .35rem .65rem .35rem .4rem; border-radius: .45rem; border: 1px solid var(--color-line); background: rgba(255,255,255,.95); color: var(--color-heading); font-weight: 700; font-size: .82rem; white-space: nowrap; text-decoration: none; box-shadow: 0 10px 20px -14px rgba(13,42,90,.6); transition: transform .3s var(--spring), border-color .2s; }

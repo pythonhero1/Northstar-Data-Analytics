@@ -1,0 +1,126 @@
+---
+/**
+ * Demonstration projects: a tabbed showcase of illustrative builds, each running
+ * one of the real service demos. Clearly labelled as not client work.
+ * Without JavaScript every project is listed in full.
+ */
+import ServiceDemo from '../demos/ServiceDemo.astro';
+import Glyph from '../art/Glyph.astro';
+import Icon from '../Icon.astro';
+import { DEMO_PROJECTS } from '../../lib/showcase';
+import { getCatalog, serviceUrl, solutionUrl, industryUrl } from '../../lib/site';
+interface Props { ids?: string[]; dark?: boolean }
+const { ids, dark = true } = Astro.props;
+const { serviceMap, industries, solutions } = await getCatalog();
+const ind = Object.fromEntries(industries.map((i) => [i.id, i.data.title]));
+const sol = Object.fromEntries(solutions.map((s) => [s.id, s.data.title]));
+const list = ids ? DEMO_PROJECTS.filter((p) => ids.includes(p.id)) : DEMO_PROJECTS;
+const glyphFor = (svc: string) => serviceMap.get(svc)?.data.category.id ?? 'web-ecommerce';
+---
+<div class:list={['dp', dark && 'dp-dark']} data-dp>
+  <div class="dp-rail" role="tablist" aria-label="Demonstration projects" data-dp-tabs style={`--cols:${list.length > 4 ? Math.ceil(list.length / 2) : list.length}`}>
+    {list.map((p, i) => (
+      <button type="button" role="tab" id={`dp-t-${p.id}`} aria-controls={`dp-p-${p.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} class="dp-tab">
+        <Glyph kind={glyphFor(p.demo)} size={30} />
+        <span class="dp-tab-t"><b>{p.title}</b><small>{ind[p.sector]}</small></span>
+        <span class="dp-tab-n mono">{String(i + 1).padStart(2, '0')}</span>
+      </button>
+    ))}
+  </div>
+  <div class="dp-panels">
+    {list.map((p, i) => {
+      const demoSvc = serviceMap.get(p.demo)!;
+      return (
+        <article id={`dp-p-${p.id}`} class="dp-panel" data-dp-panel>
+          <div class="dp-dossier">
+            <p class="dp-label mono"><span aria-hidden="true">◆</span> Demonstration project · not client work</p>
+            <h3 class="dp-t">{p.title}</h3>
+            <p class="dp-ctx">{p.context}</p>
+            <dl class="dp-spec">
+              <div><dt>Sector</dt><dd><a href={industryUrl(p.sector)}>{ind[p.sector]}</a></dd></div>
+              <div><dt>Built with</dt><dd><ul>{p.built.map((b) => { const s = serviceMap.get(b)!; return <li><a href={serviceUrl(s)}>{s.data.title}</a></li>; })}</ul></dd></div>
+              <div><dt>Try this</dt><dd>{p.tryThis}</dd></div>
+            </dl>
+            <div class="dp-links">
+              <a href={`${serviceUrl(demoSvc)}#demo`} class="btn btn-light">Open the full demo <Icon name="arrow" size={16} /></a>
+              {p.solution && <a href={solutionUrl(p.solution)} class="dp-sol">Run the {sol[p.solution]} workflow <Icon name="arrow" size={14} /></a>}
+            </div>
+          </div>
+          <div class="dp-device">
+            <ServiceDemo id={p.demo} />
+          </div>
+        </article>
+      );
+    })}
+  </div>
+</div>
+<style>
+  .dp { display: grid; gap: clamp(1.5rem, 1rem + 1.5vw, 2.5rem); }
+  .dp-rail { display: flex; gap: .4rem; overflow-x: auto; scrollbar-width: none; padding-bottom: .2rem; }
+  @media (min-width: 64rem) { .dp-rail { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); overflow: visible; } .dp-tab { min-width: 0; } }
+  .dp-tab { flex-shrink: 0; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .7rem; width: 100%; min-width: 15rem; padding: .7rem .8rem; border-radius: .7rem; border: 1px solid var(--color-line); background: #fff; text-align: left; cursor: pointer; transition: border-color .2s, background-color .25s, transform .3s var(--spring); }
+  .dp-tab:hover { transform: translateY(-2px); border-color: #9cc3f3; }
+  .dp-tab[aria-selected="true"] { border-color: var(--color-brand-strong); background: #eaf2fd; box-shadow: inset 0 -3px 0 var(--color-brand-strong), 0 18px 30px -24px rgba(13,42,90,.6); }
+  .dp-tab-t b { display: block; font-size: .9rem; color: var(--color-heading); line-height: 1.25; }
+  .dp-tab-t small { display: block; font-size: .74rem; color: var(--color-muted); }
+  .dp-tab-n { font-size: .68rem; color: var(--color-brand-strong); }
+  .dp-panels { display: grid; gap: 2.5rem; min-width: 0; }
+  .dp.is-tabs .dp-panels { gap: 0; }
+  .dp-panel { display: grid; gap: 1.5rem; min-width: 0; }
+  @media (min-width: 64rem) { .dp-panel { grid-template-columns: minmax(0, .75fr) minmax(0, 1.5fr); align-items: start; gap: clamp(2rem, 1rem + 2vw, 3.5rem); } }
+  .dp.is-tabs .dp-panel { animation: dp-in .5s var(--ease, ease-out); }
+  @keyframes dp-in { from { opacity: 0; transform: translateY(12px); } }
+  .dp-label { display: inline-flex; align-items: center; gap: .4rem; padding: .25rem .6rem; border-radius: .35rem; background: #fff4e0; color: #7a4600; font-size: .66rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+  .dp-t { margin-top: .9rem; font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); letter-spacing: -.025em; line-height: 1.1; }
+  .dp-ctx { margin-top: .7rem; }
+  .dp-spec { margin-top: 1.2rem; display: grid; border-top: 1px solid var(--color-line); }
+  .dp-spec div { display: grid; grid-template-columns: 6rem 1fr; gap: .8rem; padding: .7rem 0; border-bottom: 1px solid var(--color-line); font-size: .88rem; }
+  .dp-spec dt { font: 700 .66rem var(--font-mono); text-transform: uppercase; letter-spacing: .08em; color: var(--color-muted); padding-top: .15rem; }
+  .dp-spec ul { display: grid; gap: .2rem; }
+  .dp-spec a { font-weight: 600; }
+  .dp-links { margin-top: 1.3rem; display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.2rem; }
+  .dp-sol { display: inline-flex; align-items: center; gap: .3rem; font-weight: 700; font-size: .88rem; }
+  .dp-device { min-width: 0; position: relative; color: var(--color-ink); }
+  .dp-device :global(:is(h1, h2, h3, h4)) { color: var(--color-heading); }
+  .dp-device::before { content: ""; position: absolute; inset: 8% -4% -6% 10%; border-radius: 2rem; background: radial-gradient(60% 60% at 50% 50%, rgba(58,145,242,.35), transparent 70%); filter: blur(30px); z-index: -1; }
+  /* Dark environment */
+  .dp-dark .dp-tab { background: rgba(255,255,255,.04); border-color: rgba(140,180,240,.2); }
+  .dp-dark .dp-tab:hover { border-color: rgba(140,190,255,.5); }
+  .dp-dark .dp-tab[aria-selected="true"] { background: rgba(58,145,242,.16); border-color: #5aa6f5; box-shadow: inset 0 -3px 0 #6cb8ff; }
+  .dp-dark .dp-tab-t b { color: #fff; } .dp-dark .dp-tab-t small { color: #9ab2d6; } .dp-dark .dp-tab-n { color: #8ec5ff; }
+  .dp-dark .dp-t { color: #fff; }
+  .dp-dark .dp-ctx { color: #c9d8ee; }
+  .dp-dark .dp-spec, .dp-dark .dp-spec div { border-color: rgba(140,180,240,.18); }
+  .dp-dark .dp-spec dt { color: #8fa9cf; } .dp-dark .dp-spec dd { color: #dbe7f6; }
+  .dp-dark .dp-spec a, .dp-dark .dp-sol { color: #9fd0ff; }
+  .dp-dark .dp-label { background: rgba(255,196,110,.14); color: #ffd28a; }
+  @media (prefers-reduced-motion: reduce) { .dp.is-tabs .dp-panel { animation: none; } }
+  :global(html[data-motion="off"]) .dp-panel { animation: none !important; }
+  /* With JavaScript, reserve the tab rail and show only the first panel before the script runs (no layout shift). */
+  :global(html:not(.js)) .dp-rail { display: none; }
+  .dp-rail:not([data-ready]) { visibility: hidden; }
+  :global(html.js) .dp:not(.is-tabs) .dp-panel ~ .dp-panel { display: none; }
+</style>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-dp]').forEach((root) => {
+    const wrap = root.querySelector<HTMLElement>('[data-dp-tabs]')!;
+    const tabs = Array.from(wrap.querySelectorAll<HTMLButtonElement>('[role=tab]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-dp-panel]'));
+    wrap.dataset.ready = '';
+    root.classList.add('is-tabs');
+    panels.forEach((p, k) => { p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', tabs[k].id); });
+    const select = (i: number, focus = false) => {
+      tabs.forEach((t, k) => { t.setAttribute('aria-selected', String(k === i)); t.tabIndex = k === i ? 0 : -1; });
+      panels.forEach((p, k) => (p.hidden = k !== i));
+      if (focus) tabs[i].focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(i));
+      t.addEventListener('keydown', (e) => {
+        const k = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
+        if (k) { e.preventDefault(); select((i + k + tabs.length) % tabs.length, true); }
+      });
+    });
+    select(0);
+  });
+</script>

@@ -75,6 +75,7 @@ const { solutions } = Astro.props;
 </style>
 <script>
   import { scrollFx } from '../../scripts/gsap';
+  import { motionOK } from '../../scripts/motion';
   document.querySelectorAll<HTMLElement>('[data-track]').forEach((root) => {
     const vp = root.querySelector<HTMLElement>('[data-track-vp]')!;
     const rail = root.querySelector<HTMLElement>('[data-track-rail]')!;
@@ -94,10 +95,13 @@ const { solutions } = Astro.props;
     root.querySelector('[data-track-prev]')!.addEventListener('click', () => move(-1));
     root.querySelector('[data-track-next]')!.addEventListener('click', () => move(1));
     vp.addEventListener('scroll', show, { passive: true });
+    const max = () => Math.max(0, rail.scrollWidth - vp.clientWidth + parseFloat(getComputedStyle(vp).paddingLeft));
+    // Reserve the pin distance before GSAP loads so the page height does not jump later.
+    if (motionOK() && matchMedia('(min-width: 1024px)').matches) root.style.marginBottom = max() + 'px';
     scrollFx((gsap, ScrollTrigger) => {
       const mm = gsap.matchMedia();
       mm.add('(min-width: 1024px)', () => {
-        const max = () => Math.max(0, rail.scrollWidth - vp.clientWidth + parseFloat(getComputedStyle(vp).paddingLeft));
+        root.style.marginBottom = '';
         root.classList.add('is-pinned');
         const tw = gsap.to(rail, { x: () => -max(), ease: 'none', scrollTrigger: { trigger: root, start: 'top top', end: () => '+=' + max(), pin: true, scrub: 0.6, invalidateOnRefresh: true, onUpdate: show } });
         pinned = { st: tw.scrollTrigger!, max: max() };

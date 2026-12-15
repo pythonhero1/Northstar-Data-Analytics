@@ -47,3 +47,18 @@ export const TONES = {
   glass: ['rgba(255,255,255,.82)', 'rgba(222,234,250,.78)', 'rgba(198,216,240,.78)'],
 } as const;
 export type Tone = keyof typeof TONES;
+
+/** Mix a #rrggbb colour toward white (amt > 0) or black (amt < 0). Non-hex colours pass through. */
+export function shade(c: string, amt: number) {
+  const m = /^#([0-9a-f]{6})$/i.exec(c);
+  if (!m) return c;
+  const n = parseInt(m[1], 16), t = amt < 0 ? 0 : 255, a = Math.abs(amt);
+  const ch = (s: number) => Math.round(((n >> s) & 255) + (t - ((n >> s) & 255)) * a).toString(16).padStart(2, '0');
+  return `#${ch(16)}${ch(8)}${ch(0)}`;
+}
+/** Per-face lighting: key light from the upper left, so the top is brightest at its back corner and walls darken toward the ground. */
+export const LIGHT = Object.fromEntries(Object.entries(TONES).map(([k, [t, l, r]]) => [k, {
+  top: [shade(t, 0.22), t],
+  left: [shade(l, 0.1), shade(l, -0.1)],
+  right: [shade(r, 0.04), shade(r, -0.2)],
+}])) as Record<Tone, { top: [string, string]; left: [string, string]; right: [string, string] }>;

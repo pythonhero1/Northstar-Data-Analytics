@@ -14,7 +14,7 @@ const steps = ['Commit', 'Build', 'Test', 'Canary 10%', 'Release 100%'];
       <div>
         <label class="ui-label" for="dpl-load">Traffic · <span data-rps>400</span> requests/s</label>
         <input id="dpl-load" type="range" min="100" max="3000" step="100" value="400" class="w-full accent-[var(--color-brand-strong)]" data-load />
-        <div class="dpl-fleet" data-fleet aria-label="Running instances"></div>
+        <div class="dpl-fleet" data-fleet role="img" aria-label="Running instances"></div>
         <p class="mono text-xs mt-1" data-inst>2 instances · CPU 40%</p>
       </div>
       <ol class="ui-log h-[9rem]" data-log><li><time>--:--</time><span class="info">Every release goes through tests and a canary before full rollout.</span></li></ol>

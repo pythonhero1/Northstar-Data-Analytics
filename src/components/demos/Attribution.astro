@@ -50,8 +50,8 @@ import Demo from './Demo.astro';
       CH.forEach((c) => {
         const li = document.createElement('li'); li.setAttribute('role', 'listitem');
         const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', String(ch === c.id));
-        b.innerHTML = `<span></span><span class="trk"><span class="fill" style="--c:${c.c};width:0%"></span></span><span class="pc">${c.w[model]}%</span>`;
-        b.children[0].textContent = c.l; b.setAttribute('aria-label', `${c.l}: ${c.w[model]}% of revenue credit. Filter funnel`);
+        b.innerHTML = `<span></span><span class="trk"><span class="fill" style="--c:${c.c};width:0%"></span></span><span class="pc">${c.w[model]}%<span class="sr-only"> of revenue credit. Filter funnel</span></span>`;
+        b.children[0].textContent = c.l;
         b.addEventListener('click', () => { ch = ch === c.id ? null : c.id; render(); ctx.status(ch ? `Funnel filtered to ${c.l}.` : 'Funnel shows all channels.'); ctx.touched(); });
         li.append(b); ul.append(li);
         requestAnimationFrame(() => ((b.querySelector('.fill') as HTMLElement).style.width = c.w[model] * 2 + '%'));

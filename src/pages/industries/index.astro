@@ -7,7 +7,7 @@ import { getCatalog, industryUrl, solutionUrl, enquiryUrl } from '../../lib/site
 const { industries, pick, solutionMap } = await getCatalog();
 ---
 <BaseLayout title="Industries" description="Sector workflows, integrations and measures for e-commerce, SaaS, professional services, property, education and field services." crumbs={[{ label: 'Industries', href: '/industries' }]}>
-  <section class="ix-hero" aria-labelledby="ix-h">
+  <section class="ix-hero env-studio" aria-labelledby="ix-h">
     <div class="container-ns">
       <div class="ix-head">
         <div>
@@ -16,7 +16,7 @@ const { industries, pick, solutionMap } = await getCatalog();
         </div>
         <p class="ix-lede">Industry pages describe recognizable workflows, common integrations and the measures teams in that sector care about. They are a starting point for discovery, not a template we force onto your business.</p>
       </div>
-      <div class="mt-6">
+      <div class="ix-map">
         <IndustryMap industries={industries} />
       </div>
     </div>
@@ -82,7 +82,8 @@ const { industries, pick, solutionMap } = await getCatalog();
   <EnquiryBand heading="Discuss a project in your sector" />
 </BaseLayout>
 <style>
-  .ix-hero { padding-block: clamp(2.5rem, 2rem + 3vw, 4.5rem) 1rem; background: linear-gradient(#f6f9fe, #fff); }
+  .ix-hero { padding-block: clamp(2.5rem, 2rem + 3vw, 4.5rem) 1rem; border-bottom: 1px solid var(--color-line); }
+  .ix-map { max-width: 62rem; margin: clamp(2rem, 1rem + 3vw, 3.5rem) auto 0; }
   .ix-head { display: grid; gap: 1.2rem 3rem; align-items: end; }
   @media (min-width: 64rem) { .ix-head { grid-template-columns: 1.2fr 1fr; } }
   .ix-lede { font-size: 1.0625rem; }

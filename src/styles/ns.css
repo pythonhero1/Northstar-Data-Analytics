@@ -159,3 +159,46 @@ html[data-motion="off"] :is(.iso-flow, .iso-float, .iso-pulse) { animation: none
 .win-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .win-tag { white-space: nowrap; flex-shrink: 0; }
 .ink .faq-ns summary { color: #fff; } .ink .faq-ns summary .pm::before, .ink .faq-ns summary .pm::after { background: #fff; }
+
+/* =====================================================================
+   Phase 2 refinement layer: type scale, rhythm, environments and seams.
+   ===================================================================== */
+:root { --sheet: clamp(1.5rem, 1rem + 2.5vw, 3.5rem); --rhythm: clamp(4.5rem, 3rem + 5vw, 8.5rem); }
+/* Type: tighter display, calmer section heads, better wrapping */
+.kicker { font-size: .7rem; letter-spacing: .16em; }
+.display-hero { font-size: clamp(2.45rem, 1.55rem + 2.55vw, 3.85rem); line-height: 1.01; letter-spacing: -.045em; font-weight: 800; }
+.h-xl { font-size: clamp(2.05rem, 1.45rem + 2vw, 3.2rem); line-height: 1.05; letter-spacing: -.038em; }
+.h-lg { font-size: clamp(1.65rem, 1.35rem + 1.1vw, 2.3rem); line-height: 1.1; letter-spacing: -.03em; }
+.h-md { font-size: clamp(1.25rem, 1.1rem + .5vw, 1.5rem); line-height: 1.2; letter-spacing: -.02em; font-weight: 750; }
+:is(.h-xl, .h-lg, .display-hero) + .lede, :is(.h-xl, .h-lg) + p { margin-top: 1.1rem; }
+.lede { font-size: clamp(1.03rem, .98rem + .25vw, 1.15rem); line-height: 1.62; max-width: 40rem; color: #46545c; }
+.ink .lede, .env-night .lede { color: #b9cbe4; }
+main p { text-wrap: pretty; }
+.sec { padding-block: var(--rhythm); }
+.sec-head { display: grid; gap: 1.2rem 3rem; align-items: end; margin-bottom: clamp(2.2rem, 1.6rem + 2vw, 3.5rem); }
+@media (min-width: 64rem) { .sec-head.split { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } }
+.sec-head .kicker + :is(h2, .h-xl, .h-lg) { margin-top: .9rem; }
+
+/* Environments */
+.env-night { position: relative; isolation: isolate; color: #c9d8ee; background:
+  radial-gradient(55% 45% at 12% 8%, rgba(108,92,231,.28), transparent 70%),
+  radial-gradient(50% 50% at 92% 20%, rgba(32,125,233,.32), transparent 70%),
+  radial-gradient(70% 50% at 50% 110%, rgba(25,170,140,.16), transparent 70%),
+  linear-gradient(180deg, #060f22, #081733 60%, #07132b); }
+.env-night::before { content: ""; position: absolute; inset: 0; z-index: -1; background-image: radial-gradient(rgba(170,200,255,.16) 1px, transparent 1.3px); background-size: 28px 28px; mask-image: linear-gradient(180deg, transparent, #000 25%, #000 70%, transparent); }
+.env-night :is(h1, h2, h3, h4) { color: #fff; }
+.env-night .kicker { color: #8ec5ff; }
+.env-night .btn-line { color: #fff; border-color: rgba(255,255,255,.35); }
+.env-night .btn-line:hover { background: rgba(255,255,255,.08); color: #fff; border-color: #fff; }
+.env-blueprint { background-color: #f3f7fd; background-image: linear-gradient(rgba(23,91,181,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(23,91,181,.07) 1px, transparent 1px), linear-gradient(rgba(23,91,181,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(23,91,181,.035) 1px, transparent 1px); background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px; }
+.env-studio { background: radial-gradient(70% 60% at 70% 30%, #e6f0fd, transparent 70%), radial-gradient(50% 50% at 0% 100%, #eef0ff, transparent 70%), #f8fbff; }
+
+/* Seams: a section can lift over the previous one as a rounded sheet; dark sheets get a horizon line */
+.sheet { margin-top: calc(-1 * var(--sheet)); border-radius: var(--sheet) var(--sheet) 0 0; position: relative; z-index: 1; }
+.sheet-light { background: #fff; }
+.horizon::after { content: ""; position: absolute; left: 8%; right: 8%; top: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(108,184,255,.75), transparent); z-index: 0; pointer-events: none; }
+.horizon > .horizon-glow { position: absolute; left: 50%; top: 0; width: min(60rem, 80vw); height: 9rem; translate: -50% -50%; background: radial-gradient(50% 50% at 50% 50%, rgba(80,160,255,.28), transparent 70%); pointer-events: none; z-index: -1; }
+
+/* Frames: softer, more layered depth */
+.frame { box-shadow: 0 1px 0 rgba(255,255,255,.9) inset, 0 40px 70px -46px rgba(13,42,90,.55), 0 12px 24px -18px rgba(13,42,90,.22), 0 0 0 1px rgba(13,42,90,.02); }
+.env-night .frame { border-color: rgba(140,180,240,.22); box-shadow: 0 50px 90px -40px rgba(0,0,0,.85), 0 0 0 1px rgba(255,255,255,.04) inset; }

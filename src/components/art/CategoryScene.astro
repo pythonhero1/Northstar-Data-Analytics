@@ -16,7 +16,7 @@ const sats = services.map((s, i) => {
   const a = ((-150 + (i * 300) / Math.max(1, n - 1)) * Math.PI) / 180 + Math.PI / 4;
   return { ...s, cx: Math.round(C + R * Math.cos(a)), cy: Math.round(C + R * Math.sin(a)) };
 });
-const vb: [number, number, number, number] = [-300, -20, 600, 420];
+const vb: [number, number, number, number] = [-410, -40, 820, 490];
 const items = [...sats.map((s) => ({ k: 's' as const, d: s.cx + s.cy, s })), { k: 'm' as const, d: C * 2, s: null }].sort((a, b) => a.d - b.d);
 ---
 <div class="cs">

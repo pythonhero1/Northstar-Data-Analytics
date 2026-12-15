@@ -7,6 +7,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import { COMPANY, IS_PREVIEW_BUILD } from '../lib/site';
+import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 
 export interface Crumb { label: string; href: string }
 interface Props {
@@ -47,6 +48,7 @@ const ld = [org, ...(breadcrumbLd ? [breadcrumbLd] : []), ...schema];
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />

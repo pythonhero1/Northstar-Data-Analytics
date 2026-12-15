@@ -10,7 +10,7 @@ const updates = [
   <div class="hm">
     <div class="hm-status">
       <div class="hm-big"><span class="hm-led" data-led aria-hidden="true"></span><div><b data-state>Online</b><small class="mono" data-up>Uptime 30 days: 99.98%</small></div></div>
-      <div class="hm-bars" aria-label="Uptime, last 30 days" data-bars>{Array.from({ length: 30 }, (_, i) => <i class:list={[i === 11 && 'warn']}></i>)}</div>
+      <div class="hm-bars" role="img" aria-label="Uptime, last 30 days" data-bars>{Array.from({ length: 30 }, (_, i) => <i class:list={[i === 11 && 'warn']}></i>)}</div>
       <dl class="hm-facts">
         <div><dt>SSL certificate</dt><dd>Renews in 61 days</dd></div>
         <div><dt>Last backup</dt><dd data-bk>Today 03:00</dd></div>

@@ -27,7 +27,7 @@ const others = categories.filter((c) => c.id !== cat.id);
   crumbs={[{ label: 'Services', href: '/services' }, { label: d.title, href: `/services/${cat.id}` }]}
   schema={[{ '@context': 'https://schema.org', '@type': 'ItemList', name: `${d.title} services`, itemListElement: services.map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: s.data.title })) }]}
 >
-  <section class="cat-hero pat-iso" aria-labelledby="cat-h">
+  <section class="cat-hero env-studio" aria-labelledby="cat-h">
     <div class="container-ns grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] items-center pt-8 md:pt-12 pb-8 hero-in">
       <div class="min-w-0">
         <p class="cat-k"><Glyph kind={cat.id} size={30} /><span class="kicker no-line">{d.outcome}</span></p>
@@ -55,7 +55,7 @@ const others = categories.filter((c) => c.id !== cat.id);
 
   <section id="all-services" class="sec bg-paper" aria-labelledby="list-h" data-uc-root>
     <div class="container-ns">
-      <div class="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
+      <div class="grid gap-6">
         <div><p class="kicker">Every page has a working demo</p><h2 id="list-h" class="mt-3 h-xl">All {d.title} services</h2></div>
         <div class="uc-filter" role="group" aria-label="Highlight services by need" hidden data-uc-bar>
           <button type="button" class="ui-tab" aria-pressed="true" data-uc="">All</button>
@@ -116,7 +116,7 @@ const others = categories.filter((c) => c.id !== cat.id);
   <EnquiryBand heading={`Start a ${d.navTitle} project`} goal={cat.id} context={d.title} />
 </BaseLayout>
 <style>
-  .cat-hero { background-color: #f7faff; border-bottom: 1px solid var(--color-line); }
+  .cat-hero { border-bottom: 1px solid var(--color-line); }
   .cat-k { display: flex; align-items: center; gap: .6rem; }
   .diff { display: grid; border-top: 2px solid var(--color-heading); }
   @media (min-width: 900px) { .diff { grid-template-columns: repeat(3, 1fr); } .diff-c + .diff-c { border-left: 1px solid var(--color-line); } }

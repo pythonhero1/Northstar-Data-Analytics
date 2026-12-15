@@ -37,8 +37,8 @@ test('no JavaScript: all content shown, no dead controls', async ({ browser }) =
   const ctx = await browser.newContext({ javaScriptEnabled: false });
   const page = await ctx.newPage();
   await page.goto('/');
-  await expect(page.locator('.sx-panel:visible')).toHaveCount(5);
-  await expect(page.locator('[data-sx-list]')).toBeHidden();
+  await expect(page.locator('[data-dp-panel]:visible')).toHaveCount(4);
+  await expect(page.locator('[data-dp-tabs]')).toBeHidden();
   await expect(page.locator('.float-ctl:visible')).toHaveCount(0);
   await expect(page.locator('[data-eco-run]')).toBeHidden();
   await expect(page.locator('[data-track-vp] .st-card')).toHaveCount(9);
@@ -58,15 +58,32 @@ test('pause control stops motion, reveals content and is remembered', async ({ p
   await expect(page.locator('html')).not.toHaveAttribute('data-motion', 'off');
 });
 
-test('service explorer: click and arrow keys', async ({ page }) => {
-  await page.goto('/');
-  const x = page.locator('[data-explorer]');
-  await x.getByRole('tab', { name: 'Data' }).click();
-  await expect(x.locator('.sx-panel:visible')).toHaveCount(1);
-  await expect(x.locator('#sx-p-data-analytics')).toBeVisible();
+test('demonstration projects: tabs, arrow keys and labelled panels', async ({ page }) => {
+  await page.goto('/case-studies');
+  const dp = page.locator('[data-dp]');
+  const tabs = dp.getByRole('tab');
+  await expect(tabs).toHaveCount(6);
+  await expect(dp.locator('[data-dp-panel]:visible')).toHaveCount(1);
+  await tabs.nth(2).click();
+  await expect(tabs.nth(2)).toHaveAttribute('aria-selected', 'true');
+  await expect(dp.locator('[data-dp-panel]:visible')).toContainText('Demonstration project');
   await page.keyboard.press('ArrowRight');
-  await expect(x.getByRole('tab', { name: 'Cloud' })).toBeFocused();
-  await expect(x.locator('#sx-p-cloud-support')).toBeVisible();
+  await expect(tabs.nth(3)).toBeFocused();
+  await expect(tabs.nth(3)).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('heading', { name: 'Case studies coming soon' })).toBeVisible();
+});
+
+test('homepage hero: headline, scenario deck and primary CTA share the first screen', async ({ browser }) => {
+  for (const [width, height] of [[1440, 900], [1366, 768], [1280, 800]]) {
+    const ctx = await browser.newContext({ viewport: { width, height } });
+    const page = await ctx.newPage();
+    await page.goto('/');
+    for (const sel of ['#hero-h', '.hero-goal button[type=submit]', '[data-eco] [data-run]', '[data-eco] svg']) {
+      const box = (await page.locator(sel).first().boundingBox())!;
+      expect(box.y + box.height, `${sel} at ${width}x${height}`).toBeLessThanOrEqual(height);
+    }
+    await ctx.close();
+  }
 });
 
 test('service search, filter chips and solution track', async ({ page }) => {

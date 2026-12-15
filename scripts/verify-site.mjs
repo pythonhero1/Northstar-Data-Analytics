@@ -22,7 +22,7 @@ const rows = readFileSync(join(root, 'docs/ROUTES.tsv'), 'utf8').trim().split('\
   const [path, template, title, status] = l.split('\t');
   return { path, template, title, status };
 });
-const fileFor = (p) => (p === '/' ? 'index.html' : p === '/404' ? '404.html' : `${p.slice(1)}/index.html`);
+const fileFor = (p) => (p === '/' ? 'index.html' : p === '/404' ? '404.html' : `${p.slice(1)}.html`); // build.format 'file'
 const required = rows.filter((r) => r.status === 'required');
 const review = rows.filter((r) => r.status === 'review');
 const includeReview = process.env.NORTHSTAR_INCLUDE_REVIEW === 'true';
@@ -34,7 +34,7 @@ const routeOf = (file) => {
   const rel = relative(dist, file).split(sep).join('/');
   if (rel === 'index.html') return '/';
   if (rel === '404.html') return '/404';
-  return '/' + rel.replace(/\/index\.html$/, '');
+  return '/' + rel.replace(/(\/index)?\.html$/, '');
 };
 const pages = new Map(htmlFiles.map((f) => [routeOf(f), readFileSync(f, 'utf8')]));
 

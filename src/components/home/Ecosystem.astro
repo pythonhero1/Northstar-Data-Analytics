@@ -30,7 +30,7 @@ const mods = defs.map((m) => {
   const cx = Math.round(HUB + R * Math.cos(a)), cy = Math.round(HUB + R * Math.sin(a));
   return { ...m, cx, cy, ox: cx - 60, oy: cy - 60 };
 });
-const vb: [number, number, number, number] = [-470, -40, 940, 690];
+const vb: [number, number, number, number] = [-420, -10, 820, 560];
 const flowPath = (m: (typeof mods)[number]): [number, number][] => [[m.cx, m.cy], [m.cx, HUB], [HUB, HUB]];
 const back = (m: (typeof mods)[number]): [number, number][] => [[HUB, HUB], [m.cx, HUB], [m.cx, m.cy]];
 // Painter's order: further back (smaller x + y) first; hub sits at its own depth.
@@ -112,43 +112,43 @@ const scenarios = [
       ))}
     </ul>
     <p class="eco-sample mono">Illustrative · sample data</p>
-  </div>
-
-  <div class="eco-console" data-eco-console>
-    <div class="eco-run" role="group" aria-label="Run a business scenario" hidden data-eco-run>
-      <p class="kicker no-line">Run a scenario</p>
-      <div class="eco-btns">
-        {scenarios.map((s) => <button type="button" class="eco-btn" data-run={s.id} aria-pressed="false"><Icon name={s.icon} size={16} />{s.label}</button>)}
-      </div>
+    <div class="eco-rec" data-eco-card>
+      <p class="eco-ph mono"><span class="eco-live" aria-hidden="true"></span>Record</p>
+      <dl class="eco-fields" data-eco-rec><div><dt>Status</dt><dd>Waiting</dd></div></dl>
     </div>
-    <div class="eco-panels">
-      <div class="eco-log-wrap">
-        <p class="eco-ph mono">Event log</p>
-        <ol class="ui-log eco-log" data-eco-log aria-live="polite" aria-label="Scenario events">
-          <li><time>--:--</time><span class="info">Choose a scenario to watch information move through the systems.</span></li>
-        </ol>
+  </div>
+  <div class="eco-console" data-eco-console>
+    <div class="eco-deck">
+      <div class="eco-run" role="group" aria-label="Run a business scenario" data-eco-run>
+        <p class="eco-ph mono">Run a scenario</p>
+        <div class="eco-btns">
+          {scenarios.map((s) => <button type="button" class="eco-btn" data-run={s.id} aria-pressed="false"><Icon name={s.icon} size={16} />{s.label}</button>)}
+        </div>
       </div>
-      <div class="eco-rec">
-        <p class="eco-ph mono">Record</p>
-        <dl class="eco-fields" data-eco-rec><div><dt>Status</dt><dd>Waiting</dd></div></dl>
-        <dl class="eco-kpis" aria-label="Sample metrics">
-          <div><dt>Enquiries</dt><dd data-kpi="enq">13</dd></div>
-          <div><dt>Orders today</dt><dd data-kpi="ord">27</dd></div>
-          <div><dt>Open tickets</dt><dd data-kpi="tix">6</dd></div>
-          <div><dt>Reports sent</dt><dd data-kpi="rep">0</dd></div>
-        </dl>
-      </div>
+
+    </div>
+    <div class="eco-bottom">
+    <div class="eco-log-wrap">
+      <p class="eco-ph mono">Event log</p>
+      <ol class="ui-log eco-log" data-eco-log aria-live="polite" aria-label="Scenario events">
+        <li><time>--:--</time><span class="info">Pick a scenario above to start the flow.</span></li>
+      </ol>
+    </div>
+    <dl class="eco-kpis" aria-label="Sample metrics">
+        <div><dt>Enquiries</dt><dd data-kpi="enq">13</dd></div>
+        <div><dt>Orders today</dt><dd data-kpi="ord">27</dd></div>
+        <div><dt>Open tickets</dt><dd data-kpi="tix">6</dd></div>
+        <div><dt>Reports sent</dt><dd data-kpi="rep">0</dd></div>
+      </dl>
     </div>
     <noscript><p class="text-sm mt-3">Example: a website enquiry is saved to the CRM, routed by an automation, assigned to a project lead and counted on the dashboard.</p></noscript>
   </div>
 </div>
-
 <style>
-  .eco { display: grid; gap: 1rem; align-items: center; }
-  @media (min-width: 64rem) { .eco { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 1.5rem; } .eco-panels { grid-template-columns: 1fr !important; } .eco-log { height: 12.5rem; } }
+  .eco { position: relative; }
   .eco-stage { position: relative; }
-  .eco-stage :global(.iso-scene) { filter: drop-shadow(0 30px 40px rgba(13,42,90,.12)); }
-  .eco-sample { position: absolute; right: .25rem; bottom: .25rem; font-size: .68rem; font-weight: 700; color: #7a4600; background: #fff4e0; padding: .1rem .45rem; border-radius: 4px; }
+  .eco-stage :global(.iso-scene) { filter: drop-shadow(0 40px 50px rgba(13,42,90,.16)); }
+  .eco-sample { position: absolute; z-index: 3; right: 1rem; top: .5rem; font-size: .68rem; font-weight: 700; color: #7a4600; background: #fff4e0; padding: .1rem .45rem; border-radius: 4px; }
   .eco :global(.eco-mod), .eco :global(.eco-hub) { transition: filter .4s, transform .5s var(--spring); transform-box: fill-box; }
   .eco :global(.eco-mod.is-on) { filter: drop-shadow(0 0 14px rgba(90,176,255,.9)) drop-shadow(0 0 2px #207de9); transform: translateY(-6px); }
   .eco :global(.eco-hub.is-on) { filter: drop-shadow(0 0 18px rgba(90,176,255,.95)); }
@@ -163,30 +163,46 @@ const scenarios = [
   .eco-spot.is-on .eco-dot { background: #fff; animation: eco-ping 1s ease-out infinite; }
   @keyframes eco-ping { from { box-shadow: 0 0 0 0 rgba(255,255,255,.8); } to { box-shadow: 0 0 0 9px rgba(255,255,255,0); } }
   .eco-pop { position: absolute; z-index: 5; left: 50%; bottom: calc(100% + .5rem); translate: -50% 0; width: 13rem; padding: .8rem .9rem; border-radius: .6rem; background: #fff; border: 1px solid var(--color-line); box-shadow: 0 24px 40px -20px rgba(13,42,90,.55); animation: ui-in .3s var(--ease); }
-  .eco-console { border-radius: var(--radius-panel); background: var(--color-ink-950); color: #c9d8ee; padding: 1rem; border: 1px solid #13284d; box-shadow: 0 30px 60px -40px rgba(5,13,29,.9); }
-  .eco-run .kicker { color: #8ec5ff; }
-  .eco-btns { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .6rem; }
-  .eco-btn { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.5rem; padding: .35rem .8rem; border-radius: .45rem; border: 1px solid rgba(140,180,240,.28); background: rgba(255,255,255,.04); color: #fff; font-weight: 600; font-size: .8125rem; cursor: pointer; transition: background-color .2s, border-color .2s, transform .2s; }
-  .eco-btn:hover { border-color: #5ab0ff; background: rgba(90,176,255,.1); }
-  .eco-btn[aria-pressed="true"] { background: #207de9; border-color: #5ab0ff; }
-  .eco-btn:disabled { opacity: .5; cursor: progress; }
-  .eco-btn :global(:focus-visible), .eco-btn:focus-visible { outline-color: #8fc0ff; }
-  .eco-panels { display: grid; gap: .75rem; margin-top: .9rem; }
-  @media (min-width: 640px) { .eco-panels { grid-template-columns: 1.5fr 1fr; } }
-  .eco-ph { font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; color: #6f8db8; margin-bottom: .35rem; }
-  .eco-log { height: 10.5rem; display: flex; flex-direction: column; gap: .2rem; }
-  .eco-log :global(li) { display: flex; gap: .6rem; }
-  .eco-rec { display: grid; gap: .6rem; align-content: start; }
-  .eco-fields { display: grid; gap: .2rem; font-family: var(--font-mono); font-size: .72rem; min-height: 6.2rem; }
-  .eco-fields :global(div) { display: flex; justify-content: space-between; gap: .5rem; border-bottom: 1px dashed rgba(140,180,240,.2); padding-bottom: .15rem; }
-  .eco-fields :global(dt) { color: #6f8db8; }
-  .eco-fields :global(dd) { color: #fff; text-align: right; }
-  .eco-fields :global(div.is-new dd) { color: #6ee0a8; }
-  .eco-kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: .35rem; }
-  .eco-kpis div { padding: .4rem .5rem; border-radius: .4rem; background: rgba(255,255,255,.04); border: 1px solid rgba(140,180,240,.16); }
-  .eco-kpis dt { font-size: .66rem; color: #8aa6cc; }
-  .eco-kpis dd { font-family: var(--font-mono); font-size: 1.05rem; font-weight: 700; color: #fff; }
+  .eco-console { position: relative; z-index: 2; margin-top: -1.75rem; margin-inline: 4%; border-radius: 1rem; color: #c9d8ee; background: linear-gradient(180deg, rgba(14,34,70,.95), rgba(5,13,29,.98)); border: 1px solid rgba(120,170,255,.24); box-shadow: 0 1px 0 rgba(255,255,255,.1) inset, 0 40px 60px -34px rgba(5,13,29,.9), 0 0 0 6px rgba(255,255,255,.55); backdrop-filter: blur(10px); overflow: hidden; }
+  .eco-console::before { content: ""; position: absolute; left: 50%; top: -1px; width: 40%; height: 1px; translate: -50% 0; background: linear-gradient(90deg, transparent, #6cb8ff, transparent); }
+  .eco-deck { padding: .8rem 1rem .75rem; }
+  /* Space is reserved before the script runs so the console never changes height. */
+  :global(html:not(.js)) .eco-run { display: none; }
+  .eco-run:not([data-ready]) { visibility: hidden; }
+  @media (min-width: 64rem) { .eco-deck { padding: .65rem .9rem .7rem; } .eco-run .eco-ph { margin-bottom: .4rem; } .eco-btns { flex-wrap: nowrap; } .eco-btn { flex: 1 1 auto; justify-content: center; white-space: nowrap; padding-inline: .5rem; font-size: .78rem; min-height: 2.35rem; } }
+  .eco-bottom { display: grid; border-top: 1px solid rgba(140,180,240,.14); background: rgba(0,0,0,.2); }
+  @media (min-width: 64rem) { .eco-bottom { grid-template-columns: minmax(0, 1fr) auto; align-items: center; } .eco-bottom .eco-kpis { margin: .6rem .8rem .6rem 0; } }
+  .eco-ph { display: flex; align-items: center; gap: .4rem; font-size: .64rem; letter-spacing: .14em; text-transform: uppercase; color: #8fa9cf; margin-bottom: .45rem; }
+  .eco-btns { display: flex; flex-wrap: wrap; gap: .35rem; }
+  .eco-btn { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.5rem; padding: .3rem .65rem; border-radius: .5rem; border: 1px solid rgba(140,180,240,.24); background: rgba(255,255,255,.04); color: #fff; font-weight: 600; font-size: .8rem; cursor: pointer; transition: background-color .2s, border-color .2s, transform .2s; }
+  .eco-btn:hover { border-color: #5ab0ff; background: rgba(90,176,255,.12); transform: translateY(-1px); }
+  .eco-btn[aria-pressed="true"] { background: linear-gradient(180deg, #2f86ee, #1a64c8); border-color: #6cb8ff; box-shadow: 0 8px 18px -10px rgba(47,134,238,.9); }
+  .eco-btn:disabled { opacity: .55; cursor: progress; }
+  .eco-btn:focus-visible { outline-color: #8fc0ff; }
+  .eco-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; border-radius: .55rem; overflow: hidden; background: rgba(140,180,240,.16); }
+  .eco-kpis div { padding: .35rem .6rem; background: rgba(8,22,48,.92); min-width: 4.6rem; }
+  .eco-kpis dt { font-size: .62rem; color: #9ab2d6; white-space: nowrap; }
+  .eco-kpis dd { font-family: var(--font-mono); font-size: 1.05rem; font-weight: 700; color: #fff; transition: color .3s; }
   .eco-kpis dd.is-up { color: #6ee0a8; }
+  .eco-log-wrap { padding: .6rem 1rem .7rem; min-width: 0; }
+  .eco-log { height: 3.3rem; display: flex; flex-direction: column; gap: .15rem; font-size: .76rem; }
+  .eco-log :global(li) { display: flex; gap: .6rem; }
+  .eco-rec { position: absolute; z-index: 3; left: 2%; top: 3%; width: 13.5rem; padding: .7rem .8rem .75rem; border-radius: .75rem; background: rgba(255,255,255,.88); border: 1px solid rgba(23,91,181,.18); box-shadow: 0 24px 40px -24px rgba(13,42,90,.55); backdrop-filter: blur(10px); transition: left .7s var(--spring), top .7s var(--spring), opacity .35s, transform .35s; }
+  @media (min-width: 64rem) { .eco-rec { opacity: 0; transform: translateY(6px); pointer-events: none; } .eco.is-running .eco-rec, .eco.has-run .eco-rec { opacity: 1; transform: none; pointer-events: auto; } }
+  .eco-rec .eco-ph { color: var(--color-brand-strong); margin-bottom: .35rem; }
+  .eco-live { width: 6px; height: 6px; border-radius: 50%; background: #9db2d0; }
+  .eco.is-running .eco-live { background: #1a9b5f; box-shadow: 0 0 0 3px rgba(26,155,95,.2); }
+  .eco-fields { display: grid; gap: .2rem; font-family: var(--font-mono); font-size: .7rem; }
+  .eco-fields :global(div) { display: flex; justify-content: space-between; gap: .5rem; border-bottom: 1px dashed rgba(23,91,181,.16); padding-bottom: .15rem; }
+  .eco-fields :global(dt) { color: var(--color-muted); }
+  .eco-fields :global(dd) { color: var(--color-heading); text-align: right; font-weight: 600; }
+  .eco-fields :global(div.is-new dd) { color: #137a4a; }
+  @media (max-width: 63.99rem) {
+    .eco-console { margin: .5rem 0 0; box-shadow: 0 30px 50px -36px rgba(5,13,29,.9); }
+    .eco-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .eco-log { height: 6.5rem; }
+    .eco-rec { position: static; width: auto; margin-top: .6rem; }
+  }
   @media (max-width: 639px) { .eco-pin { font-size: .6rem; padding: .15rem .4rem .15rem .3rem; } .eco-dot { width: 5px; height: 5px; } .eco-pop { width: 11rem; } }
 </style>
 
@@ -204,8 +220,11 @@ const scenarios = [
     const mod = (id: string) => svg.querySelector<SVGGElement>(`[data-mod="${id}"]`);
     const spot = (id: string) => root.querySelector<HTMLElement>(`[data-spot="${id}"]`);
     const kpis = Object.fromEntries(Array.from(root.querySelectorAll<HTMLElement>('[data-kpi]')).map((k) => [k.dataset.kpi!, k]));
-    root.querySelector<HTMLElement>('[data-eco-run]')!.hidden = false;
+    root.querySelector<HTMLElement>('[data-eco-run]')!.dataset.ready = '';
     let running = false;
+    const card = root.querySelector<HTMLElement>('[data-eco-card]')!;
+    const wide = matchMedia('(min-width: 64rem)');
+    const follow = (id: string) => { const sp = spot(id); if (!sp || !wide.matches) return; const l = parseFloat(sp.style.left), t = parseFloat(sp.style.top); card.style.left = `${Math.min(70, Math.max(1, l + (l > 50 ? -30 : 6)))}%`; card.style.top = `${Math.min(62, Math.max(2, t + 4))}%`; };
     const wait = (ms: number) => new Promise((r) => setTimeout(r, motionOK() ? ms : 0));
     const clearOn = () => { svg.querySelectorAll('.is-on, .is-dim').forEach((g) => g.classList.remove('is-on', 'is-dim')); root.querySelectorAll('.eco-spot.is-on').forEach((s) => s.classList.remove('is-on')); };
     const addLog = (t0: number, html: string, cls = 'ok') => {
@@ -226,7 +245,7 @@ const scenarios = [
     };
     async function run(s: Scn) {
       if (running) return;
-      running = true;
+      running = true; root.classList.add('is-running', 'has-run');
       btns.forEach((b) => { b.disabled = true; b.setAttribute('aria-pressed', String(b.dataset.run === s.id)); });
       log.innerHTML = ''; rec.innerHTML = '';
       clearOn();
@@ -242,7 +261,7 @@ const scenarios = [
           mod('hub')?.classList.remove('is-on');
         }
         if (prev) { mod(prev)?.classList.remove('is-on'); spot(prev)?.classList.remove('is-on'); }
-        mod(st.mod)?.classList.remove('is-dim'); mod(st.mod)?.classList.add('is-on'); spot(st.mod)?.classList.add('is-on');
+        mod(st.mod)?.classList.remove('is-dim'); mod(st.mod)?.classList.add('is-on'); spot(st.mod)?.classList.add('is-on'); follow(st.mod);
         addLog(t0, `${st.t}. ${st.d}`);
         setRec(st.rec);
         if (st.kpi) Object.entries(st.kpi).forEach(([k, d]) => { const el = kpis[k]; el.textContent = String(Number(el.textContent) + d); el.classList.add('is-up'); setTimeout(() => el.classList.remove('is-up'), 1800); });
@@ -253,7 +272,7 @@ const scenarios = [
       await wait(1200);
       svg.querySelectorAll('.is-dim').forEach((g) => g.classList.remove('is-dim'));
       btns.forEach((b) => (b.disabled = false));
-      running = false;
+      running = false; root.classList.remove('is-running');
     }
     btns.forEach((b) => b.addEventListener('click', () => run(scenarios.find((s) => s.id === b.dataset.run)!)));
     // Hotspots: one popover open at a time; Escape and outside click close it.
