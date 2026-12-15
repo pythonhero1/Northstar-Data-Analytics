@@ -60,7 +60,7 @@ test('configurator: choices rebuild the architecture and the brief reaches the e
   await expect(cf.locator('[data-level-text]')).not.toHaveText('');
   expect(await cf.locator('[data-lines] li').count()).toBeGreaterThan(2);
   await cf.getByRole('button', { name: /Send this brief/ }).click();
-  await expect(page).toHaveURL(/\/contact\?goal=[\w-]+&brief=/);
+  await expect(page).toHaveURL(/\/contact\/?\?goal=[\w-]+&brief=/);
   await expect(page.locator('#f-message')).toHaveValue(/System brief from the Northstar configurator/);
   // Live ticket on the contact page reflects the prefilled brief
   await expect(page.locator('[data-tk="message"]')).toContainText('words');
