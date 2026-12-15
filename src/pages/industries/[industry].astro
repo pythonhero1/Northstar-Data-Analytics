@@ -1,10 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import OrbitArt from '../../components/OrbitArt.astro';
-import PageHero from '../../components/PageHero.astro';
 import Icon from '../../components/Icon.astro';
 import EnquiryBand from '../../components/EnquiryBand.astro';
-import LinkCard from '../../components/LinkCard.astro';
+import IndustryEnv from '../../components/art/IndustryEnv.astro';
 import { getCatalog, industryUrl, solutionUrl, serviceUrl, enquiryUrl, type Industry } from '../../lib/site';
 import { getCollection } from 'astro:content';
 
@@ -14,68 +12,121 @@ export async function getStaticPaths() {
 }
 interface Props { ind: Industry }
 const { ind } = Astro.props;
-const { pick, solutionMap, serviceMap } = await getCatalog();
+const { pick, solutionMap, serviceMap, industries } = await getCatalog();
 const d = ind.data;
 const solutions = pick(solutionMap, d.solutions);
 const services = pick(serviceMap, d.services);
 // Approved case studies for this sector, when the owner publishes them.
 const cases = (await getCollection('caseStudies')).filter((c) => c.data.sector?.id === ind.id);
+const others = industries.filter((i) => i.id !== ind.id);
+const n2 = (i: number) => String(i + 1).padStart(2, '0');
 ---
 <BaseLayout title={d.title} description={d.summary} crumbs={[{ label: 'Industries', href: '/industries' }, { label: d.title, href: industryUrl(ind.id) }]}>
-  <PageHero eyebrow={`Industry · ${d.title}`} title={d.headline} lede={d.intro}>
-    <Fragment slot="actions">
-      <a href={enquiryUrl({ audience: 'business' })} class="btn btn-primary">{d.cta}<Icon name="arrow" size={18} /></a>
-      <a href="#solutions" class="btn btn-secondary">Relevant solutions</a>
-    </Fragment>
-    <OrbitArt slot="art" icon={d.icon} label={d.title} items={solutions.map((s) => ({ icon: s.data.icon, label: s.data.title }))} />
-  </PageHero>
-
-  <section class="section" aria-labelledby="wf-h">
-    <div class="container-ns">
-      <h2 id="wf-h">Workflows we help with</h2>
-      <div class="mt-8 grid gap-4 md:grid-cols-2">
-        {d.workflows.map((w, i) => (
-          <div class="card flex gap-4">
-            <span class="icon-tile shrink-0">{String(i + 1).padStart(2, '0')}</span>
-            <div><h3 class="!text-[1.125rem]">{w.title}</h3><p class="mt-1.5 text-[0.9375rem]">{w.body}</p></div>
+  <section class="ind-hero pat-iso" aria-labelledby="ind-h">
+    <div class="container-ns pt-8 md:pt-12 pb-10">
+      <div class="grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] items-end hero-in">
+        <div class="min-w-0">
+          <p class="kicker">Industry · {d.title}</p>
+          <h1 id="ind-h" class="mt-4 h-xl">{d.headline}</h1>
+        </div>
+        <div class="min-w-0">
+          <p class="lede">{d.intro}</p>
+          <div class="mt-6 flex flex-wrap gap-2">
+            <a href={enquiryUrl({ audience: 'business' })} class="btn btn-primary">{d.cta}<Icon name="arrow" size={18} /></a>
+            <a href="#solutions" class="btn btn-line">Relevant solutions</a>
           </div>
-        ))}
+        </div>
+      </div>
+      <div class="mt-10" aria-labelledby="wf-h">
+        <h2 id="wf-h" class="ind-sub mono">Workflows we help with · select a zone</h2>
+        <IndustryEnv id={ind.id} title={d.title} workflows={d.workflows} constraints={d.constraints} measures={d.measures} />
+        <noscript>
+          <ol class="mt-6 grid gap-3">{d.workflows.map((w) => <li><strong>{w.title}.</strong> {w.body}</li>)}</ol>
+        </noscript>
       </div>
     </div>
   </section>
 
-  <section class="section section-panel" aria-labelledby="con-h">
-    <div class="container-ns grid gap-10 lg:grid-cols-3">
-      <div>
-        <h2 id="con-h" class="!text-[1.5rem]">Constraints we plan for</h2>
-        <ul class="mt-4 grid gap-2">{d.constraints.map((c) => <li class="flex gap-2"><Icon name="shield" size={18} class="mt-1 text-[var(--color-amber)]" /><span>{c}</span></li>)}</ul>
-      </div>
-      <div>
-        <h2 class="!text-[1.5rem]">Common integrations</h2>
-        <ul class="mt-4 flex flex-wrap gap-2">{d.integrations.map((t) => <li class="chip">{t}</li>)}</ul>
-      </div>
-      <div>
-        <h2 class="!text-[1.5rem]">Measures that matter</h2>
-        <ul class="mt-4 grid gap-2">{d.measures.map((m) => <li class="flex gap-2"><Icon name="chart" size={18} class="mt-1 text-[var(--color-teal)]" /><span>{m}</span></li>)}</ul>
-      </div>
-    </div>
-  </section>
-
-  <section id="solutions" class="section" aria-labelledby="sol-h">
+  <section class="sec ink" aria-labelledby="con-h">
     <div class="container-ns">
-      <h2 id="sol-h">Relevant solutions</h2>
-      <div class="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {solutions.map((s) => <LinkCard href={solutionUrl(s.id)} title={s.data.title} body={s.data.summary} icon={s.data.icon} />)}
+      <p class="kicker">Operating conditions</p>
+      <h2 id="con-h" class="mt-3 h-lg max-w-2xl">What shapes a project in {d.title.toLowerCase()}</h2>
+      <div class="cond mt-10">
+        <div>
+          <h3 class="cond-h mono">Constraints we plan for</h3>
+          <ul class="cond-list">{d.constraints.map((c, i) => <li><span class="mono">{n2(i)}</span>{c}</li>)}</ul>
+        </div>
+        <div>
+          <h3 class="cond-h mono">Common integrations</h3>
+          <ul class="flex flex-wrap gap-2 mt-4">{d.integrations.map((t) => <li class="tag">{t}</li>)}</ul>
+        </div>
+        <div>
+          <h3 class="cond-h mono">Measures that matter</h3>
+          <ul class="cond-meas">{d.measures.map((m) => <li><span class="cond-bar" aria-hidden="true"></span>{m}</li>)}</ul>
+        </div>
       </div>
-      <h2 class="mt-14 !text-[1.5rem]">Services often involved</h2>
-      <ul class="mt-4 flex flex-wrap gap-2">{services.map((s) => <li><a class="chip hover:underline" href={serviceUrl(s)}>{s.data.title}</a></li>)}</ul>
+    </div>
+  </section>
+
+  <section id="solutions" class="sec" aria-labelledby="sol-h">
+    <div class="container-ns">
+      <p class="kicker">Solutions</p>
+      <h2 id="sol-h" class="mt-3 h-xl">Relevant solutions</h2>
+      <ol class="isol mt-8">
+        {solutions.map((s, i) => (
+          <li>
+            <a href={solutionUrl(s.id)} class="isol-a">
+              <span class="isol-n mono">{n2(i)}</span>
+              <span class="isol-main"><span class="isol-t">{s.data.title}</span><span class="isol-b">{s.data.summary}</span></span>
+              <span class="isol-flow mono" aria-hidden="true">{s.data.workflow.map((w) => <span class:list={[w.human && 'h']}>{w.label}</span>)}</span>
+              <Icon name="arrow" size={20} class="isol-i" />
+            </a>
+          </li>
+        ))}
+      </ol>
+      <h2 class="mt-14 !text-[1.4rem]">Services often involved</h2>
+      <ul class="mt-4 flex flex-wrap gap-2">{services.map((s) => <li><a class="tag hover:border-[var(--color-brand)]" href={serviceUrl(s)}>{s.data.title}</a></li>)}</ul>
       {cases.length > 0 ? (
-        <div class="mt-10"><h2 class="!text-[1.5rem]">Approved work in this sector</h2><ul class="mt-3">{cases.map((c) => <li><a href={`/case-studies/${c.id}`}>{c.data.title}</a></li>)}</ul></div>
+        <div class="mt-10"><h2 class="!text-[1.4rem]">Approved work in this sector</h2><ul class="mt-3">{cases.map((c) => <li><a href={`/case-studies/${c.id}`}>{c.data.title}</a></li>)}</ul></div>
       ) : (
         <p class="mt-10 text-sm text-[var(--color-muted)] max-w-2xl">This page describes common workflows in the sector. Published case studies will appear here once clients approve them. See the <a href="/case-studies">case study library</a>.</p>
       )}
     </div>
   </section>
 
-  <EnquiryBand heading={d.cta} />
+  <section class="sec-tight bg-paper" aria-label="Other industries">
+    <div class="container-ns">
+      <p class="mono text-xs tracking-[.12em] uppercase text-[var(--color-muted)]">Other environments</p>
+      <ul class="others mt-4">{others.map((o) => <li><a href={industryUrl(o.id)}>{o.data.title}<Icon name="arrow" size={16} /></a></li>)}</ul>
+    </div>
+  </section>
+
+  <EnquiryBand heading={d.cta} context={d.title} />
 </BaseLayout>
+<style>
+  .ind-hero { background-color: #f7faff; border-bottom: 1px solid var(--color-line); }
+  .ind-sub { font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--color-brand-strong); margin-bottom: .6rem; font-weight: 600; }
+  .cond { display: grid; gap: 2rem; }
+  @media (min-width: 960px) { .cond { grid-template-columns: 1.1fr 1fr 1fr; gap: 3rem; } }
+  .cond-h { font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: #8ec5ff !important; font-weight: 600; }
+  .cond-list { display: grid; margin-top: 1rem; }
+  .cond-list li { display: grid; grid-template-columns: 2rem 1fr; padding: .75rem 0; border-top: 1px solid rgba(140,180,240,.18); color: #fff; }
+  .cond-list .mono { color: #ffc977; font-size: .72rem; padding-top: .2rem; }
+  .cond-meas { display: grid; gap: .5rem; margin-top: 1rem; }
+  .cond-meas li { display: grid; grid-template-columns: 2.6rem 1fr; gap: .6rem; align-items: center; color: #fff; }
+  .cond-bar { height: 1.4rem; border-radius: .2rem; background: linear-gradient(90deg, rgba(90,176,255,.7), rgba(90,176,255,.1)); }
+  .cond-meas li:nth-child(2n) .cond-bar { background: linear-gradient(90deg, rgba(110,224,168,.7), rgba(110,224,168,.1)); }
+  .isol { border-top: 1px solid var(--color-line); }
+  .isol-a { display: grid; grid-template-columns: 3rem minmax(0, 1.2fr) minmax(0, 1fr) auto; gap: 1.2rem; align-items: center; padding: 1.4rem .5rem; border-bottom: 1px solid var(--color-line); text-decoration: none; color: var(--color-ink); transition: background-color .2s, padding-left .3s var(--spring); }
+  .isol-a:hover { background: #f7faff; padding-left: 1rem; }
+  .isol-n { font-size: 1.6rem; font-weight: 700; color: #6f8db8; }
+  .isol-main { display: grid; gap: .25rem; } .isol-t { font-weight: 800; font-size: 1.2rem; color: var(--color-heading); } .isol-b { font-size: .9rem; }
+  .isol-flow { display: flex; flex-wrap: wrap; gap: .25rem; font-size: .66rem; }
+  .isol-flow span { padding: .15rem .4rem; border-radius: .25rem; background: #eef3fa; color: var(--color-heading); }
+  .isol-flow span.h { background: #fff4e0; color: #7a4600; }
+  .isol-a :global(.isol-i) { color: var(--color-brand-strong); }
+  @media (max-width: 860px) { .isol-a { grid-template-columns: 2.5rem 1fr auto; } .isol-flow { grid-column: 2 / -1; } }
+  .others { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
+  .others a { display: inline-flex; align-items: center; gap: .35rem; font-weight: 700; font-size: 1.05rem; color: var(--color-heading); text-decoration: none; }
+  .others a:hover { color: var(--color-brand-strong); }
+</style>

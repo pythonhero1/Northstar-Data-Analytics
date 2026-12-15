@@ -1,0 +1,90 @@
+---
+import Demo from './Demo.astro';
+const stages = [
+  { id: 'recv', t: 'Received', rate: 60 },
+  { id: 'pick', t: 'Picked', rate: 48 },
+  { id: 'pack', t: 'Packed', rate: 30 },
+  { id: 'ship', t: 'Shipped', rate: 55 },
+];
+---
+<Demo id="bottleneck" title="Operations board · Warehouse orders" hint="Run a simulated shift. Move staff between stages to clear the bottleneck and compare throughput." wide>
+  <div class="bn" data-stages={JSON.stringify(stages)}>
+    <ol class="bn-lanes">
+      {stages.map((s) => (
+        <li class="bn-lane" data-lane={s.id}>
+          <div class="bn-h"><b>{s.t}</b><span class="mono text-xs" data-rate>{s.rate}/hr</span></div>
+          <div class="bn-wip" data-wip aria-label={`Orders waiting at ${s.t}`}></div>
+          <div class="bn-staff">
+            <button type="button" class="ui-btn" data-less aria-label={`Remove a person from ${s.t}`}>−</button>
+            <span class="mono" data-staff>2 staff</span>
+            <button type="button" class="ui-btn" data-more aria-label={`Add a person to ${s.t}`}>+</button>
+          </div>
+        </li>
+      ))}
+    </ol>
+    <div class="bn-foot">
+      <button type="button" class="ui-btn pri" data-run>Simulate shift</button>
+      <span class="mono text-sm" data-pool>Spare staff: 0</span>
+      <span class="mono text-sm" data-out>Shipped this shift: —</span>
+    </div>
+  </div>
+</Demo>
+<style>
+  .bn-lanes { display: grid; gap: .5rem; }
+  @media (min-width: 720px) { .bn-lanes { grid-template-columns: repeat(4, 1fr); } }
+  .bn-lane { padding: .7rem; border-radius: .55rem; border: 1px solid var(--color-line); background: #fff; transition: border-color .3s, background-color .3s; }
+  .bn-lane.is-neck { border-color: #e5786a; background: #fff6f4; }
+  .bn-lane.is-neck .bn-h b::after { content: " · bottleneck"; color: var(--color-danger); font-size: .7rem; }
+  .bn-h { display: flex; justify-content: space-between; align-items: baseline; font-size: .85rem; color: var(--color-heading); }
+  .bn-wip { display: flex; flex-wrap: wrap; gap: 3px; align-content: flex-end; height: 5.5rem; margin: .5rem 0; padding: .3rem; border-radius: .35rem; background: #f4f7fb; overflow: hidden; }
+  .bn-wip :global(i) { width: 10px; height: 10px; border-radius: 2px; background: #5ab0ff; animation: ui-in .25s var(--ease); }
+  .bn-lane.is-neck .bn-wip :global(i) { background: #e5786a; }
+  .bn-staff { display: flex; justify-content: space-between; align-items: center; font-size: .75rem; }
+  .bn-staff .ui-btn { min-width: 2rem; padding: 0; }
+  .bn-foot { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin-top: .8rem; }
+</style>
+<script>
+  import { demo, $, $$, wait } from '../../scripts/demo-kit';
+  import { motionOK } from '../../scripts/motion';
+  type S = { id: string; t: string; rate: number };
+  demo('bottleneck', (root, ctx) => {
+    const st = JSON.parse($(root, '[data-stages]').dataset.stages!) as S[];
+    const staff = new Map(st.map((s) => [s.id, 2]));
+    let pool = 1;
+    const rate = (s: S) => Math.round((s.rate / 2) * staff.get(s.id)!);
+    const neck = () => st.reduce((a, b) => (rate(b) < rate(a) ? b : a));
+    const ui = () => {
+      st.forEach((s) => {
+        const lane = $(root, `[data-lane="${s.id}"]`);
+        $(lane, '[data-rate]').textContent = `${rate(s)}/hr`;
+        $(lane, '[data-staff]').textContent = `${staff.get(s.id)} staff`;
+        $<HTMLButtonElement>(lane, '[data-less]').disabled = staff.get(s.id)! <= 1;
+        $<HTMLButtonElement>(lane, '[data-more]').disabled = pool <= 0;
+        lane.classList.toggle('is-neck', s.id === neck().id);
+      });
+      $(root, '[data-pool]').textContent = `Spare staff: ${pool}`;
+    };
+    st.forEach((s) => {
+      const lane = $(root, `[data-lane="${s.id}"]`);
+      $(lane, '[data-less]').addEventListener('click', () => { staff.set(s.id, staff.get(s.id)! - 1); pool++; ui(); ctx.touched(); ctx.status(`${s.t} now has ${staff.get(s.id)} staff.`); });
+      $(lane, '[data-more]').addEventListener('click', () => { if (pool <= 0) return; staff.set(s.id, staff.get(s.id)! + 1); pool--; ui(); ctx.touched(); ctx.status(`${s.t} now has ${staff.get(s.id)} staff. Bottleneck: ${neck().t}.`); });
+    });
+    const run = $<HTMLButtonElement>(root, '[data-run]');
+    run.addEventListener('click', async () => {
+      run.disabled = true; ctx.touched();
+      const wip = st.map(() => 0); let shipped = 0;
+      const hours = 8;
+      for (let h = 0; h < hours; h++) {
+        let inflow = 60;
+        st.forEach((s, i) => { const done = Math.min(wip[i] + inflow, rate(s)); wip[i] = wip[i] + inflow - done; inflow = done; if (i === st.length - 1) shipped += done; });
+        st.forEach((s, i) => { const box = $(root, `[data-lane="${s.id}"] [data-wip]`); box.innerHTML = '<i></i>'.repeat(Math.min(60, Math.round(wip[i] / 4))); });
+        $(root, '[data-out]').textContent = `Shipped this shift: ${shipped} (hour ${h + 1})`;
+        if (motionOK()) await wait(280);
+      }
+      const n = neck();
+      ctx.status(`Shift complete: ${shipped} orders shipped. Work piles up at ${n.t} (${rate(n)}/hr). Move staff there and run again.`);
+      run.disabled = false;
+    });
+    ui();
+  });
+</script>

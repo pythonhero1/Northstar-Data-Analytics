@@ -1,0 +1,99 @@
+---
+import Demo from './Demo.astro';
+const products = [
+  { id: 'throw', name: 'Linen throw', price: 48, tone: '#a7b89a', variants: ['Sage', 'Oat', 'Clay'] },
+  { id: 'mug', name: 'Stoneware mug', price: 16, tone: '#c9a27e', variants: ['Speckle', 'Ink'] },
+  { id: 'candle', name: 'Fig candle', price: 22, tone: '#d9b8a3', variants: ['200g', '400g'] },
+  { id: 'tray', name: 'Oak tray', price: 34, tone: '#b48a5a', variants: ['Small', 'Large'] },
+];
+---
+<Demo id="storefront" title="Shopify storefront · Sample shop" hint="Choose a variant, add products and adjust quantities. Shipping, totals and stock update instantly." wide>
+  <div class="sf" data-products={JSON.stringify(products)}>
+    <div class="sf-grid">
+      {products.map((p) => (
+        <article class="sf-card" data-p={p.id}>
+          <div class="sf-img" style={`--t:${p.tone}`} aria-hidden="true"><span></span></div>
+          <h4>{p.name}</h4>
+          <p class="mono text-sm">£{p.price}</p>
+          <label class="ui-sr" for={`sf-v-${p.id}`}>{p.name} option</label>
+          <select id={`sf-v-${p.id}`} class="ui-select mt-1" data-v>{p.variants.map((v) => <option>{v}</option>)}</select>
+          <button type="button" class="ui-btn pri w-full mt-2" data-add={p.id}>Add to cart</button>
+        </article>
+      ))}
+    </div>
+    <aside class="sf-cart" aria-label="Cart">
+      <div class="flex justify-between items-center"><p class="font-bold text-[var(--color-heading)]">Cart</p><span class="ui-badge b-blue" data-cartn>0 items</span></div>
+      <div class="sf-ship"><p class="text-xs" data-ship-msg>Add £60 for free UK shipping</p><div class="ui-meter mt-1"><span data-ship style="width:0%"></span></div></div>
+      <ul class="sf-lines" data-lines><li class="sf-empty">Your cart is empty</li></ul>
+      <dl class="sf-tot"><div><dt>Subtotal</dt><dd data-sub>£0</dd></div><div><dt>Shipping</dt><dd data-shipc>—</dd></div><div class="sf-grand"><dt>Total</dt><dd data-total>£0</dd></div></dl>
+      <button type="button" class="ui-btn ok w-full" data-checkout disabled>Checkout</button>
+    </aside>
+  </div>
+</Demo>
+<style>
+  .sf { display: grid; gap: 1rem; }
+  @media (min-width: 800px) { .sf { grid-template-columns: 1fr 16rem; } }
+  .sf-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+  @media (min-width: 1100px) { .sf-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .sf-card h4 { font-size: .85rem; margin-top: .5rem; }
+  .sf-img { aspect-ratio: 1; border-radius: .45rem; background: linear-gradient(160deg, color-mix(in srgb, var(--t) 40%, #fff), var(--t)); display: grid; place-items: center; overflow: hidden; }
+  .sf-img span { width: 45%; aspect-ratio: 1; border-radius: 30% 30% 12% 12%; background: color-mix(in srgb, var(--t) 70%, #000 10%); box-shadow: 0 18px 20px -12px rgba(0,0,0,.45); transition: transform .4s var(--spring); }
+  .sf-card:hover .sf-img span { transform: translateY(-4px) rotate(-3deg); }
+  .sf-cart { border: 1px solid var(--color-line); border-radius: .6rem; padding: .85rem; background: #fbfcfe; display: grid; gap: .7rem; align-content: start; }
+  .sf-lines { display: grid; gap: .4rem; font-size: .8rem; max-height: 12rem; overflow: auto; }
+  .sf-lines :global(li) { display: grid; grid-template-columns: 1fr auto; gap: .2rem .5rem; align-items: center; padding: .4rem; border-radius: .35rem; background: #fff; border: 1px solid var(--color-line); }
+  .sf-lines :global(.q) { display: flex; gap: .2rem; align-items: center; }
+  .sf-lines :global(.q button) { width: 1.6rem; height: 1.6rem; border: 1px solid var(--color-line-strong); border-radius: .3rem; background: #fff; cursor: pointer; }
+  .sf-empty { color: var(--color-muted); text-align: center; border-style: dashed !important; display: block !important; }
+  .sf-tot div { display: flex; justify-content: space-between; font-size: .8rem; padding: .15rem 0; }
+  .sf-tot dd { font-family: var(--font-mono); }
+  .sf-grand { border-top: 1px solid var(--color-line); padding-top: .35rem !important; font-weight: 800; color: var(--color-heading); }
+</style>
+<script>
+  import { demo, $, $$, money, flash } from '../../scripts/demo-kit';
+  type P = { id: string; name: string; price: number };
+  demo('storefront', (root, ctx) => {
+    const products = JSON.parse($(root, '[data-products]').dataset.products!) as P[];
+    const lines = new Map<string, { p: P; v: string; q: number }>();
+    const ul = $(root, '[data-lines]');
+    const render = (changed?: string) => {
+      ul.innerHTML = '';
+      if (!lines.size) ul.innerHTML = '<li class="sf-empty">Your cart is empty</li>';
+      let sub = 0, count = 0;
+      lines.forEach((l, key) => {
+        sub += l.p.price * l.q; count += l.q;
+        const li = document.createElement('li');
+        li.innerHTML = `<span><b></b><br><small></small></span><span class="mono"></span><span class="q"><button type="button" aria-label="Decrease">−</button><span></span><button type="button" aria-label="Increase">+</button></span>`;
+        li.querySelector('b')!.textContent = l.p.name;
+        li.querySelector('small')!.textContent = l.v;
+        li.querySelector('.mono')!.textContent = money(l.p.price * l.q);
+        li.querySelector('.q span')!.textContent = String(l.q);
+        const [dec, inc] = li.querySelectorAll('button');
+        dec.setAttribute('aria-label', `Decrease ${l.p.name}`); inc.setAttribute('aria-label', `Increase ${l.p.name}`);
+        dec.addEventListener('click', () => { l.q--; if (!l.q) lines.delete(key); render(); ctx.status(`${l.p.name} quantity ${l.q}.`); });
+        inc.addEventListener('click', () => { l.q = Math.min(9, l.q + 1); render(key); ctx.status(`${l.p.name} quantity ${l.q}.`); });
+        ul.append(li);
+        if (key === changed) flash(li);
+      });
+      const free = sub >= 60;
+      const ship = !sub ? 0 : free ? 0 : 4.95;
+      $(root, '[data-cartn]').textContent = `${count} item${count === 1 ? '' : 's'}`;
+      $(root, '[data-sub]').textContent = money(sub);
+      $(root, '[data-shipc]').textContent = !sub ? '—' : free ? 'Free' : money(ship);
+      $(root, '[data-total]').textContent = money(sub + ship);
+      $(root, '[data-ship]').style.width = Math.min(100, (sub / 60) * 100) + '%';
+      $(root, '[data-ship-msg]').textContent = free ? 'Free UK shipping unlocked' : `Add ${money(60 - sub)} for free UK shipping`;
+      $<HTMLButtonElement>(root, '[data-checkout]').disabled = !count;
+    };
+    $$<HTMLButtonElement>(root, '[data-add]').forEach((b) => b.addEventListener('click', () => {
+      const p = products.find((x) => x.id === b.dataset.add)!;
+      const v = (b.closest('.sf-card')!.querySelector('[data-v]') as HTMLSelectElement).value;
+      const key = `${p.id}:${v}`;
+      const l = lines.get(key) ?? { p, v, q: 0 };
+      l.q = Math.min(9, l.q + 1); lines.set(key, l);
+      render(key); ctx.status(`${p.name} (${v}) added to cart.`); ctx.touched();
+      b.textContent = 'Added ✓'; setTimeout(() => (b.textContent = 'Add to cart'), 900);
+    }));
+    $(root, '[data-checkout]').addEventListener('click', () => ctx.status('Checkout would open Shopify’s secure checkout. No payment is taken in this demo.'));
+  });
+</script>

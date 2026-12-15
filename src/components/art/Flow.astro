@@ -1,0 +1,11 @@
+---
+/** Grid-aligned data path. Packets are added at runtime (src/scripts/iso-runtime.ts). */
+import { route } from '../../lib/iso';
+interface Props { path: [number, number, number?][]; id?: string; color?: string; packets?: number; dur?: number; idle?: boolean; scene: string; ghost?: boolean; width?: number }
+const { path, id, color = '#207de9', packets = 2, dur = 2.4, idle = true, scene, ghost = false, width = 7 } = Astro.props;
+const d = route(path);
+---
+<g class="iso-flow-g" data-flow-id={id} opacity={ghost ? 0.001 : undefined}>
+  <path d={d} fill="none" stroke={color} stroke-opacity=".18" stroke-width={width} stroke-linecap="round" stroke-linejoin="round" />
+  <path d={d} fill="none" stroke={color} stroke-width="1.6" stroke-dasharray="5 7" class="iso-flow" data-packets={packets} data-dur={dur} data-idle={idle ? '' : undefined} data-color={color} data-glow={`url(#${scene}-glow)`} stroke-linecap="round" stroke-linejoin="round" />
+</g>

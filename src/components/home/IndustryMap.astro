@@ -1,0 +1,105 @@
+---
+/** Isometric district: one distinctive building per industry, each a link to its page. */
+import Scene from '../art/Scene.astro';
+import Prism from '../art/Prism.astro';
+import Face from '../art/Face.astro';
+import Flow from '../art/Flow.astro';
+import { pct } from '../../lib/iso';
+import { industryUrl, type Industry } from '../../lib/site';
+interface Props { industries: Industry[] }
+const { industries } = Astro.props;
+const SC = 'ind';
+const spots: Record<string, [number, number, number]> = {
+  'ecommerce-retail': [40, 40, 34],
+  'saas-technology': [200, 40, 186],
+  'professional-services': [360, 40, 110],
+  'real-estate-property': [40, 200, 70],
+  'education-training': [200, 200, 90],
+  'industrial-field-services': [360, 200, 90],
+};
+const vb: [number, number, number, number] = [-300, -120, 760, 560];
+const ordered = [...industries].sort((a, b) => (spots[a.id][0] + spots[a.id][1]) - (spots[b.id][0] + spots[b.id][1]));
+---
+<div class="im">
+  <div class="im-stage">
+    <Scene vb={vb} id={SC} label="A district with one building for each industry Northstar works with. Illustrative.">
+      <Prism scene={SC} x={-10} y={-10} w={520} d={360} h={8} tone="white" />
+      <Flow scene={SC} id="ind-a" path={[[90, 150, 8], [410, 150, 8]]} packets={2} dur={4} />
+      <Flow scene={SC} id="ind-b" path={[[250, 0, 8], [250, 330, 8]]} packets={1} dur={3.4} color="#7c5cd6" />
+      {ordered.map((ind) => {
+        const [x, y] = spots[ind.id];
+        return (
+          <g class="im-b" data-bld={ind.id} data-href={industryUrl(ind.id)}>
+            {ind.id === 'ecommerce-retail' && <g>
+              <Prism scene={SC} x={x} y={y} z={8} w={100} d={80} h={34} tone="amber" />
+              <Face on="left" x={x} y={y + 80} z={42}><rect x="10" y="8" width="80" height="6" rx="2" fill="#7a4600" opacity=".5" /><rect x="34" y="18" width="30" height="16" rx="1" fill="#fff4e0" /></Face>
+              <Prism scene={SC} x={x + 64} y={y + 44} z={42} w={22} d={22} h={18} tone="white" shadow={false} />
+              <Prism scene={SC} x={x + 14} y={y + 10} z={42} w={30} d={26} h={12} tone="white" shadow={false} />
+            </g>}
+            {ind.id === 'saas-technology' && <g>
+              <Prism scene={SC} x={x + 10} y={y + 10} z={8} w={70} d={70} h={120} tone="glass" />
+              <Face on="right" x={x + 80} y={y + 80} z={128}>{[0, 1, 2, 3, 4, 5, 6].map((r) => <rect x="6" y={8 + r * 16} width="58" height="7" rx="1" fill="#5ab0ff" opacity={r % 3 ? .35 : .7} />)}</Face>
+              <Face on="left" x={x + 10} y={y + 80} z={128}>{[0, 1, 2, 3, 4, 5, 6].map((r) => <rect x="6" y={8 + r * 16} width="58" height="7" rx="1" fill="#175bb5" opacity={r % 2 ? .25 : .5} />)}</Face>
+              <Prism scene={SC} x={x + 30} y={y + 30} z={128} w={30} d={30} h={8} tone="blue" shadow={false} />
+            </g>}
+            {ind.id === 'professional-services' && <g>
+              <Prism scene={SC} x={x} y={y} z={8} w={100} d={90} h={70} tone="slate" />
+              <Face on="left" x={x} y={y + 90} z={78}>{[0, 1, 2, 3, 4].map((c) => <rect x={10 + c * 18} y="14" width="8" height="52" fill="#fff" opacity=".7" />)}</Face>
+              <Prism scene={SC} x={x - 4} y={y - 4} z={78} w={108} d={98} h={6} tone="white" shadow={false} />
+            </g>}
+            {ind.id === 'real-estate-property' && <g>
+              {[0, 1, 2].map((k) => <g>
+                <Prism scene={SC} x={x + k * 36} y={y + 10} z={8} w={30} d={60} h={30} tone={k === 1 ? 'teal' : 'white'} shadow={k === 0} />
+                <Face on="left" x={x + k * 36} y={y + 70} z={38}><rect x="10" y="12" width="10" height="18" fill={k === 1 ? '#0b5537' : '#175bb5'} opacity=".6" /></Face>
+                <Prism scene={SC} x={x + k * 36 + 4} y={y + 14} z={38} w={22} d={52} h={10} tone="deep" shadow={false} />
+              </g>)}
+            </g>}
+            {ind.id === 'education-training' && <g>
+              <Prism scene={SC} x={x} y={y + 20} z={8} w={110} d={60} h={44} tone="white" />
+              <Face on="left" x={x} y={y + 80} z={52}>{[0, 1, 2, 3].map((c) => <rect x={12 + c * 24} y="12" width="14" height="18" rx="7" fill="#7c5cd6" opacity=".45" />)}</Face>
+              <Prism scene={SC} x={x + 36} y={y + 34} z={52} w={36} d={36} h={34} tone="violet" shadow={false} />
+              <Face on="top" x={x + 36} y={y + 34} z={86}><circle cx="18" cy="18" r="10" fill="#efe8ff" /></Face>
+            </g>}
+            {ind.id === 'industrial-field-services' && <g>
+              <Prism scene={SC} x={x} y={y} z={8} w={110} d={80} h={40} tone="deep" />
+              <Face on="left" x={x} y={y + 80} z={48}><path d="M0 0 L22 -14 L22 0 L44 -14 L44 0 L66 -14 L66 0" fill="none" /><rect x="70" y="14" width="30" height="26" fill="#ffb547" opacity=".7" /></Face>
+              <Prism scene={SC} x={x + 80} y={y + 10} z={48} w={16} d={16} h={56} tone="slate" shadow={false} />
+              <Prism scene={SC} x={x + 14} y={y + 20} z={48} w={50} d={40} h={10} tone="white" shadow={false} />
+            </g>}
+          </g>
+        );
+      })}
+    </Scene>
+    <ul class="im-pins">
+      {industries.map((ind) => {
+        const [x, y, h] = spots[ind.id];
+        const p = pct(vb, x + 50, y + 40, h + 26);
+        return <li style={`left:${p.left};top:${p.top}`}><a href={industryUrl(ind.id)} class="im-pin" data-pin={ind.id}><span class="im-dot" aria-hidden="true"></span>{ind.data.title}</a></li>;
+      })}
+    </ul>
+  </div>
+</div>
+<style>
+  .im-stage { position: relative; }
+  .im :global(.im-b) { cursor: pointer; transition: transform .45s var(--spring), filter .3s; transform-box: fill-box; }
+  .im :global(.im-b:hover), .im :global(.im-b.is-hot), .im :global(.im-b:focus-visible) { transform: translateY(-8px); filter: drop-shadow(0 12px 18px rgba(23,91,181,.35)); outline: none; }
+  .im-pins { position: absolute; inset: 0; pointer-events: none; }
+  .im-pins li { position: absolute; transform: translate(-50%, -100%); }
+  .im-pin { pointer-events: auto; display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .6rem .3rem .45rem; border-radius: .4rem; background: rgba(255,255,255,.95); border: 1px solid var(--color-line); color: var(--color-heading); font-size: .75rem; font-weight: 700; white-space: nowrap; text-decoration: none; box-shadow: 0 10px 20px -14px rgba(13,42,90,.6); transition: transform .3s var(--spring), border-color .2s; }
+  .im-pin:hover, .im-pin.is-hot { transform: translateY(-4px); border-color: var(--color-brand); color: var(--color-brand-strong); }
+  .im-dot { width: 7px; height: 7px; border-radius: 2px; background: var(--color-brand); transform: rotate(45deg); }
+  @media (max-width: 640px) { .im-pin { font-size: .58rem; padding: .15rem .35rem; } }
+</style>
+<script>
+  // Hovering a label lifts its building and the reverse.
+  document.querySelectorAll<HTMLElement>('.im').forEach((root) => {
+    root.querySelectorAll<HTMLElement>('[data-pin]').forEach((pin) => {
+      const b = root.querySelector(`[data-bld="${pin.dataset.pin}"]`)!;
+      const on = (v: boolean) => { pin.classList.toggle('is-hot', v); b.classList.toggle('is-hot', v); };
+      pin.addEventListener('pointerenter', () => on(true)); pin.addEventListener('pointerleave', () => on(false));
+      pin.addEventListener('focus', () => on(true)); pin.addEventListener('blur', () => on(false));
+      b.addEventListener('pointerenter', () => on(true)); b.addEventListener('pointerleave', () => on(false));
+      b.addEventListener('click', () => { location.href = (b as HTMLElement).dataset.href!; });
+    });
+  });
+</script>

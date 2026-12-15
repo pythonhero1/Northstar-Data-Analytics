@@ -1,0 +1,110 @@
+---
+import Demo from './Demo.astro';
+---
+<Demo id="block-editor" title="WordPress · Edit page “Services”" hint="Select a block, edit it, reorder it or insert a new one. The preview updates live.">
+  <div class="be">
+    <div class="be-ed">
+      <div class="be-bar">
+        <span class="ui-label !mb-0">Insert</span>
+        <button type="button" class="ui-btn" data-add="heading">Heading</button>
+        <button type="button" class="ui-btn" data-add="paragraph">Paragraph</button>
+        <button type="button" class="ui-btn" data-add="button">Button</button>
+        <button type="button" class="ui-btn" data-add="quote">Pull quote</button>
+      </div>
+      <ol class="be-list" data-list aria-label="Blocks on this page">
+        <li data-type="heading" data-text="Bookkeeping for growing firms"></li>
+        <li data-type="paragraph" data-text="Monthly reconciliations, VAT returns and a dashboard you can read in two minutes."></li>
+        <li data-type="button" data-text="Book a free review"></li>
+      </ol>
+      <div class="be-insp" data-insp>
+        <label class="ui-label" for="be-text">Selected block text</label>
+        <textarea id="be-text" class="ui-input" rows="2" data-text disabled>Select a block to edit</textarea>
+        <div class="flex gap-2 mt-2">
+          <button type="button" class="ui-btn" data-move="-1" disabled>Move up</button>
+          <button type="button" class="ui-btn" data-move="1" disabled>Move down</button>
+          <button type="button" class="ui-btn warn" data-del disabled>Remove</button>
+        </div>
+      </div>
+    </div>
+    <div class="be-prev" aria-label="Live preview">
+      <p class="be-url mono">example-firm.co.uk/services</p>
+      <div class="be-canvas" data-canvas></div>
+    </div>
+  </div>
+</Demo>
+<style>
+  .be { display: grid; gap: 1rem; }
+  @media (min-width: 760px) { .be { grid-template-columns: 1fr 1fr; } }
+  .be-bar { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+  .be-list { display: grid; gap: .35rem; margin-top: .7rem; counter-reset: b; }
+  .be-list :global(li) { counter-increment: b; }
+  .be-list :global(button) { display: flex; gap: .55rem; align-items: center; width: 100%; padding: .5rem .6rem; border: 1px solid var(--color-line); border-radius: .4rem; background: #fff; text-align: left; font-size: .8rem; cursor: pointer; color: var(--color-heading); }
+  .be-list :global(button::before) { content: counter(b, decimal-leading-zero); font-family: var(--font-mono); font-size: .68rem; color: var(--color-muted); }
+  .be-list :global(button[aria-pressed="true"]) { border-color: var(--color-brand-strong); box-shadow: 0 0 0 2px rgba(32,125,233,.2); }
+  .be-list :global(.t) { font-family: var(--font-mono); font-size: .65rem; text-transform: uppercase; padding: .05rem .35rem; border-radius: 3px; background: #eef3fa; color: var(--color-brand-strong); }
+  .be-list :global(.x) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+  .be-insp { margin-top: .8rem; padding: .7rem; border-radius: .5rem; background: #f6f9fe; border: 1px solid var(--color-line); }
+  .be-prev { border: 1px solid var(--color-line); border-radius: .5rem; overflow: hidden; background: #fff; }
+  .be-url { padding: .35rem .6rem; font-size: .68rem; color: var(--color-muted); background: #f4f7fb; border-bottom: 1px solid var(--color-line); }
+  .be-canvas { padding: 1.1rem; display: grid; gap: .6rem; font-family: Georgia, serif; color: #2b2a33; }
+  .be-canvas :global(h4) { font-family: inherit; font-size: 1.35rem; line-height: 1.15; color: #1d1b2c; }
+  .be-canvas :global(p) { font-size: .9rem; line-height: 1.5; color: #4a4858; }
+  .be-canvas :global(.btn-x) { justify-self: start; padding: .45rem .9rem; border-radius: 3px; background: #7a3e1d; color: #fff; font: 700 .8rem var(--font-sans); }
+  .be-canvas :global(blockquote) { border-left: 3px solid #c78a4f; padding-left: .7rem; font-style: italic; color: #5a4b3a; }
+  .be-canvas :global(.sel) { outline: 2px dashed #207de9; outline-offset: 3px; }
+  .be-canvas :global(.is-new) { animation: ui-in .4s var(--ease); }
+</style>
+<script>
+  import { demo, $, $$ } from '../../scripts/demo-kit';
+  type B = { type: string; text: string };
+  const DEF: Record<string, string> = { heading: 'New heading', paragraph: 'Write something useful for the reader.', button: 'Get in touch', quote: '“Clear numbers every month.” (sample)' };
+  demo('block-editor', (root, ctx) => {
+    const listEl = $(root, '[data-list]');
+    const canvas = $(root, '[data-canvas]');
+    const ta = $<HTMLTextAreaElement>(root, '[data-text]');
+    const ctl = $$<HTMLButtonElement>(root, '[data-move],[data-del]');
+    let blocks: B[] = $$(listEl, 'li').map((li) => ({ type: li.dataset.type!, text: li.dataset.text! }));
+    let sel = -1;
+    const render = (newIdx = -1) => {
+      listEl.innerHTML = '';
+      canvas.innerHTML = '';
+      blocks.forEach((b, i) => {
+        const li = document.createElement('li');
+        const btn = document.createElement('button');
+        btn.type = 'button'; btn.setAttribute('aria-pressed', String(i === sel));
+        btn.innerHTML = '<span class="t"></span><span class="x"></span>';
+        btn.querySelector('.t')!.textContent = b.type;
+        btn.querySelector('.x')!.textContent = b.text;
+        btn.addEventListener('click', () => { sel = i; render(); ta.focus(); });
+        li.append(btn); listEl.append(li);
+        const el = document.createElement(b.type === 'heading' ? 'h4' : b.type === 'quote' ? 'blockquote' : b.type === 'button' ? 'span' : 'p');
+        if (b.type === 'button') el.className = 'btn-x';
+        el.textContent = b.text;
+        if (i === sel) el.classList.add('sel');
+        if (i === newIdx) el.classList.add('is-new');
+        canvas.append(el);
+      });
+      ta.disabled = sel < 0;
+      ta.value = sel < 0 ? 'Select a block to edit' : blocks[sel].text;
+      ctl.forEach((c) => (c.disabled = sel < 0));
+    };
+    render();
+    ta.addEventListener('input', () => { if (sel < 0) return; blocks[sel].text = ta.value; canvas.children[sel].textContent = ta.value; (listEl.children[sel].querySelector('.x') as HTMLElement).textContent = ta.value; ctx.touched(); });
+    $$<HTMLButtonElement>(root, '[data-add]').forEach((b) => b.addEventListener('click', () => {
+      const at = sel < 0 ? blocks.length : sel + 1;
+      blocks.splice(at, 0, { type: b.dataset.add!, text: DEF[b.dataset.add!] });
+      sel = at; render(at);
+      ctx.status(`${b.textContent} block inserted at position ${at + 1}.`); ctx.touched();
+    }));
+    $$<HTMLButtonElement>(root, '[data-move]').forEach((b) => b.addEventListener('click', () => {
+      const to = sel + Number(b.dataset.move);
+      if (sel < 0 || to < 0 || to >= blocks.length) return;
+      [blocks[sel], blocks[to]] = [blocks[to], blocks[sel]]; sel = to; render();
+      ctx.status(`Block moved to position ${to + 1}.`); ctx.touched();
+    }));
+    $(root, '[data-del]').addEventListener('click', () => {
+      if (sel < 0) return; blocks.splice(sel, 1); sel = -1; render();
+      ctx.status('Block removed.'); ctx.touched();
+    });
+  });
+</script>

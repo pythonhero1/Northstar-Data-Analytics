@@ -1,12 +1,13 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Timeline from '../../../components/Timeline.astro';
-import PageHero from '../../../components/PageHero.astro';
 import Icon from '../../../components/Icon.astro';
 import FaqList from '../../../components/FaqList.astro';
 import EnquiryBand from '../../../components/EnquiryBand.astro';
-import ServiceIllustration from '../../../components/ServiceIllustration.astro';
-import { getCatalog, serviceUrl, enquiryUrl, type Category } from '../../../lib/site';
+import Glyph from '../../../components/art/Glyph.astro';
+import CategoryScene from '../../../components/art/CategoryScene.astro';
+import { DEMO_LABEL } from '../../../lib/demos';
+import { getCatalog, serviceUrl, enquiryUrl, categoryUrl, type Category } from '../../../lib/site';
 
 export async function getStaticPaths() {
   const { categories } = await getCatalog();
@@ -14,10 +15,11 @@ export async function getStaticPaths() {
 }
 interface Props { cat: Category }
 const { cat } = Astro.props;
-const { servicesIn, serviceMap } = await getCatalog();
+const { servicesIn, serviceMap, categories } = await getCatalog();
 const services = servicesIn(cat.id);
-const lead = services.find((s) => s.data.featured) ?? services[0];
 const d = cat.data;
+const n2 = (i: number) => String(i + 1).padStart(2, '0');
+const others = categories.filter((c) => c.id !== cat.id);
 ---
 <BaseLayout
   title={d.title}
@@ -25,55 +27,66 @@ const d = cat.data;
   crumbs={[{ label: 'Services', href: '/services' }, { label: d.title, href: `/services/${cat.id}` }]}
   schema={[{ '@context': 'https://schema.org', '@type': 'ItemList', name: `${d.title} services`, itemListElement: services.map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: s.data.title })) }]}
 >
-  <PageHero eyebrow={d.outcome} title={d.headline} lede={d.intro}>
-    <Fragment slot="actions">
-      <a href="#all-services" class="btn btn-primary">See all {services.length} services</a>
-      <a href={enquiryUrl({ goal: cat.id })} class="btn btn-secondary">Discuss a {d.navTitle} project</a>
-    </Fragment>
-    <ServiceIllustration slot="art" kind={lead.data.illustration} caption={`How ${d.title.toLowerCase()} work typically flows. Values are illustrative.`} />
-  </PageHero>
+  <section class="cat-hero pat-iso" aria-labelledby="cat-h">
+    <div class="container-ns grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] items-center pt-8 md:pt-12 pb-8 hero-in">
+      <div class="min-w-0">
+        <p class="cat-k"><Glyph kind={cat.id} size={30} /><span class="kicker no-line">{d.outcome}</span></p>
+        <h1 id="cat-h" class="mt-4 h-xl">{d.headline}</h1>
+        <p class="lede mt-4">{d.intro}</p>
+        <div class="mt-7 flex flex-wrap gap-2">
+          <a href="#all-services" class="btn btn-primary">See all {services.length} services</a>
+          <a href={enquiryUrl({ goal: cat.id })} class="btn btn-line">Discuss a {d.navTitle} project</a>
+        </div>
+      </div>
+      <CategoryScene cat={cat.id} services={services.map((s) => ({ id: s.id, title: s.data.title, href: serviceUrl(s) }))} label={`${d.title}: ${services.length} services connected to one core. Illustrative.`} />
+    </div>
+  </section>
 
-  <section class="section" aria-labelledby="diff-h">
+  <section class="sec-tight" aria-labelledby="diff-h">
     <div class="container-ns">
-      <h2 id="diff-h">How the {d.title} services differ</h2>
-      <div class="mt-8 grid gap-4 md:grid-cols-3">
+      <h2 id="diff-h" class="h-lg max-w-3xl">How the {d.title} services differ</h2>
+      <div class="diff mt-8">
         {d.differences.map((x, i) => (
-          <div class="card">
-            <span class="text-sm font-extrabold text-[var(--color-brand-strong)]">0{i + 1}</span>
-            <h3 class="mt-2">{x.title}</h3>
-            <p class="mt-2 text-[0.9375rem]">{x.body}</p>
-          </div>
+          <div class="diff-c"><span class="diff-n mono">{n2(i)}</span><h3>{x.title}</h3><p>{x.body}</p></div>
         ))}
       </div>
     </div>
   </section>
 
-  <section id="all-services" class="section section-panel" aria-labelledby="list-h">
+  <section id="all-services" class="sec bg-paper" aria-labelledby="list-h" data-uc-root>
     <div class="container-ns">
-      <h2 id="list-h">All {d.title} services</h2>
-      <ul class="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {services.map((s) => (
-          <li class="card card-link flex flex-col">
-            <span class="icon-tile"><Icon name={s.data.icon} /></span>
-            <h3 class="mt-4 !text-[1.125rem]"><a class="stretched" href={serviceUrl(s)}>{s.data.title}</a></h3>
-            <p class="mt-2 text-[0.9375rem]">{s.data.summary}</p>
-            <span class="mt-auto pt-4 inline-flex items-center gap-1.5 text-sm font-bold text-[var(--color-brand-strong)]" aria-hidden="true">View service <Icon name="arrow" size={16} /></span>
+      <div class="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
+        <div><p class="kicker">Every page has a working demo</p><h2 id="list-h" class="mt-3 h-xl">All {d.title} services</h2></div>
+        <div class="uc-filter" role="group" aria-label="Highlight services by need" hidden data-uc-bar>
+          <button type="button" class="ui-tab" aria-pressed="true" data-uc="">All</button>
+          {d.useCases.map((u, i) => <button type="button" class="ui-tab" aria-pressed="false" data-uc={u.services.map((r) => r.id).join(' ')}>{u.title}</button>)}
+        </div>
+      </div>
+      <ul class="svc-grid mt-8">
+        {services.map((s, i) => (
+          <li class="svc-card" data-svc={s.id}>
+            <span class="index-n">{n2(i)}</span>
+            <h3 class="svc-t"><a href={serviceUrl(s)} class="svc-link">{s.data.title}</a></h3>
+            <p class="svc-s">{s.data.summary}</p>
+            <span class="svc-demo"><span class="svc-live" aria-hidden="true"></span><span class="mono">Demo</span>{DEMO_LABEL[s.id]}</span>
           </li>
         ))}
       </ul>
     </div>
   </section>
 
-  <section class="section" aria-labelledby="uc-h">
+  <section class="sec" aria-labelledby="uc-h">
     <div class="container-ns">
-      <h2 id="uc-h">Choose by what you need</h2>
-      <div class="mt-8 grid gap-4 md:grid-cols-2">
-        {d.useCases.map((u) => (
-          <div class="card">
-            <h3>{u.title}</h3>
+      <p class="kicker">Use cases</p>
+      <h2 id="uc-h" class="mt-3 h-lg">Choose by what you need</h2>
+      <div class="uc mt-8">
+        {d.useCases.map((u, i) => (
+          <div class="uc-c">
+            <span class="mono uc-n">Need {n2(i)}</span>
+            <h3 class="mt-2">{u.title}</h3>
             <p class="mt-2 text-[0.9375rem]">{u.body}</p>
             <ul class="mt-4 flex flex-wrap gap-2">
-              {u.services.map((ref) => { const s = serviceMap.get(ref.id)!; return <li><a class="chip hover:underline" href={serviceUrl(s)}>{s.data.title}</a></li>; })}
+              {u.services.map((ref) => { const s = serviceMap.get(ref.id)!; return <li><a class="tag hover:border-[var(--color-brand)]" href={serviceUrl(s)}>{s.data.title}</a></li>; })}
             </ul>
           </div>
         ))}
@@ -81,16 +94,68 @@ const d = cat.data;
     </div>
   </section>
 
-  <section class="section section-pale" aria-labelledby="proc-h">
-    <div class="container-ns grid gap-12 lg:grid-cols-2">
+  <section class="sec ink" aria-labelledby="proc-h">
+    <div class="container-ns grid gap-12 lg:grid-cols-[1fr_1.1fr]">
       <div>
-        <h2 id="proc-h">How {d.title} projects run</h2>
-        <Timeline steps={d.process} />
-        <a href="/company/how-we-work" class="btn btn-ghost mt-4">How we work <Icon name="arrow" size={18} /></a>
+        <p class="kicker">Process</p>
+        <h2 id="proc-h" class="mt-3 h-lg">How {d.title} projects run</h2>
+        <Timeline steps={d.process} dark />
+        <a href="/company/how-we-work" class="btn btn-light mt-6">How we work <Icon name="arrow" size={18} /></a>
       </div>
       <FaqList faqs={d.faqs} id="cat-faq" />
     </div>
   </section>
 
-  <EnquiryBand heading={`Start a ${d.navTitle} project`} goal={cat.id} />
+  <section class="sec-tight" aria-label="Other service groups">
+    <div class="container-ns">
+      <p class="mono text-xs tracking-[.12em] uppercase text-[var(--color-muted)]">Other service groups</p>
+      <ul class="others mt-4">{others.map((o) => <li><a href={categoryUrl(o.id)}><Glyph kind={o.id} size={26} />{o.data.title}</a></li>)}</ul>
+    </div>
+  </section>
+
+  <EnquiryBand heading={`Start a ${d.navTitle} project`} goal={cat.id} context={d.title} />
 </BaseLayout>
+<style>
+  .cat-hero { background-color: #f7faff; border-bottom: 1px solid var(--color-line); }
+  .cat-k { display: flex; align-items: center; gap: .6rem; }
+  .diff { display: grid; border-top: 2px solid var(--color-heading); }
+  @media (min-width: 900px) { .diff { grid-template-columns: repeat(3, 1fr); } .diff-c + .diff-c { border-left: 1px solid var(--color-line); } }
+  .diff-c { padding: 1.5rem 1.5rem 1.5rem 0; } @media (min-width: 900px) { .diff-c + .diff-c { padding-left: 1.5rem; } }
+  .diff-n { font-size: 2.4rem; font-weight: 700; color: #6f8db8; line-height: 1; }
+  .diff-c h3 { margin-top: .8rem; font-size: 1.2rem; } .diff-c p { margin-top: .5rem; font-size: .9375rem; }
+  .uc-filter { display: flex; flex-wrap: wrap; gap: .25rem; padding: .25rem; border-radius: .5rem; background: #e6eef9; }
+  .svc-grid { display: grid; gap: 1rem; }
+  @media (min-width: 700px) { .svc-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1100px) { .svc-grid { grid-template-columns: repeat(3, 1fr); } .svc-grid > :first-child { grid-column: span 2; } }
+  .svc-card { position: relative; display: flex; flex-direction: column; gap: .5rem; min-height: 14rem; padding: 1.4rem; border-radius: var(--radius-panel); border: 1px solid var(--color-line); background: #fff; transition: border-color .25s, transform .4s var(--spring), opacity .3s, box-shadow .3s; }
+  .svc-card:first-child { background: linear-gradient(150deg, #0c2147, #13306a); color: #c9d8ee; border-color: #13306a; }
+  .svc-card:first-child .svc-link { color: #fff; } .svc-card:first-child .index-n { color: #8ec5ff; } .svc-card:first-child .svc-demo { color: #bfe0ff; background: rgba(255,255,255,.06); border-color: rgba(140,180,240,.3); }
+  .svc-card:hover { transform: translateY(-4px); border-color: #9cc3f3; box-shadow: 0 30px 50px -40px rgba(13,42,90,.7); }
+  .svc-t { font-size: 1.25rem; line-height: 1.2; }
+  .svc-link { color: var(--color-heading); text-decoration: none; } .svc-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+  .svc-s { font-size: .9rem; }
+  .svc-demo { margin-top: auto; display: inline-flex; align-items: center; gap: .45rem; align-self: flex-start; padding: .3rem .55rem; border-radius: .35rem; border: 1px solid var(--color-line); background: #f6f9fe; font-size: .78rem; font-weight: 600; color: var(--color-heading); }
+  .svc-demo .mono { font-size: .62rem; letter-spacing: .1em; text-transform: uppercase; color: var(--color-brand-strong); }
+  .svc-live { width: 7px; height: 7px; border-radius: 50%; background: #1a9b5f; box-shadow: 0 0 0 3px rgba(26,155,95,.2); }
+  [data-uc-root].is-filtered .svc-card:not(.is-hl) { opacity: .35; transform: scale(.98); }
+  [data-uc-root].is-filtered .svc-card.is-hl { border-color: var(--color-brand); box-shadow: 0 0 0 3px rgba(32,125,233,.15); }
+  .uc { display: grid; gap: 1rem; }
+  @media (min-width: 800px) { .uc { grid-template-columns: repeat(2, 1fr); } }
+  .uc-c { padding: 1.5rem; border-left: 3px solid var(--color-brand); background: linear-gradient(90deg, #f3f8ff, transparent); }
+  .uc-n { font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; color: var(--color-brand-strong); }
+  .others { display: flex; flex-wrap: wrap; gap: .6rem 1.6rem; }
+  .others a { display: inline-flex; align-items: center; gap: .5rem; font-weight: 700; font-size: 1.05rem; color: var(--color-heading); text-decoration: none; }
+  .others a:hover { color: var(--color-brand-strong); }
+</style>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-uc-root]').forEach((root) => {
+    const bar = root.querySelector<HTMLElement>('[data-uc-bar]')!; bar.hidden = false;
+    const btns = Array.from(bar.querySelectorAll<HTMLButtonElement>('[data-uc]'));
+    btns.forEach((b) => b.addEventListener('click', () => {
+      btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      const ids = b.dataset.uc ? b.dataset.uc.split(' ') : [];
+      root.classList.toggle('is-filtered', ids.length > 0);
+      root.querySelectorAll<HTMLElement>('[data-svc]').forEach((c) => c.classList.toggle('is-hl', ids.includes(c.dataset.svc!)));
+    }));
+  });
+</script>

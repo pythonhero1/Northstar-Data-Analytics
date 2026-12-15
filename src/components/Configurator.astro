@@ -1,0 +1,267 @@
+---
+/**
+ * System configurator: visitors choose industry, objectives, services, platforms and
+ * automation level. A live isometric architecture and a written brief update as they go;
+ * the brief is passed to the enquiry form. Without JavaScript the form submits to /contact.
+ */
+import Scene from './art/Scene.astro';
+import Prism from './art/Prism.astro';
+import Face from './art/Face.astro';
+import Flow from './art/Flow.astro';
+import Icon from './Icon.astro';
+import { P } from '../lib/iso';
+
+interface Props { industries: { id: string; title: string }[]; id?: string; compact?: boolean }
+const { industries, id = 'configurator' } = Astro.props;
+const SC = `${id}-sc`;
+
+const tiles = [
+  { id: 'website', label: 'Website', x: 0, y: 0, tone: 'white', cat: 'web-ecommerce' },
+  { id: 'store', label: 'Online store', x: 110, y: 0, tone: 'amber', cat: 'web-ecommerce' },
+  { id: 'portal', label: 'App or portal', x: 220, y: 0, tone: 'blue', cat: 'custom-software' },
+  { id: 'crm', label: 'CRM', x: 0, y: 110, tone: 'teal', cat: 'custom-software' },
+  { id: 'automation', label: 'Automation', x: 110, y: 110, tone: 'violet', cat: 'ai-automation' },
+  { id: 'ai', label: 'AI assistant', x: 220, y: 110, tone: 'ink', cat: 'ai-automation' },
+  { id: 'dashboard', label: 'Dashboard', x: 110, y: 220, tone: 'deep', cat: 'data-analytics' },
+] as const;
+const Z = 10;
+const edges: [string, string, [number, number][]][] = [
+  ['website', 'crm', [[40, 40], [40, 150]]],
+  ['store', 'crm', [[150, 40], [150, 95], [40, 95], [40, 150]]],
+  ['portal', 'crm', [[260, 40], [260, 95], [40, 95], [40, 150]]],
+  ['website', 'automation', [[40, 40], [40, 95], [150, 95], [150, 150]]],
+  ['store', 'automation', [[150, 40], [150, 150]]],
+  ['portal', 'automation', [[260, 40], [260, 95], [150, 95], [150, 150]]],
+  ['crm', 'automation', [[40, 150], [150, 150]]],
+  ['automation', 'ai', [[150, 150], [260, 150]]],
+  ['crm', 'dashboard', [[40, 150], [40, 205], [150, 205], [150, 260]]],
+  ['automation', 'dashboard', [[150, 150], [150, 260]]],
+  ['store', 'dashboard', [[150, 40], [150, 95], [95, 95], [95, 205], [150, 205], [150, 260]]],
+];
+const objectives = [
+  { id: 'enquiries', label: 'Win more enquiries', svc: ['website', 'crm', 'dashboard'] },
+  { id: 'sell', label: 'Sell online', svc: ['store', 'crm', 'dashboard'] },
+  { id: 'admin', label: 'Cut admin time', svc: ['automation', 'crm'] },
+  { id: 'reporting', label: 'See clear numbers', svc: ['dashboard'] },
+  { id: 'clients', label: 'Serve clients online', svc: ['portal', 'crm'] },
+  { id: 'ai', label: 'Use AI safely', svc: ['ai', 'automation'] },
+];
+const platforms = ['WordPress', 'Shopify', 'WooCommerce', 'HubSpot', 'Salesforce', 'Xero', 'QuickBooks', 'Google Workspace', 'Microsoft 365', 'Stripe', 'Slack'];
+const levels = ['Manual with templates', 'Assisted: people trigger steps', 'Automated: rules run steps', 'AI-assisted with human approval'];
+const vb: [number, number, number, number] = [-310, -70, 640, 430];
+const lab = (t: (typeof tiles)[number]) => P(t.x + 40, t.y + 40, Z + 56);
+const ordered = [...tiles].sort((a, b) => a.x + a.y - (b.x + b.y));
+---
+<form class="cf" id={id} action="/contact" method="get" data-configurator data-objectives={JSON.stringify(objectives)} data-levels={JSON.stringify(levels)} data-tiles={JSON.stringify(tiles.map((t) => ({ id: t.id, label: t.label, cat: t.cat })))} data-edges={JSON.stringify(edges.map(([a, b]) => [a, b]))}>
+  <div class="cf-controls">
+    <fieldset class="cf-step">
+      <legend><span class="cf-n mono">01</span>Industry</legend>
+      <label class="ui-sr" for={`${id}-ind`}>Industry</label>
+      <select id={`${id}-ind`} class="ui-select" name="industry" data-ind>
+        {industries.map((i) => <option value={i.title}>{i.title}</option>)}
+        <option value="Another industry">Another industry</option>
+        <option value="Personal project">Personal project</option>
+      </select>
+    </fieldset>
+    <fieldset class="cf-step">
+      <legend><span class="cf-n mono">02</span>Objectives</legend>
+      <div class="cf-chips">{objectives.map((o, i) => <label class="cf-chip"><input type="checkbox" name="objective" value={o.label} data-obj={o.id} checked={i === 0} /><span>{o.label}</span></label>)}</div>
+    </fieldset>
+    <fieldset class="cf-step">
+      <legend><span class="cf-n mono">03</span>Services <small>suggested from your objectives, change freely</small></legend>
+      <div class="cf-chips">
+        {tiles.map((t) => <label class="cf-chip cf-svc"><input type="checkbox" name="part" value={t.label} data-svc={t.id} checked={['website', 'crm', 'dashboard'].includes(t.id)} /><span>{t.label}</span></label>)}
+        <label class="cf-chip cf-svc"><input type="checkbox" name="part" value="Cloud hosting and care" data-svc="cloud" /><span>Cloud hosting and care</span></label>
+      </div>
+    </fieldset>
+    <fieldset class="cf-step">
+      <legend><span class="cf-n mono">04</span>Platforms you use <small>optional</small></legend>
+      <div class="cf-chips cf-plat">{platforms.map((p) => <label class="cf-chip"><input type="checkbox" name="platform" value={p} data-plat /><span>{p}</span></label>)}</div>
+    </fieldset>
+    <fieldset class="cf-step">
+      <legend><span class="cf-n mono">05</span>Automation level</legend>
+      <input type="range" min="0" max="3" step="1" value="1" name="automation" class="cf-range" data-level aria-describedby={`${id}-lvl`} aria-label="Automation level" />
+      <div class="cf-ticks mono" aria-hidden="true"><span>Manual</span><span>Assisted</span><span>Automated</span><span>AI + approval</span></div>
+      <p class="cf-lvl" id={`${id}-lvl`} data-level-text>{levels[1]}</p>
+    </fieldset>
+  </div>
+
+  <div class="cf-out">
+    <div class="cf-stage">
+      <Scene vb={vb} id={SC} label="Live architecture of the system you configured. Illustrative.">
+        <g class="cf-base" data-cloud>
+          <Prism scene={SC} x={-24} y={-24} w={348} d={348} h={Z} tone="white" class="cf-base-off" />
+          <Prism scene={SC} x={-24} y={-24} w={348} d={348} h={Z} tone="deep" shadow={false} class="cf-base-on" />
+          <Face on="left" x={-24} y={324} z={Z}><text x="14" y="8" font-size="7" font-family="JetBrains Mono Variable, monospace" fill="#8ec5ff" class="cf-base-on" letter-spacing="1.5">CLOUD HOSTING · MONITORED · BACKED UP</text></Face>
+        </g>
+        {edges.map(([a, b, pts]) => <g class="cf-edge" data-edge={`${a}>${b}`}><Flow scene={SC} id={`${a}>${b}`} path={pts.map(([x, y]) => [x, y, Z] as [number, number, number])} idle={false} width={6} /></g>)}
+        {ordered.map((t) => (
+          <g class="cf-tile" data-tile={t.id}>
+            <polygon class="cf-ghost" points={[P(t.x, t.y, Z), P(t.x + 80, t.y, Z), P(t.x + 80, t.y + 80, Z), P(t.x, t.y + 80, Z)].map((p) => p.join(',')).join(' ')} />
+            <g class="cf-solid">
+              <Prism scene={SC} x={t.x} y={t.y} z={Z} w={80} d={80} h={26} tone={t.tone} />
+              <Face on="top" x={t.x} y={t.y} z={Z + 26}>
+                {t.id === 'website' && <g><rect x="14" y="16" width="52" height="40" rx="4" fill="#fff" stroke="#9cbbe3" /><rect x="14" y="16" width="52" height="8" rx="3" fill="#175bb5" /><rect x="20" y="30" width="26" height="4" rx="2" fill="#0d2a5a" /><rect x="20" y="38" width="36" height="3" rx="1.5" fill="#bcd0ea" /><rect x="20" y="46" width="16" height="6" rx="3" fill="#207de9" /></g>}
+                {t.id === 'store' && <g><path d="M24 30h32l-3 30H27z" fill="#fff" stroke="#b46a00" stroke-width="1.5" /><path d="M32 30c0-10 16-10 16 0" fill="none" stroke="#b46a00" stroke-width="2" /><circle cx="40" cy="45" r="4" fill="#ffb547" /></g>}
+                {t.id === 'portal' && <g>{[0, 1].map((r) => [0, 1].map((c) => <rect x={20 + c * 22} y={18 + r * 22} width="18" height="18" rx="3" fill={r + c === 1 ? '#5ab0ff' : '#e9f2fd'} />))}</g>}
+                {t.id === 'crm' && <g><circle cx="30" cy="32" r="8" fill="#fff" /><rect x="22" y="44" width="16" height="10" rx="5" fill="#fff" /><rect x="44" y="28" width="18" height="3" rx="1.5" fill="#e6fbf5" /><rect x="44" y="36" width="14" height="3" rx="1.5" fill="#a7eadb" /><rect x="44" y="44" width="18" height="3" rx="1.5" fill="#e6fbf5" /></g>}
+                {t.id === 'automation' && <g fill="none" stroke="#efe8ff" stroke-width="2"><path d="M22 40h14M44 40h14" /><circle cx="18" cy="40" r="5" fill="#fff" /><rect x="34" y="32" width="12" height="16" rx="3" fill="#c9b8ff" /><circle cx="62" cy="40" r="5" fill="#fff" /></g>}
+                {t.id === 'ai' && <g><path d="M40 18l4.5 17.5L62 40l-17.5 4.5L40 62l-4.5-17.5L18 40l17.5-4.5z" fill="#8f7ae6" /><circle cx="40" cy="40" r="4" fill="#fff" class="iso-pulse" /></g>}
+                {t.id === 'dashboard' && <g>{[14, 26, 20, 34, 40].map((h, i) => <rect x={18 + i * 10} y={60 - h} width="7" height={h} rx="1.5" fill={i === 4 ? '#5ab0ff' : '#cfe3fb'} />)}</g>}
+              </Face>
+            </g>
+            <text x={lab(t)[0]} y={lab(t)[1]} class="cf-lab" text-anchor="middle">{t.label}</text>
+            <text x={lab(t)[0]} y={lab(t)[1] + 11} class="cf-plat-lab" text-anchor="middle" data-plat-lab></text>
+          </g>
+        ))}
+      </Scene>
+      <span class="cf-ill mono">Illustrative architecture</span>
+    </div>
+    <div class="cf-brief">
+      <div class="flex items-center justify-between gap-2"><p class="cf-bh mono">Your system brief</p><span class="ui-badge b-blue" data-parts>3 parts</span></div>
+      <ul class="cf-lines" data-lines aria-live="polite"><li>Choose options to build your brief.</li></ul>
+      <input type="hidden" name="goal" value="not-sure" data-goal />
+      <input type="hidden" name="brief" value="" data-brief />
+      <div class="flex flex-wrap gap-2 mt-3">
+        <button type="submit" class="btn btn-primary">Send this brief <Icon name="arrow" size={18} /></button>
+        <button type="button" class="btn btn-line" data-copy hidden>Copy brief</button>
+      </div>
+      <p class="text-xs mt-2 text-[#9fb3d1]">Opens the enquiry form with your brief filled in. Nothing is sent until you submit it there.</p>
+    </div>
+  </div>
+</form>
+<style>
+  .cf { display: grid; gap: 1.5rem; }
+  @media (min-width: 1024px) { .cf { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: start; } }
+  .cf-controls { display: grid; gap: .5rem; }
+  .cf-step { padding: .9rem 1rem; border: 1px solid var(--color-line); border-radius: .6rem; background: #fff; }
+  .cf-step legend { float: left; width: 100%; display: flex; align-items: baseline; gap: .55rem; margin-bottom: .6rem; font-weight: 800; color: var(--color-heading); font-size: .95rem; }
+  .cf-step legend small { font-weight: 500; color: var(--color-muted); font-size: .72rem; }
+  .cf-step legend + * { clear: both; }
+  .cf-n { font-size: .68rem; color: var(--color-brand-strong); }
+  .cf-chips { display: flex; flex-wrap: wrap; gap: .35rem; }
+  .cf-chip { position: relative; cursor: pointer; }
+  .cf-chip input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .cf-chip span { display: inline-flex; align-items: center; gap: .35rem; min-height: 2.25rem; padding: .3rem .7rem; border-radius: .4rem; border: 1px solid var(--color-line-strong); background: #fff; font-size: .8rem; font-weight: 600; color: var(--color-ink); transition: background-color .2s, border-color .2s, color .2s; }
+  .cf-chip span::before { content: ""; width: .6rem; height: .6rem; border-radius: 2px; border: 1.5px solid #9fb6d6; transition: all .2s; }
+  .cf-chip input:checked + span { background: #0c2147; border-color: #0c2147; color: #fff; }
+  .cf-chip input:checked + span::before { background: #5ab0ff; border-color: #5ab0ff; }
+  .cf-chip input:focus-visible + span { outline: 3px solid var(--color-focus, #207de9); outline-offset: 2px; }
+  .cf-chip.is-suggested span { border-color: var(--color-brand); box-shadow: 0 0 0 3px rgba(32,125,233,.15); }
+  .cf-range { width: 100%; accent-color: var(--color-brand-strong); }
+  .cf-ticks { display: flex; justify-content: space-between; font-size: .62rem; color: var(--color-muted); }
+  .cf-lvl { margin-top: .4rem; font-size: .82rem; font-weight: 700; color: var(--color-brand-strong); }
+  .cf-out { display: grid; gap: .8rem; position: sticky; top: 6rem; }
+  .cf-stage { position: relative; border-radius: var(--radius-panel); background: radial-gradient(80% 70% at 50% 40%, #ffffff, #eef4fc); border: 1px solid var(--color-line); padding: .5rem; }
+  .cf-ill { position: absolute; left: .75rem; top: .6rem; font-size: .62rem; letter-spacing: .1em; text-transform: uppercase; color: var(--color-muted); }
+  .cf :global(.cf-ghost) { fill: rgba(23,91,181,.04); stroke: #9cbbe3; stroke-dasharray: 4 4; stroke-width: 1; }
+  .cf :global(.cf-solid) { transition: transform .55s var(--spring), opacity .35s; transform: translateY(22px); opacity: 0; }
+  .cf :global(.cf-tile.on .cf-solid) { transform: none; opacity: 1; }
+  .cf :global(.cf-lab) { font: 700 11px var(--font-sans); fill: #8aa0bf; paint-order: stroke; stroke: #fff; stroke-width: 4px; }
+  .cf :global(.cf-tile.on .cf-lab) { fill: #0d2a5a; transform: none; }
+  .cf :global(.cf-tile .cf-lab) { transform: translateY(50px); transition: transform .5s var(--spring), fill .3s; }
+  .cf :global(.cf-tile:not(.on) .cf-plat-lab) { display: none; }
+  .cf :global(.cf-plat-lab) { font: 600 8.5px var(--font-mono); fill: #175bb5; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+  .cf :global(.cf-edge) { transition: opacity .4s; opacity: 0; }
+  .cf :global(.cf-edge.on) { opacity: 1; }
+  .cf :global(.cf-base-on) { transition: opacity .5s; opacity: 0; }
+  .cf :global(.cf-base.on .cf-base-on) { opacity: 1; }
+  .cf-brief { padding: 1rem 1.1rem; border-radius: var(--radius-panel); background: var(--color-ink-950); color: #c9d8ee; }
+  .cf-bh { font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: #8ec5ff; }
+  .cf-lines { display: grid; gap: .3rem; margin-top: .6rem; font-size: .82rem; }
+  .cf-lines :global(li) { display: grid; grid-template-columns: 6.5rem 1fr; gap: .6rem; padding-bottom: .3rem; border-bottom: 1px dashed rgba(140,180,240,.18); }
+  .cf-lines :global(b) { font: 600 .66rem var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: #6f8db8; padding-top: .15rem; }
+  .cf-lines :global(span) { color: #fff; }
+  .cf-brief .btn-line { color: #fff; border-color: rgba(255,255,255,.3); }
+  @media (max-width: 1023px) { .cf-out { position: static; } }
+</style>
+<script>
+  import { pulse } from '../scripts/iso-runtime';
+  import { motionOK } from '../scripts/motion';
+  type O = { id: string; label: string; svc: string[] };
+  type T = { id: string; label: string; cat: string };
+  const PLAT: Record<string, string> = { WordPress: 'website', Shopify: 'store', WooCommerce: 'store', Stripe: 'store', HubSpot: 'crm', Salesforce: 'crm', Xero: 'automation', QuickBooks: 'automation', 'Google Workspace': 'automation', 'Microsoft 365': 'automation', Slack: 'automation' };
+  document.querySelectorAll<HTMLFormElement>('[data-configurator]').forEach((form) => {
+    const objectives = JSON.parse(form.dataset.objectives!) as O[];
+    const levels = JSON.parse(form.dataset.levels!) as string[];
+    const tiles = JSON.parse(form.dataset.tiles!) as T[];
+    const edges = JSON.parse(form.dataset.edges!) as [string, string][];
+    const svg = form.querySelector<SVGSVGElement>('svg')!;
+    const $ = <E extends Element = HTMLElement>(s: string) => form.querySelector<E>(s)!;
+    const $$ = <E extends Element = HTMLInputElement>(s: string) => Array.from(form.querySelectorAll<E>(s));
+    const svcBoxes = $$('[data-svc]');
+    const svcOn = () => new Set(svcBoxes.filter((b) => b.checked).map((b) => b.dataset.svc!));
+    let active: string[] = [];
+
+    const render = () => {
+      const on = svcOn();
+      tiles.forEach((t) => svg.querySelector(`[data-tile="${t.id}"]`)!.classList.toggle('on', on.has(t.id)));
+      svg.querySelector('[data-cloud]')!.classList.toggle('on', on.has('cloud'));
+      active = edges.filter(([a, b]) => on.has(a) && on.has(b)).map(([a, b]) => `${a}>${b}`);
+      // Hide a long route when a shorter one between the same tiles exists.
+      edges.forEach(([a, b]) => svg.querySelector(`[data-edge="${a}>${b}"]`)!.classList.toggle('on', active.includes(`${a}>${b}`)));
+      const plats = $$('[data-plat]').filter((p) => p.checked).map((p) => p.value);
+      svg.querySelectorAll<SVGTextElement>('[data-plat-lab]').forEach((el) => {
+        const tid = el.closest<SVGGElement>('[data-tile]')!.dataset.tile!;
+        el.textContent = on.has(tid) ? plats.filter((p) => PLAT[p] === tid).slice(0, 2).join(' · ') : '';
+      });
+      const lvl = Number($<HTMLInputElement>('[data-level]').value);
+      $('[data-level-text]').textContent = levels[lvl];
+      // Brief
+      const objs = $$('[data-obj]').filter((o) => o.checked).map((o) => o.value);
+      const parts = svcBoxes.filter((b) => b.checked).map((b) => b.value);
+      const ind = $<HTMLSelectElement>('[data-ind]').value;
+      const rows: [string, string][] = [
+        ['Industry', ind],
+        ['Objectives', objs.join(', ') || 'Not chosen yet'],
+        ['Services', parts.join(', ') || 'Not chosen yet'],
+        ['Platforms', plats.join(', ') || 'None listed'],
+        ['Automation', levels[lvl]],
+        ['Connections', active.length ? `${active.length} data flows between parts` : 'Add two parts that work together'],
+      ];
+      const ul = $('[data-lines]'); ul.innerHTML = '';
+      rows.forEach(([k, v]) => { const li = document.createElement('li'); li.innerHTML = '<b></b><span></span>'; li.children[0].textContent = k; li.children[1].textContent = v; ul.append(li); });
+      $('[data-parts]').textContent = `${parts.length} part${parts.length === 1 ? '' : 's'}`;
+      const tally: Record<string, number> = {};
+      tiles.filter((t) => on.has(t.id)).forEach((t) => (tally[t.cat] = (tally[t.cat] ?? 0) + 1));
+      if (on.has('cloud')) tally['cloud-support'] = (tally['cloud-support'] ?? 0) + 1;
+      const top = Object.entries(tally).sort((a, b) => b[1] - a[1]);
+      $<HTMLInputElement>('[data-goal]').value = !top.length || (top[1] && top[1][1] === top[0][1]) ? 'not-sure' : top[0][0];
+      $<HTMLInputElement>('[data-brief]').value = ['System brief from the Northstar configurator:', ...rows.slice(0, 5).map(([k, v]) => `${k}: ${v}`)].join('\n');
+    };
+
+    // Objectives suggest services (adds, never removes what the visitor chose).
+    $$('[data-obj]').forEach((o) => o.addEventListener('change', () => {
+      const ob = objectives.find((x) => x.id === o.dataset.obj)!;
+      if (o.checked) ob.svc.forEach((s) => { const b = svcBoxes.find((x) => x.dataset.svc === s)!; if (!b.checked) { b.checked = true; const chip = b.closest('.cf-chip')!; chip.classList.add('is-suggested'); setTimeout(() => chip.classList.remove('is-suggested'), 1600); } });
+      render();
+    }));
+    form.addEventListener('change', render);
+    form.addEventListener('input', (e) => { if ((e.target as HTMLElement).matches('[data-level]')) render(); });
+    const copy = $<HTMLButtonElement>('[data-copy]');
+    if (navigator.clipboard) { copy.hidden = false; copy.addEventListener('click', async () => { await navigator.clipboard.writeText($<HTMLInputElement>('[data-brief]').value); copy.textContent = 'Copied'; setTimeout(() => (copy.textContent = 'Copy brief'), 1500); }); }
+    // Drop form fields the contact page does not use, keep goal and brief.
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const u = new URL('/contact', location.origin);
+      u.searchParams.set('goal', $<HTMLInputElement>('[data-goal]').value);
+      u.searchParams.set('brief', $<HTMLInputElement>('[data-brief]').value);
+      if ($<HTMLSelectElement>('[data-ind]').value === 'Personal project') u.searchParams.set('audience', 'individual');
+      location.href = u.pathname + u.search;
+    });
+    render();
+
+    // Data moves faster and more often as automation increases.
+    let visible = false;
+    new IntersectionObserver((es) => (visible = es[0].isIntersecting)).observe(svg);
+    const loop = async () => {
+      if (visible && motionOK() && active.length && !document.hidden) {
+        const lvl = Number($<HTMLInputElement>('[data-level]').value);
+        const id = active[Math.floor(Math.random() * active.length)];
+        pulse(svg, id, { dur: [1.6, 1.2, .8, .7][lvl], color: lvl === 3 ? '#a58cff' : '#5ab0ff' });
+        setTimeout(loop, [1400, 900, 500, 420][lvl]);
+      } else setTimeout(loop, 800);
+    };
+    loop();
+  });
+</script>

@@ -1,0 +1,86 @@
+---
+import Demo from './Demo.astro';
+---
+<Demo id="client-portal" title="Client portal · Sample client account" hint="Open each tab: pay an invoice, upload a document and raise a request. The project timeline updates." wide>
+  <div class="cp">
+    <header class="cp-top">
+      <div><p class="cp-k mono">Client · Riverside Clinic (sample)</p><p class="cp-h">Website rebuild</p></div>
+      <div class="cp-prog"><span class="mono text-xs">Project progress</span><div class="ui-meter mt-1"><span data-prog style="width:60%"></span></div><span class="mono text-xs" data-prog-t>60%</span></div>
+    </header>
+    <div class="ui-tabs mt-3" role="tablist" aria-label="Portal sections">
+      <button type="button" class="ui-tab" role="tab" aria-selected="true" data-tab="inv">Invoices</button>
+      <button type="button" class="ui-tab" role="tab" aria-selected="false" data-tab="doc">Documents</button>
+      <button type="button" class="ui-tab" role="tab" aria-selected="false" data-tab="req">Requests</button>
+    </div>
+    <div class="cp-body">
+      <div data-pane="inv">
+        <table class="ui-table"><thead><tr><th scope="col">Invoice</th><th scope="col">Amount</th><th scope="col">Status</th><th scope="col"><span class="ui-sr">Action</span></th></tr></thead>
+          <tbody>
+            <tr><td>INV-031 · Deposit</td><td class="mono">£1,800</td><td><span class="ui-badge b-green">Paid</span></td><td></td></tr>
+            <tr><td>INV-044 · Milestone 2</td><td class="mono">£1,200</td><td data-inv-st><span class="ui-badge b-amber">Due in 5 days</span></td><td><button type="button" class="ui-btn pri" data-pay>Pay now</button></td></tr>
+          </tbody></table>
+      </div>
+      <div data-pane="doc" hidden>
+        <ul class="cp-docs" data-docs><li><span class="cp-file">PDF</span>Signed proposal.pdf<span class="ui-badge b-green">Approved</span></li><li><span class="cp-file">FIG</span>Homepage design v2<span class="ui-badge b-blue">For review</span></li></ul>
+        <div class="flex gap-2 mt-2 items-end"><label class="flex-1"><span class="ui-label">Upload</span><select class="ui-select" data-file><option>Brand guidelines.pdf</option><option>Team photos.zip</option><option>Price list.xlsx</option></select></label><button type="button" class="ui-btn" data-upload>Upload</button></div>
+        <div class="ui-meter mt-2" hidden data-upm><span style="width:0%" data-upb></span></div>
+      </div>
+      <div data-pane="req" hidden>
+        <form data-req class="grid gap-2"><label><span class="ui-label">New request</span><input class="ui-input" name="r" value="Add our new opening hours to the contact page" /></label><button class="ui-btn pri justify-self-start" type="submit">Send request</button></form>
+        <ul class="cp-reqs mt-2" data-reqs><li><span class="ui-badge b-green">Done</span> Swap hero photo</li></ul>
+      </div>
+    </div>
+    <ol class="cp-tl" aria-label="Activity">
+      <li>Design approved · Mon</li><li>Content uploaded · Tue</li>
+    </ol>
+  </div>
+</Demo>
+<style>
+  .cp-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; align-items: end; }
+  .cp-k { font-size: .68rem; letter-spacing: .08em; color: var(--color-muted); } .cp-h { font-weight: 800; font-size: 1.15rem; color: var(--color-heading); }
+  .cp-prog { display: grid; grid-template-columns: 1fr auto; gap: .2rem .6rem; min-width: 14rem; align-items: center; } .cp-prog > span:first-child { grid-column: 1 / -1; }
+  .cp-body { padding: .8rem 0; min-height: 9rem; overflow-x: auto; }
+  .cp-docs, .cp-reqs { display: grid; gap: .35rem; font-size: .82rem; }
+  .cp-docs :global(li), .cp-reqs :global(li) { display: flex; gap: .6rem; align-items: center; padding: .45rem .55rem; border: 1px solid var(--color-line); border-radius: .4rem; background: #fff; }
+  .cp-docs :global(.ui-badge) { margin-left: auto; }
+  .cp-docs :global(.cp-file) { font: 700 .62rem var(--font-mono); padding: .25rem .3rem; border-radius: 3px; background: #0c2147; color: #8ec5ff; }
+  .cp-tl { display: flex; flex-wrap: wrap; gap: .4rem; padding-top: .7rem; border-top: 1px dashed var(--color-line); font-size: .72rem; font-family: var(--font-mono); color: var(--color-muted); }
+  .cp-tl :global(li) { padding: .15rem .45rem; border-radius: 3px; background: #f1f5fb; }
+  .cp-tl :global(li.is-new) { background: #e2f4ec; color: #0b5537; animation: ui-in .4s var(--ease); }
+</style>
+<script>
+  import { demo, $, $$, wait } from '../../scripts/demo-kit';
+  demo('client-portal', (root, ctx) => {
+    let prog = 60;
+    const bump = (n: number, act: string) => {
+      prog = Math.min(100, prog + n);
+      $(root, '[data-prog]').style.width = prog + '%'; $(root, '[data-prog-t]').textContent = prog + '%';
+      const li = document.createElement('li'); li.className = 'is-new'; li.textContent = `${act} · just now`; $(root, '.cp-tl').append(li);
+      ctx.touched();
+    };
+    $$<HTMLButtonElement>(root, '[data-tab]').forEach((t, _, all) => t.addEventListener('click', () => {
+      all.forEach((x) => x.setAttribute('aria-selected', String(x === t)));
+      $$(root, '[data-pane]').forEach((p) => (p.hidden = p.dataset.pane !== t.dataset.tab));
+    }));
+    $<HTMLButtonElement>(root, '[data-pay]').addEventListener('click', async (e) => {
+      const b = e.currentTarget as HTMLButtonElement; b.disabled = true; b.textContent = 'Processing…';
+      await wait(900);
+      $(root, '[data-inv-st]').innerHTML = '<span class="ui-badge b-green">Paid</span>'; b.remove();
+      bump(10, 'INV-044 paid'); ctx.status('Payment recorded (simulated). Receipt emailed and the team notified.');
+    });
+    $<HTMLButtonElement>(root, '[data-upload]').addEventListener('click', async (e) => {
+      const b = e.currentTarget as HTMLButtonElement; const name = $<HTMLSelectElement>(root, '[data-file]').value;
+      b.disabled = true; const m = $(root, '[data-upm]'); m.hidden = false;
+      for (let i = 1; i <= 10; i++) { $(root, '[data-upb]').style.width = i * 10 + '%'; await wait(70); }
+      const li = document.createElement('li'); li.innerHTML = '<span class="cp-file">NEW</span><span></span><span class="ui-badge b-blue">Received</span>';
+      li.children[1].textContent = name; $(root, '[data-docs]').append(li);
+      m.hidden = true; b.disabled = false; bump(5, `${name} uploaded`); ctx.status(`${name} uploaded securely and shared with the project team.`);
+    });
+    $<HTMLFormElement>(root, '[data-req]').addEventListener('submit', (e) => {
+      e.preventDefault(); const v = ((e.target as HTMLFormElement).elements.namedItem('r') as HTMLInputElement).value.trim();
+      if (!v) return;
+      const li = document.createElement('li'); li.innerHTML = '<span class="ui-badge b-amber">Open</span> <span></span>'; li.children[1].textContent = v;
+      $(root, '[data-reqs]').prepend(li); bump(0, 'Request raised'); ctx.status('Request logged with a reference. You will see replies here.');
+    });
+  });
+</script>

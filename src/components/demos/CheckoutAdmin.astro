@@ -1,0 +1,100 @@
+---
+import Demo from './Demo.astro';
+---
+<Demo id="checkout-admin" title="WooCommerce · Checkout and order admin" hint="Pick shipping, try the code SAMPLE10 and place the order. Then fulfil it from the admin view." wide>
+  <div class="ca">
+    <form class="ca-co" data-co novalidate>
+      <p class="ca-h">Checkout</p>
+      <div class="ca-line"><span>Ceramic planter ×2</span><span class="mono">£56.00</span></div>
+      <fieldset class="mt-3"><legend class="ui-label">Shipping</legend>
+        <label class="ca-opt"><input type="radio" name="ship" value="3.95" checked /> Standard (2–4 days) <span class="mono">£3.95</span></label>
+        <label class="ca-opt"><input type="radio" name="ship" value="7.5" /> Next day <span class="mono">£7.50</span></label>
+        <label class="ca-opt"><input type="radio" name="ship" value="0" /> Click and collect <span class="mono">Free</span></label>
+      </fieldset>
+      <div class="mt-3 flex gap-2 items-end">
+        <label class="flex-1"><span class="ui-label">Coupon</span><input class="ui-input" name="code" placeholder="SAMPLE10" autocomplete="off" /></label>
+        <button type="button" class="ui-btn" data-apply>Apply</button>
+      </div>
+      <p class="ca-msg" data-cmsg></p>
+      <dl class="ca-tot">
+        <div><dt>Subtotal</dt><dd>£56.00</dd></div>
+        <div><dt>Discount</dt><dd data-disc>£0.00</dd></div>
+        <div><dt>Shipping</dt><dd data-ship>£3.95</dd></div>
+        <div><dt>VAT included</dt><dd data-vat>£9.99</dd></div>
+        <div class="ca-g"><dt>Total</dt><dd data-total>£59.95</dd></div>
+      </dl>
+      <button class="ui-btn pri w-full mt-2" type="submit">Place order</button>
+    </form>
+    <div class="ca-admin">
+      <div class="flex justify-between items-center"><p class="ca-h !m-0">Orders</p><span class="ui-badge b-violet">Admin view</span></div>
+      <div class="overflow-x-auto mt-2">
+        <table class="ui-table">
+          <thead><tr><th scope="col">Order</th><th scope="col">Status</th><th scope="col">Total</th><th scope="col"><span class="ui-sr">Action</span></th></tr></thead>
+          <tbody data-rows>
+            <tr><td>#2213</td><td><span class="ui-badge b-green">Completed</span></td><td class="mono">£31.40</td><td></td></tr>
+            <tr><td>#2214</td><td><span class="ui-badge b-amber">On hold</span></td><td class="mono">£88.00</td><td></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="ui-label mt-3">Emails sent</p>
+      <ol class="ui-log h-[6.5rem]" data-log><li><time>09:12</time><span class="info">#2213 Order complete email sent</span></li></ol>
+    </div>
+  </div>
+</Demo>
+<style>
+  .ca { display: grid; gap: 1rem; }
+  @media (min-width: 820px) { .ca { grid-template-columns: 19rem 1fr; } }
+  .ca-co { padding: .9rem; border: 1px solid var(--color-line); border-radius: .6rem; background: #fdfbff; }
+  .ca-h { font-weight: 800; color: var(--color-heading); margin-bottom: .5rem; }
+  .ca-line { display: flex; justify-content: space-between; font-size: .82rem; }
+  .ca-opt { display: flex; gap: .45rem; align-items: center; padding: .35rem .5rem; margin-top: .3rem; border: 1px solid var(--color-line); border-radius: .4rem; font-size: .8rem; background: #fff; cursor: pointer; }
+  .ca-opt:has(input:checked) { border-color: #7f54b3; box-shadow: 0 0 0 2px rgba(127,84,179,.15); }
+  .ca-opt .mono { margin-left: auto; }
+  .ca-msg { min-height: 1.1rem; font-size: .75rem; font-weight: 700; margin-top: .3rem; }
+  .ca-tot div { display: flex; justify-content: space-between; font-size: .8rem; padding: .12rem 0; }
+  .ca-tot dd { font-family: var(--font-mono); }
+  .ca-g { border-top: 1px solid var(--color-line); margin-top: .2rem; padding-top: .3rem !important; font-weight: 800; color: var(--color-heading); }
+</style>
+<script>
+  import { demo, $, $$, money, flash, logLine } from '../../scripts/demo-kit';
+  demo('checkout-admin', (root, ctx) => {
+    const form = $<HTMLFormElement>(root, '[data-co]');
+    let disc = 0, n = 2215;
+    const ship = () => Number((form.querySelector('input[name=ship]:checked') as HTMLInputElement).value);
+    const total = () => 56 - disc + ship();
+    const upd = () => {
+      $(root, '[data-disc]').textContent = disc ? '−' + money(disc).replace('£', '£') : '£0.00';
+      $(root, '[data-ship]').textContent = ship() ? money(ship()) : 'Free';
+      $(root, '[data-vat]').textContent = money(Math.round((total() / 6) * 100) / 100);
+      $(root, '[data-total]').textContent = money(total());
+    };
+    form.addEventListener('change', () => { upd(); ctx.touched(); });
+    $(root, '[data-apply]').addEventListener('click', () => {
+      const code = (form.elements.namedItem('code') as HTMLInputElement).value.trim().toUpperCase();
+      const m = $(root, '[data-cmsg]');
+      if (code === 'SAMPLE10') { disc = 5.6; m.textContent = '10% off applied.'; m.style.color = 'var(--color-success)'; }
+      else { disc = 0; m.textContent = code ? 'That code is not valid. Try SAMPLE10.' : 'Enter a code first.'; m.style.color = 'var(--color-danger)'; }
+      upd(); ctx.touched();
+    });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = `#${n++}`;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td></td><td><span class="ui-badge b-blue">Processing</span></td><td class="mono"></td><td><button type="button" class="ui-btn">Mark complete</button></td>`;
+      tr.children[0].textContent = id; tr.children[2].textContent = money(total());
+      $(root, '[data-rows]').prepend(tr); flash(tr);
+      const log = $(root, '[data-log]');
+      logLine(log, `${id} Order received email sent to customer`);
+      logLine(log, `${id} New order alert sent to shop team`, 'info');
+      tr.querySelector('button')!.addEventListener('click', (ev) => {
+        tr.children[1].innerHTML = '<span class="ui-badge b-green">Completed</span>';
+        (ev.currentTarget as HTMLElement).remove();
+        logLine(log, `${id} Order complete email sent with tracking link`);
+        ctx.status(`${id} fulfilled. Stock and reports update automatically.`);
+      });
+      ctx.status(`Order ${id} placed for ${money(total())}. It now appears in the admin as Processing.`);
+      ctx.touched();
+      $$<HTMLElement>(root, '[data-rows] tr').slice(5).forEach((r) => r.remove());
+    });
+  });
+</script>

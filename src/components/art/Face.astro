@@ -1,0 +1,8 @@
+---
+/** Draws flat UI onto an isometric face. u/v units are px in the flat drawing. */
+import { onTop, onLeft, onRight } from '../../lib/iso';
+interface Props { on: 'top' | 'left' | 'right'; x: number; y: number; z: number; class?: string }
+const { on, x, y, z, class: cls } = Astro.props;
+const m = on === 'top' ? onTop(x, y, z) : on === 'left' ? onLeft(x, y, z) : onRight(x, y, z);
+---
+<g transform={m} class={cls}><slot /></g>

@@ -1,0 +1,67 @@
+---
+import Demo from './Demo.astro';
+---
+<Demo id="report-gen" title="Automated reporting · Report builder" hint="Choose a report and audience, generate a preview, then schedule it. The summary is written from the numbers." wide>
+  <div class="rg">
+    <form class="rg-form" data-form>
+      <label><span class="ui-label">Report</span><select class="ui-select" name="type"><option value="sales">Weekly sales</option><option value="ops">Monthly operations</option></select></label>
+      <label><span class="ui-label">Audience</span><select class="ui-select" name="aud"><option>Leadership</option><option>Sales team</option><option>Operations</option></select></label>
+      <label><span class="ui-label">Send</span><select class="ui-select" name="when"><option>Mondays 08:00</option><option>1st of the month 07:00</option><option>Fridays 16:00</option></select></label>
+      <div class="flex gap-2 mt-1"><button type="button" class="ui-btn pri" data-gen>Generate preview</button><button type="button" class="ui-btn" data-sched disabled>Schedule</button></div>
+      <p class="ui-label mt-3">Scheduled</p>
+      <ul class="rg-sched" data-list><li class="rg-none">None yet</li></ul>
+    </form>
+    <article class="rg-doc" data-doc aria-live="polite">
+      <div class="rg-empty">Your report preview appears here.</div>
+    </article>
+  </div>
+</Demo>
+<style>
+  .rg { display: grid; gap: 1rem; }
+  @media (min-width: 820px) { .rg { grid-template-columns: 15rem 1fr; } }
+  .rg-form { display: grid; gap: .5rem; align-content: start; }
+  .rg-sched { display: grid; gap: .3rem; font-size: .75rem; }
+  .rg-sched :global(li) { padding: .35rem .5rem; border-radius: .35rem; border: 1px solid var(--color-line); background: #fff; }
+  .rg-none { color: var(--color-muted); border-style: dashed !important; }
+  .rg-doc { min-height: 17rem; padding: 1.1rem 1.2rem; border-radius: .4rem; background: #fff; border: 1px solid var(--color-line); box-shadow: 0 18px 40px -30px rgba(13,42,90,.6); font-size: .82rem; }
+  .rg-empty { height: 100%; min-height: 14rem; display: grid; place-items: center; color: var(--color-muted); border: 1px dashed var(--color-line-strong); border-radius: .35rem; }
+  .rg-doc :global(h4) { font-size: 1.05rem; } .rg-doc :global(.meta) { font: .68rem var(--font-mono); color: var(--color-muted); }
+  .rg-doc :global(.kp) { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin: .7rem 0; }
+  .rg-doc :global(.kp div) { padding: .5rem; border-radius: .35rem; background: #f6f9fe; }
+  .rg-doc :global(.kp b) { display: block; font: 700 1.05rem var(--font-mono); color: var(--color-heading); }
+  .rg-doc :global(.kp span) { font-size: .68rem; color: var(--color-muted); }
+  .rg-doc :global(.up) { color: var(--color-success); } .rg-doc :global(.dn) { color: var(--color-danger); }
+  .rg-doc :global(svg) { width: 100%; height: 4.5rem; }
+  .rg-doc :global(.sum) { margin-top: .5rem; padding: .6rem .7rem; border-left: 3px solid #7c5cd6; background: #f7f4fe; }
+  .rg-doc > :global(*) { animation: ui-in .4s var(--ease) both; }
+</style>
+<script>
+  import { demo, $ } from '../../scripts/demo-kit';
+  const R = {
+    sales: { t: 'Weekly sales report', k: [['£18,420', 'Revenue', '+8%', 'up'], ['392', 'Orders', '+5%', 'up'], ['£47', 'Avg order', '+3%', 'up']], s: [12, 14, 13, 17, 16, 19, 21], sum: (a: string) => `Revenue rose 8% on last week, driven by gift sets. Average order value is up for a third week. ${a === 'Sales team' ? 'Two large quotes are still open and worth chasing.' : 'No action needed.'}` },
+    ops: { t: 'Monthly operations report', k: [['2.1 days', 'Avg fulfilment', '−0.4', 'up'], ['1.8%', 'Return rate', '+0.3', 'dn'], ['96%', 'On-time delivery', '+1', 'up']], s: [8, 7, 9, 6, 5, 6, 4], sum: (a: string) => `Fulfilment is faster after the packing changes. Returns ticked up, mostly sizing on one product line. ${a === 'Operations' ? 'Suggest reviewing the size guide this month.' : 'Flagged for the operations team.'}` },
+  };
+  demo('report-gen', (root, ctx) => {
+    const f = $<HTMLFormElement>(root, '[data-form]');
+    const val = (n: string) => (f.elements.namedItem(n) as HTMLSelectElement).value;
+    const sched = $<HTMLButtonElement>(root, '[data-sched]');
+    $(root, '[data-gen]').addEventListener('click', () => {
+      const r = R[val('type') as 'sales' | 'ops'];
+      const max = Math.max(...r.s);
+      const pts = r.s.map((v, i) => `${(i / (r.s.length - 1)) * 300},${70 - (v / max) * 60}`).join(' ');
+      const doc = $(root, '[data-doc]');
+      doc.innerHTML = `<p class="meta">NORTHSTAR SAMPLE CO · FOR ${val('aud').toUpperCase()} · SAMPLE DATA</p><h4></h4>
+        <div class="kp">${r.k.map(([v, l, c, d]) => `<div><b>${v}</b><span>${l} <em class="${d}">${c}</em></span></div>`).join('')}</div>
+        <svg viewBox="0 0 300 72" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="#207de9" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+        <p class="sum"><b>Summary.</b> <span></span></p>`;
+      doc.querySelector('h4')!.textContent = r.t;
+      doc.querySelector('.sum span')!.textContent = r.sum(val('aud'));
+      sched.disabled = false; ctx.status('Preview generated from the latest data.'); ctx.touched();
+    });
+    sched.addEventListener('click', () => {
+      const ul = $(root, '[data-list]'); ul.querySelector('.rg-none')?.remove();
+      const li = document.createElement('li'); li.textContent = `${R[val('type') as 'sales' | 'ops'].t} → ${val('aud')} · ${val('when')}`; ul.append(li);
+      sched.disabled = true; ctx.status(`Scheduled for ${val('when')}. Each run is archived so past reports stay available.`);
+    });
+  });
+</script>

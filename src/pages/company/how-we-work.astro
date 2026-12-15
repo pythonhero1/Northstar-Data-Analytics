@@ -1,7 +1,5 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import OrbitArt from '../../components/OrbitArt.astro';
-import PageHero from '../../components/PageHero.astro';
 import Icon from '../../components/Icon.astro';
 import FaqList from '../../components/FaqList.astro';
 import EnquiryBand from '../../components/EnquiryBand.astro';
@@ -19,47 +17,86 @@ const principles = [
   ['Keep people in the loop', 'Automation and AI include review points where decisions matter, with logs that show what happened.'],
   ['Measure before and after', 'We record a baseline for the measures that matter so improvements are visible and claims are honest.'],
 ];
+// Illustrative artifacts, one per stage. Sample content only.
+const artifacts = [
+  { file: 'discovery-summary.md', rows: [['Goal', 'Fewer missed enquiries'], ['Users', 'Sales team, 3 people'], ['Current tools', 'Website form, shared inbox, spreadsheet'], ['Open question', 'Who owns follow-up at weekends?']] },
+  { file: 'scope-v1.pdf', rows: [['Included', 'Form, CRM sync, routing rules'], ['Not included', 'Data migration of old leads'], ['Milestones', 'Build 1 → Review → Build 2'], ['Status', 'Awaiting your approval']] },
+  { file: 'preview · build 2', rows: [['Preview link', 'Shared, password protected'], ['Changed', 'Routing by region added'], ['Decision log', '4 entries'], ['Change requests', '1 agreed in writing']] },
+  { file: 'acceptance-checklist', rows: [['Forms submit and route', 'Pass'], ['Mobile and keyboard', 'Pass'], ['Rollback plan', 'Written'], ['Launch window', 'Agreed']] },
+  { file: 'handover-pack', rows: [['Repository', 'Transferred to you'], ['Accounts', 'In your name'], ['Runbook', 'Delivered'], ['Support', 'Optional plan']] },
+];
 ---
 <BaseLayout title="How We Work" description="How Northstar Data Analytics runs projects: discovery, written scope, design and build in short cycles, testing, launch, handover and optional ongoing support." crumbs={[{ label: 'Company', href: '/company' }, { label: 'How We Work', href: '/company/how-we-work' }]}>
-  <PageHero eyebrow="How we work" title="A clear process from first conversation to handover" lede="You work directly with the Northstar team at every stage. Here is what each stage involves and what you receive at the end of it." >
-    <Fragment slot="actions"><a href="/contact" class="btn btn-primary">Start with an enquiry</a></Fragment>
-    <OrbitArt slot="art" icon="refresh" label="Your project" items={DELIVERY_STEPS.map((x, i) => ({ icon: ['search', 'pen', 'code', 'checkcircle', 'key'][i], label: x.title }))} />
-  </PageHero>
-
-  <section class="section" aria-labelledby="stages-h">
+  <section class="hw-hero" aria-labelledby="hw-h">
     <div class="container-ns">
-      <h2 id="stages-h">The five stages</h2>
-      <ol class="tl mt-8" data-timeline>
-        {DELIVERY_STEPS.map((s, i) => (
-          <li class="tl-step" data-timeline-step>
-            <span class="tl-dot" aria-hidden="true">{i + 1}</span>
-            <div class="card !p-6 grid gap-4 md:grid-cols-[1fr_18rem] items-start">
-            <div><h3 class="!text-[1.25rem]">{s.title}</h3><p class="mt-2">{s.detail}</p></div>
-            <div class="rounded-xl bg-[var(--color-pale)] p-4 text-[0.9375rem]"><p class="font-bold text-[var(--color-heading)] flex items-center gap-1.5"><Icon name="checkcircle" size={18} class="text-[var(--color-success)]" />You receive</p><p class="mt-1">{s.youGet}</p></div>
-            </div>
-          </li>
-        ))}
+      <p class="kicker">How we work</p>
+      <h1 id="hw-h" class="mt-4 h-xl max-w-4xl">A clear process from first conversation to handover</h1>
+      <div class="hw-hero-row">
+        <p class="max-w-xl text-[1.0625rem]">You work directly with the Northstar team at every stage. Here is what each stage involves and what you receive at the end of it.</p>
+        <a href="/contact" class="btn btn-primary">Start with an enquiry</a>
+      </div>
+      <ol class="hw-strip" aria-label="Stages at a glance">
+        {DELIVERY_STEPS.map((s, i) => <li><a href={`#stage-${i + 1}`}><span class="mono">{String(i + 1).padStart(2, '0')}</span>{s.title}</a></li>)}
       </ol>
     </div>
   </section>
 
-  <section class="section section-panel" aria-labelledby="pr-h">
+  <section class="section" aria-labelledby="stages-h" data-hw>
     <div class="container-ns">
-      <h2 id="pr-h">Working principles</h2>
-      <div class="mt-8 grid gap-4 md:grid-cols-2">
-        {principles.map(([t, b]) => <div class="card"><h3 class="!text-[1.125rem]">{t}</h3><p class="mt-1.5">{b}</p></div>)}
+      <h2 id="stages-h" class="h-lg">The five stages</h2>
+      <div class="hw-grid">
+        <nav class="hw-rail" aria-label="Stage progress">
+          <ol>
+            {DELIVERY_STEPS.map((s, i) => <li><a href={`#stage-${i + 1}`} data-hw-link={i}><span class="mono">{i + 1}</span>{s.title}</a></li>)}
+          </ol>
+          <div class="hw-bar" aria-hidden="true"><span data-hw-bar></span></div>
+        </nav>
+        <ol class="hw-stages">
+          {DELIVERY_STEPS.map((s, i) => (
+            <li id={`stage-${i + 1}`} class="hw-stage" data-hw-stage={i}>
+              <div class="hw-copy">
+                <p class="index-n">Stage {String(i + 1).padStart(2, '0')}</p>
+                <h3 class="hw-t">{s.title}</h3>
+                <p class="mt-3">{s.detail}</p>
+                <p class="hw-get"><Icon name="checkcircle" size={18} /><span><b>You receive</b> {s.youGet}</span></p>
+              </div>
+              <figure class="hw-art frame win" aria-label={`Illustrative example: ${artifacts[i].file}`}>
+                <div class="win-bar"><i></i><i></i><i></i><span class="win-title">{artifacts[i].file}</span><span class="win-tag">Example</span></div>
+                <dl class="hw-rows">
+                  {artifacts[i].rows.map(([k, v]) => <div><dt>{k}</dt><dd class:list={[v === 'Pass' && 'ok', v.startsWith('Awaiting') && 'wait']}>{v}</dd></div>)}
+                </dl>
+              </figure>
+            </li>
+          ))}
+        </ol>
       </div>
+    </div>
+  </section>
+
+  <section class="section ink" aria-labelledby="pr-h">
+    <div class="container-ns">
+      <p class="kicker">Principles</p>
+      <h2 id="pr-h" class="mt-3 h-lg">Working principles</h2>
+      <ol class="hw-pr">
+        {principles.map(([t, b], i) => <li><span class="mono">{String(i + 1).padStart(2, '0')}</span><h3>{t}</h3><p>{b}</p></li>)}
+      </ol>
     </div>
   </section>
 
   <section class="section" aria-labelledby="aud-h">
     <div class="container-ns grid gap-10 lg:grid-cols-2">
       <div>
-        <h2 id="aud-h">Businesses and individuals, same process</h2>
+        <p class="kicker">Who it is for</p>
+        <h2 id="aud-h" class="mt-3 h-lg">Businesses and individuals, same process</h2>
         <p class="mt-4">A business might bring several stakeholders, existing systems and approval steps. An individual might be a consultant, creator or someone commissioning a personal project. The stages are the same; the depth of discovery and documentation scales with the project.</p>
+        <div class="hw-depth" aria-hidden="true">
+          <div><span>Business</span><i style="--w:100%"></i></div>
+          <div><span>Individual</span><i style="--w:55%"></i></div>
+          <p class="mono">Depth of discovery and documentation · illustrative</p>
+        </div>
         <div class="mt-6 flex flex-wrap gap-3">
           <a href="/contact?audience=business" class="btn btn-primary">For a business</a>
-          <a href="/contact?audience=individual" class="btn btn-secondary">For myself</a>
+          <a href="/contact?audience=individual" class="btn btn-line">For myself</a>
         </div>
       </div>
       <FaqList faqs={faqs} />
@@ -67,3 +104,70 @@ const principles = [
   </section>
   <EnquiryBand />
 </BaseLayout>
+<style>
+  .hw-hero { padding-block: clamp(2.5rem, 2rem + 3vw, 4.5rem) 0; background: linear-gradient(#f6f9fe, #fff); }
+  .hw-hero-row { margin-top: 1.2rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1.2rem; }
+  .hw-strip { margin-top: 2.5rem; display: grid; grid-template-columns: repeat(5, minmax(9rem, 1fr)); overflow-x: auto; border-top: 2px solid var(--color-heading); }
+  .hw-strip a { display: flex; flex-direction: column; gap: .3rem; padding: 1rem .8rem 1.2rem 0; font-weight: 700; color: var(--color-heading); text-decoration: none; border-right: 1px solid var(--color-line); padding-left: .8rem; transition: background-color .2s; }
+  .hw-strip li:first-child a { padding-left: 0; }
+  .hw-strip a:hover { background: #f3f8ff; }
+  .hw-strip .mono { font-size: .72rem; color: var(--color-brand-strong); }
+  .hw-grid { margin-top: 2rem; display: grid; gap: 2rem; }
+  @media (min-width: 64rem) { .hw-grid { grid-template-columns: 14rem 1fr; gap: 3rem; } }
+  .hw-rail { display: none; }
+  @media (min-width: 64rem) { .hw-rail { display: flex; gap: 1rem; position: sticky; top: 7rem; align-self: start; } }
+  .hw-rail ol { display: grid; gap: .3rem; flex: 1; }
+  .hw-rail a { display: flex; gap: .6rem; align-items: center; padding: .55rem .6rem; border-radius: .5rem; font-weight: 600; font-size: .92rem; color: var(--color-muted); text-decoration: none; transition: background-color .2s, color .2s; }
+  .hw-rail a .mono { width: 1.6rem; height: 1.6rem; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid var(--color-line-strong); font-size: .72rem; transition: background-color .2s, border-color .2s, color .2s; }
+  .hw-rail a.is-on { color: var(--color-heading); background: #eaf2fd; }
+  .hw-rail a.is-on .mono, .hw-rail a.is-done .mono { background: var(--color-brand-strong); border-color: var(--color-brand-strong); color: #fff; }
+  .hw-bar { width: 3px; border-radius: 3px; background: var(--color-line); position: relative; }
+  .hw-bar span { position: absolute; inset: 0 0 auto 0; height: var(--p, 0%); background: linear-gradient(var(--color-brand), #1a9b5f); border-radius: inherit; transition: height .3s; }
+  .hw-stages { display: grid; gap: 1.2rem; }
+  .hw-stage { display: grid; gap: 1.5rem; padding: 1.8rem; border-radius: var(--radius-panel); border: 1px solid var(--color-line); background: #fff; scroll-margin-top: 7rem; transition: border-color .3s, box-shadow .3s; }
+  @media (min-width: 48rem) { .hw-stage { grid-template-columns: 1.15fr 1fr; align-items: center; } }
+  .hw-stage.is-on { border-color: #9cc3f3; box-shadow: 0 30px 50px -40px rgba(13,42,90,.7); }
+  .hw-stage:nth-child(even) { background: linear-gradient(160deg, #fff 55%, #f3f8ff); }
+  .hw-t { margin-top: .3rem; font-size: 1.6rem; letter-spacing: -.025em; }
+  .hw-get { margin-top: 1.2rem; display: flex; gap: .5rem; padding: .8rem 1rem; border-radius: .6rem; background: #eef8f3; font-size: .92rem; }
+  .hw-get :global(svg) { color: var(--color-success); flex-shrink: 0; margin-top: .15rem; }
+  .hw-get b { color: var(--color-heading); }
+  .hw-art { transition: transform .5s var(--spring, ease-out); }
+  .hw-stage.is-on .hw-art { transform: translateY(-4px) rotate(-.6deg); }
+  .hw-rows { padding: .4rem .9rem .8rem; }
+  .hw-rows div { display: flex; justify-content: space-between; gap: 1rem; padding: .55rem 0; border-bottom: 1px dashed var(--color-line); font-size: .82rem; }
+  .hw-rows div:last-child { border-bottom: 0; }
+  .hw-rows dt { color: var(--color-muted); }
+  .hw-rows dd { font-weight: 600; color: var(--color-heading); text-align: right; }
+  .hw-rows dd.ok { color: #137a4a; } .hw-rows dd.ok::before { content: "✓ "; }
+  .hw-rows dd.wait { color: #9a5b00; }
+  .hw-pr { margin-top: 2.4rem; display: grid; gap: 1px; background: rgba(140,180,240,.2); border-radius: var(--radius-panel); overflow: hidden; border: 1px solid rgba(140,180,240,.2); }
+  @media (min-width: 48rem) { .hw-pr { grid-template-columns: repeat(2, 1fr); } }
+  .hw-pr li { padding: 1.8rem 1.6rem; background: rgba(8,22,48,.85); transition: background-color .3s; }
+  .hw-pr li:hover { background: rgba(20,50,100,.9); }
+  .hw-pr .mono { font-size: 2.2rem; font-weight: 700; color: #3d78c9; letter-spacing: -.04em; }
+  .hw-pr h3 { margin-top: .6rem; font-size: 1.25rem; }
+  .hw-pr p { margin-top: .5rem; color: #c9d8ee; }
+  .hw-depth { margin-top: 1.6rem; display: grid; gap: .5rem; max-width: 26rem; }
+  .hw-depth div { display: grid; grid-template-columns: 5.5rem 1fr; align-items: center; gap: .6rem; font-size: .85rem; font-weight: 600; color: var(--color-heading); }
+  .hw-depth i { display: block; height: .55rem; width: var(--w); border-radius: 1rem; background: linear-gradient(90deg, var(--color-brand), #5aa6f5); }
+  .hw-depth p { font-size: .68rem; color: var(--color-muted); }
+  :global(html[data-motion="off"]) .hw-art { transition: none; transform: none !important; }
+  @media (prefers-reduced-motion: reduce) { .hw-art { transition: none; } .hw-stage.is-on .hw-art { transform: none; } }
+</style>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-hw]').forEach((root) => {
+    const stages = Array.from(root.querySelectorAll<HTMLElement>('[data-hw-stage]'));
+    const links = Array.from(root.querySelectorAll<HTMLElement>('[data-hw-link]'));
+    const bar = root.querySelector<HTMLElement>('[data-hw-bar]');
+    const setOn = (n: number) => {
+      stages.forEach((s, i) => s.classList.toggle('is-on', i === n));
+      links.forEach((l, i) => { l.classList.toggle('is-on', i === n); l.classList.toggle('is-done', i < n); if (i === n) l.setAttribute('aria-current', 'step'); else l.removeAttribute('aria-current'); });
+      bar?.style.setProperty('--p', `${((n + 1) / stages.length) * 100}%`);
+    };
+    const io = new IntersectionObserver((es) => {
+      es.forEach((e) => { if (e.isIntersecting) setOn(Number((e.target as HTMLElement).dataset.hwStage)); });
+    }, { rootMargin: '-45% 0px -45% 0px' });
+    stages.forEach((s) => io.observe(s));
+  });
+</script>

@@ -1,12 +1,10 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import OrbitArt from '../../components/OrbitArt.astro';
-import Timeline from '../../components/Timeline.astro';
-import PageHero from '../../components/PageHero.astro';
 import Icon from '../../components/Icon.astro';
 import EnquiryBand from '../../components/EnquiryBand.astro';
-import LinkCard from '../../components/LinkCard.astro';
-import WorkflowDiagram from '../../components/WorkflowDiagram.astro';
+import ProcessSim from '../../components/ProcessSim.astro';
+import SolutionScene from '../../components/art/SolutionScene.astro';
+import { SIMS } from '../../lib/sims';
 import { getCatalog, solutionUrl, serviceUrl, industryUrl, articleUrl, enquiryUrl, type Solution } from '../../lib/site';
 
 export async function getStaticPaths() {
@@ -15,74 +13,137 @@ export async function getStaticPaths() {
 }
 interface Props { sol: Solution }
 const { sol } = Astro.props;
-const { pick, serviceMap, industryMap, articles } = await getCatalog();
+const { pick, serviceMap, industryMap, articles, solutions } = await getCatalog();
 const d = sol.data;
 const services = pick(serviceMap, d.services);
 const industries = pick(industryMap, d.industries);
 const guides = articles.filter((a) => a.data.relatedSolutions.some((r) => r.id === sol.id));
+const sim = SIMS[sol.id];
+const idx = solutions.findIndex((s) => s.id === sol.id);
+const next = solutions[(idx + 1) % solutions.length];
+const n2 = (i: number) => String(i + 1).padStart(2, '0');
 ---
 <BaseLayout title={d.title} description={d.summary} crumbs={[{ label: 'Solutions', href: '/solutions' }, { label: d.title, href: solutionUrl(sol.id) }]}>
-  <PageHero eyebrow={`Solution · ${d.title}`} title={d.headline} lede={d.summary}>
-    <Fragment slot="actions">
-      <a href={enquiryUrl({ service: services[0].id })} class="btn btn-primary">{d.cta}<Icon name="arrow" size={18} /></a>
-      <a href="#workflow" class="btn btn-secondary">See the workflow</a>
-    </Fragment>
-    <OrbitArt slot="art" icon={d.icon} label={d.title} items={services.map((s) => ({ icon: s.data.icon, label: s.data.title }))} />
-  </PageHero>
-
-  <section class="section" aria-labelledby="fr-h">
-    <div class="container-ns grid gap-10 lg:grid-cols-[1.3fr_1fr]">
-      <div>
-        <h2 id="fr-h">The friction today</h2>
-        <p class="mt-4 text-[1.125rem]">{d.friction}</p>
+  <section class="sol-hero pat-iso" aria-labelledby="sol-h">
+    <div class="container-ns grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] items-center pt-8 md:pt-12 pb-10 hero-in">
+      <div class="min-w-0">
+        <p class="kicker">Solution {n2(idx)} · {d.title}</p>
+        <h1 id="sol-h" class="mt-4 h-xl">{d.headline}</h1>
+        <p class="lede mt-4">{d.summary}</p>
+        <div class="mt-7 flex flex-wrap gap-2">
+          <a href={enquiryUrl({ service: services[0].id })} class="btn btn-primary">{d.cta}<Icon name="arrow" size={18} /></a>
+          <a href="#workflow" class="btn btn-line">Run the workflow</a>
+        </div>
       </div>
-      <div class="card bg-[var(--color-panel)]">
-        <h3 class="!text-[1.0625rem]">Who experiences it</h3>
-        <ul class="mt-3 grid gap-2">{d.whoExperiences.map((w) => <li class="flex gap-2"><Icon name="users" size={18} class="mt-1 text-[var(--color-brand-strong)]" /><span>{w}</span></li>)}</ul>
+      <SolutionScene id={sol.id} inputs={d.inputs} outputs={d.outputs} steps={d.workflow} label={`${d.title}: inputs flow through ${d.workflow.length} workflow steps into outcomes. Illustrative.`} />
+    </div>
+  </section>
+
+  <section class="sec-tight" aria-labelledby="fr-h">
+    <div class="container-ns fr">
+      <div>
+        <p class="kicker">The friction today</p>
+        <h2 id="fr-h" class="sr-only">The friction today</h2>
+        <p class="fr-q">{d.friction}</p>
+      </div>
+      <div class="fr-who">
+        <p class="mono fr-wh">Who experiences it</p>
+        <ul>{d.whoExperiences.map((w, i) => <li><span class="index-n">{n2(i)}</span>{w}</li>)}</ul>
       </div>
     </div>
   </section>
 
-  <section id="workflow" class="section section-panel" aria-labelledby="wf-h">
+  <section id="workflow" class="sec bg-paper" aria-labelledby="wf-h">
     <div class="container-ns">
-      <h2 id="wf-h">The workflow</h2>
-      <p class="lede mt-2">How information moves from inputs to outcomes, and where a person stays in control.</p>
-      <div class="mt-8"><WorkflowDiagram steps={d.workflow} inputs={d.inputs} outputs={d.outputs} title={d.title} /></div>
+      <div class="grid gap-4 lg:grid-cols-[1fr_auto] lg:items-end">
+        <div class="max-w-2xl">
+          <p class="kicker">Simulation</p>
+          <h2 id="wf-h" class="mt-3 h-xl">The workflow</h2>
+          <p class="lede mt-3">How information moves from inputs to outcomes, and where a person stays in control. Pick a sample and run it.</p>
+        </div>
+        <ul class="io mono" aria-label="Inputs and outputs">
+          <li><span>In</span>{d.inputs.length} inputs</li><li><span>Out</span>{d.outputs.length} outcomes</li>
+        </ul>
+      </div>
+      <div class="mt-8">{sim && <ProcessSim sim={sim} workflow={d.workflow} title={d.title} />}</div>
     </div>
   </section>
 
-  <section class="section" aria-labelledby="chk-h">
-    <div class="container-ns grid gap-10 lg:grid-cols-3">
-      <div>
-        <h2 id="chk-h" class="!text-[1.5rem]">Checks built in</h2>
-        <ul class="mt-4 check-list">{d.checks.map((c) => <li>{c}</li>)}</ul>
+  <section class="sec" aria-labelledby="chk-h">
+    <div class="container-ns trio">
+      <div class="trio-c">
+        <p class="kicker">Safeguards</p>
+        <h2 id="chk-h" class="mt-3 !text-[1.6rem]">Checks built in</h2>
+        <ul class="chk">{d.checks.map((c) => <li><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 2 17 5v5c0 4-3 7-7 8-4-1-7-4-7-8V5z" fill="#e3eefc" stroke="#175bb5" stroke-width="1.4" /><path d="m7 10 2 2 4-4" fill="none" stroke="#175bb5" stroke-width="1.8" stroke-linecap="round" /></svg>{c}</li>)}</ul>
       </div>
-      <div>
-        <h2 class="!text-[1.5rem]">Implementation steps</h2>
-        <Timeline steps={d.implementation} />
+      <div class="trio-c trio-dark ink">
+        <p class="kicker">Delivery</p>
+        <h2 class="mt-3 !text-[1.6rem]">Implementation steps</h2>
+        <ol class="impl">{d.implementation.map((s, i) => <li><span class="mono">{n2(i)}</span><div><b>{s.title}</b><p>{s.body}</p></div></li>)}</ol>
       </div>
-      <div>
-        <h2 class="!text-[1.5rem]">Suggested measures</h2>
-        <ul class="mt-4 grid gap-2">{d.measures.map((m) => <li class="flex gap-2"><Icon name="chart" size={18} class="mt-1 text-[var(--color-teal)]" /><span>{m}</span></li>)}</ul>
+      <div class="trio-c">
+        <p class="kicker">Measures</p>
+        <h2 class="mt-3 !text-[1.6rem]">Suggested measures</h2>
+        <ul class="meas">{d.measures.map((m) => <li><span>{m}</span><span class="meas-b mono">Baseline before go-live</span></li>)}</ul>
         <p class="mt-4 text-sm text-[var(--color-muted)]">Baselines are recorded before go-live so improvements can be measured rather than assumed.</p>
       </div>
     </div>
   </section>
 
-  <section class="section section-pale" aria-labelledby="svc-h">
+  <section class="sec-tight bg-paper" aria-labelledby="svc-h">
     <div class="container-ns">
-      <h2 id="svc-h">Services that deliver this solution</h2>
-      <div class="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {services.map((s) => <LinkCard href={serviceUrl(s)} title={s.data.title} body={s.data.summary} icon={s.data.icon} />)}
-      </div>
+      <p class="kicker">Built with</p>
+      <h2 id="svc-h" class="mt-3 h-lg">Services that deliver this solution</h2>
+      <ul class="svc-strip mt-8">
+        {services.map((s, i) => (
+          <li><a href={serviceUrl(s)} class="svc-a"><span class="index-n">{n2(i)}</span><span class="svc-t">{s.data.title}</span><span class="svc-b">{s.data.summary}</span><span class="svc-demo mono">Interactive demo <Icon name="arrow" size={14} /></span></a></li>
+        ))}
+      </ul>
       {(industries.length > 0 || guides.length > 0) && (
         <div class="mt-8 flex flex-col gap-3">
-          {industries.length > 0 && <p class="flex flex-wrap gap-x-3 gap-y-2 items-center"><span class="font-bold text-[var(--color-heading)]">Common in:</span>{industries.map((i) => <a class="chip hover:underline" href={industryUrl(i.id)}>{i.data.title}</a>)}</p>}
+          {industries.length > 0 && <p class="flex flex-wrap gap-2 items-center"><span class="font-bold text-[var(--color-heading)] mr-1">Common in:</span>{industries.map((i) => <a class="tag hover:border-[var(--color-brand)]" href={industryUrl(i.id)}>{i.data.title}</a>)}</p>}
           {guides.length > 0 && <p class="flex flex-wrap gap-x-3 gap-y-2 items-center"><span class="font-bold text-[var(--color-heading)]">Planning guide:</span>{guides.map((a) => <a class="font-semibold" href={articleUrl(a.id)}>{a.data.title}</a>)}</p>}
         </div>
       )}
+      <a href={solutionUrl(next.id)} class="next-sol"><span class="mono">Next solution</span><span class="next-t">{next.data.title}</span><Icon name="arrow" size={22} /></a>
     </div>
   </section>
 
-  <EnquiryBand heading={d.cta} service={services[0].id} />
+  <EnquiryBand heading={d.cta} service={services[0].id} context={d.title} />
 </BaseLayout>
+<style>
+  .sol-hero { background-color: #f7faff; border-bottom: 1px solid var(--color-line); }
+  .fr { display: grid; gap: 2.5rem; }
+  @media (min-width: 960px) { .fr { grid-template-columns: 1.5fr 1fr; align-items: start; } }
+  .fr-q { margin-top: 1rem; font-size: clamp(1.3rem, 1.05rem + .9vw, 1.75rem); line-height: 1.4; letter-spacing: -.01em; color: var(--color-heading); font-weight: 500; text-wrap: pretty; }
+  .fr-who { padding: 1.3rem; border-radius: var(--radius-panel); background: #f6f9fe; border: 1px solid var(--color-line); }
+  .fr-wh { font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--color-muted); }
+  .fr-who ul { display: grid; gap: .1rem; margin-top: .6rem; }
+  .fr-who li { display: grid; grid-template-columns: 2rem 1fr; padding: .6rem 0; border-bottom: 1px solid var(--color-line); color: var(--color-heading); font-weight: 500; }
+  .io { display: flex; gap: .5rem; font-size: .78rem; }
+  .io li { padding: .45rem .7rem; border-radius: .4rem; background: #fff; border: 1px solid var(--color-line); color: var(--color-heading); }
+  .io span { color: var(--color-brand-strong); margin-right: .4rem; }
+  .trio { display: grid; gap: 1rem; }
+  @media (min-width: 1000px) { .trio { grid-template-columns: 1fr 1.1fr 1fr; } }
+  .trio-c { padding: 1.6rem; border-radius: var(--radius-panel); border: 1px solid var(--color-line); background: #fff; }
+  .trio-dark { border-color: transparent; }
+  .chk { display: grid; gap: .6rem; margin-top: 1.1rem; }
+  .chk li { display: grid; grid-template-columns: 1.4rem 1fr; gap: .5rem; color: var(--color-heading); font-weight: 500; font-size: .9375rem; }
+  .impl { display: grid; gap: .9rem; margin-top: 1.1rem; }
+  .impl li { display: grid; grid-template-columns: 2rem 1fr; gap: .6rem; }
+  .impl .mono { color: #5ab0ff; font-size: .75rem; padding-top: .15rem; }
+  .impl b { color: #fff; } .impl p { font-size: .875rem; margin-top: .15rem; }
+  .meas { display: grid; gap: .45rem; margin-top: 1.1rem; }
+  .meas li { display: grid; gap: .2rem; padding: .7rem .8rem; border-radius: .45rem; background: #f6f9fe; border-left: 3px solid #1a9b5f; color: var(--color-heading); font-weight: 600; font-size: .9rem; }
+  .meas-b { font-size: .64rem; font-weight: 500; color: var(--color-muted); letter-spacing: .04em; }
+  .svc-strip { display: grid; gap: .7rem; }
+  @media (min-width: 760px) { .svc-strip { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); } }
+  .svc-a { display: flex; flex-direction: column; gap: .45rem; height: 100%; padding: 1.2rem; border-radius: var(--radius-panel); border: 1px solid var(--color-line); background: #fff; text-decoration: none; color: var(--color-ink); transition: border-color .2s, transform .35s var(--spring); }
+  .svc-a:hover { border-color: var(--color-brand); transform: translateY(-4px); }
+  .svc-t { font-weight: 800; color: var(--color-heading); font-size: 1.05rem; } .svc-b { font-size: .875rem; }
+  .svc-demo { margin-top: auto; padding-top: .5rem; display: inline-flex; align-items: center; gap: .3rem; font-size: .68rem; color: var(--color-brand-strong); text-transform: uppercase; letter-spacing: .08em; }
+  .next-sol { display: flex; align-items: center; gap: 1rem; margin-top: 2.5rem; padding: 1.3rem 0; border-top: 2px solid var(--color-heading); text-decoration: none; color: var(--color-heading); }
+  .next-sol .mono { font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--color-muted); }
+  .next-t { font-size: clamp(1.4rem, 1rem + 1.5vw, 2.2rem); font-weight: 800; letter-spacing: -.02em; margin-right: auto; }
+  .next-sol:hover .next-t { color: var(--color-brand-strong); }
+</style>

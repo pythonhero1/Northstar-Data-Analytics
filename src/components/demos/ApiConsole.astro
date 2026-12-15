@@ -1,0 +1,76 @@
+---
+import Demo from './Demo.astro';
+---
+<Demo id="api-console" title="Integration console · store → accounting" hint="Send a test event. Turn on the outage to watch retries with backoff, then a successful delivery." wide>
+  <div class="ac">
+    <div class="ac-l">
+      <label class="ui-label" for="ac-ev">Event</label>
+      <select id="ac-ev" class="ui-select" data-ev><option value="order.created">order.created</option><option value="refund.issued">refund.issued</option><option value="customer.updated">customer.updated</option></select>
+      <pre class="ui-out mt-2" data-payload></pre>
+      <label class="ac-tg"><input type="checkbox" data-outage /> Simulate accounting API outage</label>
+      <button type="button" class="ui-btn pri mt-2" data-send>Send test event</button>
+    </div>
+    <div class="ac-r">
+      <svg viewBox="0 0 320 70" class="ac-svg" aria-hidden="true">
+        <defs><linearGradient id="ac-b" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" /><stop offset="1" stop-color="#e3ecf8" /></linearGradient></defs>
+        <rect x="4" y="16" width="80" height="38" rx="7" fill="url(#ac-b)" stroke="#c9d8ec" /><text x="44" y="39" font-size="10" text-anchor="middle" font-weight="700" fill="#0f3f82">Store</text>
+        <rect x="120" y="16" width="80" height="38" rx="7" fill="#0c2147" /><text x="160" y="39" font-size="10" text-anchor="middle" font-weight="700" fill="#8ec5ff">Queue</text>
+        <rect x="236" y="16" width="80" height="38" rx="7" fill="url(#ac-b)" stroke="#c9d8ec" data-target /><text x="276" y="39" font-size="10" text-anchor="middle" font-weight="700" fill="#0f3f82">Accounting</text>
+        <path d="M84 35 H120 M200 35 H236" stroke="#9cbbe3" stroke-width="2" stroke-dasharray="4 4" class="iso-flow" />
+        <circle r="5" cx="84" cy="35" fill="#207de9" data-dot opacity="0" />
+      </svg>
+      <ol class="ui-log h-[12rem] mt-2" data-log aria-label="Delivery log"><li><time>--:--</time><span class="info">Ready. Events are signed, queued and retried on failure.</span></li></ol>
+    </div>
+  </div>
+</Demo>
+<style>
+  .ac { display: grid; gap: 1rem; }
+  @media (min-width: 800px) { .ac { grid-template-columns: 1fr 1.3fr; } }
+  .ac-tg { display: flex; gap: .45rem; align-items: center; margin-top: .6rem; font-size: .82rem; font-weight: 700; color: var(--color-heading); }
+  .ac-svg { width: 100%; }
+  [data-target].down { fill: #ffe9e6; stroke: #e5786a; }
+  [data-target].up { fill: #e2f4ec; stroke: #1a9b5f; }
+</style>
+<script>
+  import { demo, $, wait, logLine } from '../../scripts/demo-kit';
+  const PAY: Record<string, object> = {
+    'order.created': { id: 'ord_1048', total: 59.95, currency: 'GBP', lines: 2, customer: 'cus_sample' },
+    'refund.issued': { id: 're_221', order: 'ord_1032', amount: 18.0, reason: 'damaged' },
+    'customer.updated': { id: 'cus_sample', fields: ['billing_address'] },
+  };
+  demo('api-console', (root, ctx) => {
+    const ev = $<HTMLSelectElement>(root, '[data-ev]');
+    const show = () => ($(root, '[data-payload]').textContent = JSON.stringify({ type: ev.value, data: PAY[ev.value] }, null, 2));
+    ev.addEventListener('change', () => { show(); ctx.touched(); });
+    show();
+    const log = $(root, '[data-log]');
+    const dot = $<SVGCircleElement>(root, '[data-dot]');
+    const tgt = $(root, '[data-target]');
+    const hop = async (x0: number, x1: number) => {
+      dot.setAttribute('opacity', '1');
+      for (let i = 0; i <= 10; i++) { dot.setAttribute('cx', String(x0 + ((x1 - x0) * i) / 10)); await wait(30); }
+    };
+    const send = $<HTMLButtonElement>(root, '[data-send]');
+    send.addEventListener('click', async () => {
+      send.disabled = true; ctx.touched(); log.innerHTML = '';
+      const outage = $<HTMLInputElement>(root, '[data-outage]').checked;
+      const id = 'evt_' + Math.random().toString(36).slice(2, 8);
+      logLine(log, `${ev.value} ${id} received and signed`, 'info');
+      await hop(84, 120); logLine(log, `Queued ${id}`, 'info');
+      tgt.classList.remove('up', 'down');
+      const fails = outage ? 3 : 0;
+      for (let a = 1; a <= fails; a++) {
+        await hop(200, 236); tgt.classList.add('down');
+        const back = 2 ** a;
+        logLine(log, `Attempt ${a}: 503 Service Unavailable. Retrying in ${back}s`, 'err');
+        await wait(600);
+      }
+      await hop(200, 236); tgt.classList.remove('down'); tgt.classList.add('up');
+      logLine(log, `Attempt ${fails + 1}: 200 OK · posted to ledger`, 'ok');
+      logLine(log, `Idempotency key ${id} stored. A duplicate send will be ignored.`, 'info');
+      dot.setAttribute('opacity', '0');
+      ctx.status(outage ? 'Delivered after 3 retries. Nothing was lost or duplicated.' : 'Delivered first time.');
+      send.disabled = false;
+    });
+  });
+</script>

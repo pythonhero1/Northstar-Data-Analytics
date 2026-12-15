@@ -1,0 +1,177 @@
+---
+/**
+ * Runs a sample work item through a solution's workflow. Stages fill the record,
+ * human steps pause for a decision, and the log keeps an audit trail.
+ * Without JavaScript the workflow and the starting record are readable as-is.
+ */
+import type { Sim } from '../lib/sims';
+interface Props { sim: Sim; workflow: { label: string; detail: string; human?: boolean }[]; title: string }
+const { sim, workflow, title } = Astro.props;
+const first = sim.items[0];
+---
+<div class="ps" data-sim={JSON.stringify({ sim, workflow: workflow.map((w) => ({ label: w.label, human: !!w.human })) })}>
+  <div class="ps-top">
+    <div class="ui-tabs" role="group" aria-label={`Choose a sample ${sim.item.toLowerCase()}`}>
+      {sim.items.map((it, i) => <button type="button" class="ui-tab" aria-pressed={i === 0 ? 'true' : 'false'} data-item={i}>{it.name}{it.exception && <span class="ps-flag" title="Has an exception">!</span>}</button>)}
+    </div>
+    <div class="flex gap-2" hidden data-ctl>
+      <button type="button" class="ui-btn pri" data-run>▶ Run {sim.item.toLowerCase()}</button>
+      <button type="button" class="ui-btn" data-reset>Reset</button>
+    </div>
+  </div>
+  <div class="ps-grid">
+    <ol class="ps-rail" aria-label={`${title} workflow stages`}>
+      {workflow.map((w, i) => (
+        <li class:list={['ps-st', w.human && 'is-human']} data-st={i}>
+          <span class="ps-node mono" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <div><b>{w.label}</b>{w.human && <span class="ps-person mono">Person decides</span>}<p>{w.detail}</p></div>
+        </li>
+      ))}
+    </ol>
+    <div class="ps-docwrap">
+      <article class="ps-doc" aria-live="polite">
+        <header class="ps-dh"><span class="mono">{sim.doc}</span><span class="ps-state" data-state>Waiting</span></header>
+        <dl class="ps-fields" data-fields>
+          {Object.entries(first.fields).map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+        </dl>
+        <p class="ps-exc" data-exc hidden></p>
+      </article>
+      <div class="ps-gate" data-gate hidden>
+        <p class="ps-gq" data-gq></p>
+        <div class="flex flex-wrap gap-2 mt-2"><button type="button" class="ui-btn ok" data-yes></button><button type="button" class="ui-btn" data-no></button></div>
+      </div>
+    </div>
+    <div class="ps-side">
+      <dl class="ps-count">
+        <div><dt>Steps automated</dt><dd data-c-auto>0</dd></div>
+        <div><dt>Human decisions</dt><dd data-c-human>0</dd></div>
+        <div><dt>Items processed</dt><dd data-c-items>0</dd></div>
+      </dl>
+      <ol class="ui-log ps-log" data-log aria-label="Audit log"><li><time>--:--</time><span class="info">Choose a sample and run it.</span></li></ol>
+    </div>
+  </div>
+  <p class="ps-note mono">Simulation with sample data. Rules, tools and approvers are agreed for each project.</p>
+</div>
+<style>
+  .ps { border: 1px solid var(--color-line); border-radius: var(--radius-panel); background: #fff; padding: 1rem; box-shadow: 0 40px 70px -50px rgba(13,42,90,.55); }
+  .ps-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .6rem; align-items: center; }
+  .ps-flag { display: inline-grid; place-items: center; width: 1rem; height: 1rem; margin-left: .35rem; border-radius: 3px; background: #ffb547; color: #3d2600; font-size: .62rem; font-weight: 800; }
+  .ps-grid { display: grid; gap: 1rem; margin-top: 1rem; }
+  @media (min-width: 1000px) { .ps-grid { grid-template-columns: 1fr 1.05fr .95fr; } }
+  .ps-rail { position: relative; display: grid; gap: .25rem; }
+  .ps-rail::before { content: ""; position: absolute; left: .95rem; top: 1rem; bottom: 1rem; width: 2px; background: #e2eaf5; }
+  .ps-st { position: relative; display: grid; grid-template-columns: 2rem 1fr; gap: .7rem; padding: .5rem .4rem .5rem 0; border-radius: .45rem; transition: background-color .3s; }
+  .ps-st b { color: var(--color-heading); font-size: .9rem; }
+  .ps-st p { font-size: .78rem; color: var(--color-muted); margin-top: .1rem; line-height: 1.4; }
+  .ps-node { position: relative; z-index: 1; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: .4rem; background: #fff; border: 1.5px solid #c4d6ee; font-size: .66rem; color: var(--color-muted); transition: all .35s var(--spring); }
+  .ps-st.is-human .ps-node { border-style: dashed; border-color: #e59a1c; }
+  .ps-person { margin-left: .45rem; padding: .05rem .35rem; border-radius: 3px; background: #fff4e0; color: #7a4600; font-size: .6rem; text-transform: uppercase; letter-spacing: .06em; }
+  .ps-st.run { background: #f3f8ff; } .ps-st.run .ps-node { border-color: var(--color-brand); background: var(--color-brand); color: #fff; transform: scale(1.1); box-shadow: 0 0 0 5px rgba(32,125,233,.18); }
+  .ps-st.ok .ps-node { background: var(--color-success); border-color: var(--color-success); color: #fff; }
+  .ps-st.wait { background: #fffaf0; } .ps-st.wait .ps-node { background: #ffb547; border-color: #ffb547; color: #3d2600; animation: iso-pulse 1s infinite; }
+  .ps-st.skip .ps-node { opacity: .5; } .ps-st.skip b::after { content: " · skipped, no exception"; font-weight: 500; font-size: .72rem; color: var(--color-muted); }
+  .ps-docwrap { display: grid; gap: .6rem; align-content: start; }
+  .ps-doc { position: relative; padding: 1rem 1.1rem; border-radius: .35rem; background: #fffdf9; border: 1px solid #ece4d6; box-shadow: 0 1px 0 #ece4d6, 0 18px 30px -24px rgba(60,40,10,.4); }
+  .ps-doc::after { content: ""; position: absolute; right: 0; top: 0; width: 1.4rem; height: 1.4rem; background: linear-gradient(225deg, #f3f6fa 50%, #e6dccb 50%); border-bottom-left-radius: .2rem; }
+  .ps-dh { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding-bottom: .6rem; border-bottom: 2px solid #1b2230; font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: #1b2230; }
+  .ps-state { margin-right: 1.2rem; padding: .1rem .45rem; border-radius: 3px; background: #eef3fa; color: var(--color-brand-strong); font-weight: 700; letter-spacing: 0; text-transform: none; font-family: var(--font-sans); font-size: .72rem; }
+  .ps-state.done { background: #e2f4ec; color: #0b5537; } .ps-state.held { background: #fff4e0; color: #7a4600; }
+  .ps-fields { display: grid; margin-top: .4rem; }
+  .ps-fields :global(div) { display: grid; grid-template-columns: 7.5rem 1fr; gap: .6rem; padding: .38rem 0; border-bottom: 1px dotted #ddd3c2; font-size: .82rem; }
+  .ps-fields :global(dt) { color: #7b705f; font-size: .75rem; }
+  .ps-fields :global(dd) { color: #1b2230; font-weight: 600; }
+  .ps-fields :global(div.is-new) { animation: ps-ink 1.6s var(--ease); }
+  @keyframes ps-ink { from { background: #e8f1fd; } }
+  .ps-exc { margin-top: .6rem; padding: .5rem .6rem; border-radius: .3rem; background: #fff4e0; color: #7a4600; font-size: .78rem; font-weight: 600; }
+  .ps-gate { padding: .8rem; border-radius: .5rem; border: 2px solid #ffb547; background: #fff; animation: ns-pop .45s var(--spring); }
+  .ps-gq { font-weight: 800; color: var(--color-heading); font-size: .9rem; }
+  .ps-count { display: grid; grid-template-columns: repeat(3, 1fr); gap: .35rem; }
+  .ps-count div { padding: .5rem; border-radius: .4rem; background: #f6f9fe; border: 1px solid var(--color-line); }
+  .ps-count dt { font-size: .62rem; color: var(--color-muted); font-weight: 700; }
+  .ps-count dd { font: 700 1.3rem var(--font-mono); color: var(--color-heading); }
+  .ps-log { height: 14rem; margin-top: .5rem; }
+  .ps-note { margin-top: .8rem; font-size: .66rem; color: var(--color-muted); letter-spacing: .04em; }
+</style>
+<script>
+  import { motionOK } from '../scripts/motion';
+  import type { Sim } from '../lib/sims';
+  type W = { label: string; human: boolean };
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, motionOK() ? ms : 0));
+  document.querySelectorAll<HTMLElement>('[data-sim]').forEach((root) => {
+    const { sim, workflow } = JSON.parse(root.dataset.sim!) as { sim: Sim; workflow: W[] };
+    const q = <E extends Element = HTMLElement>(s: string) => root.querySelector<E>(s)!;
+    const sts = Array.from(root.querySelectorAll<HTMLElement>('[data-st]'));
+    const log = q('[data-log]');
+    const counts = { auto: 0, human: 0, items: 0 };
+    let item = 0, running = false, done = false;
+    q('[data-ctl]').hidden = false;
+    const t0 = () => new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const addLog = (m: string, c = 'ok') => { const li = document.createElement('li'); li.innerHTML = '<time></time><span></span>'; li.children[0].textContent = t0(); li.children[1].textContent = m; li.children[1].className = c; log.append(li); log.scrollTop = log.scrollHeight; };
+    const setField = (k: string, v: string) => {
+      const dl = q('[data-fields]');
+      let row = Array.from(dl.children).find((d) => d.querySelector('dt')?.textContent === k) as HTMLElement | undefined;
+      if (!row) { row = document.createElement('div'); row.innerHTML = '<dt></dt><dd></dd>'; row.querySelector('dt')!.textContent = k; dl.append(row); }
+      row.querySelector('dd')!.textContent = v; row.classList.remove('is-new'); void row.offsetWidth; row.classList.add('is-new');
+    };
+    const state = (t: string, cls = '') => { const s = q('[data-state]'); s.textContent = t; s.className = `ps-state ${cls}`; };
+    const paintCounts = () => { q('[data-c-auto]').textContent = String(counts.auto); q('[data-c-human]').textContent = String(counts.human); q('[data-c-items]').textContent = String(counts.items); };
+    const load = (i: number) => {
+      item = i; done = false;
+      const it = sim.items[i];
+      const dl = q('[data-fields]'); dl.innerHTML = '';
+      Object.entries(it.fields).forEach(([k, v]) => setField(k, v));
+      sts.forEach((s) => (s.className = s.className.replace(/\b(run|ok|wait|skip)\b/g, '').trim()));
+      q('[data-exc]').hidden = true; q('[data-gate]').hidden = true; state('Waiting');
+      q<HTMLButtonElement>('[data-run]').disabled = false;
+    };
+    const decide = () => new Promise<boolean>((res) => {
+      const g = q('[data-gate]'); g.hidden = false;
+      q('[data-gq]').textContent = sim.gate.q;
+      const yes = q<HTMLButtonElement>('[data-yes]'), no = q<HTMLButtonElement>('[data-no]');
+      yes.textContent = sim.gate.approve; no.textContent = sim.gate.reject;
+      const fin = (v: boolean) => { g.hidden = true; yes.onclick = no.onclick = null; res(v); };
+      yes.onclick = () => fin(true); no.onclick = () => fin(false);
+      yes.focus({ preventScroll: true });
+    });
+    q('[data-run]').addEventListener('click', async () => {
+      if (running) return;
+      if (done) load(item);
+      running = true; q<HTMLButtonElement>('[data-run]').disabled = true;
+      const it = sim.items[item];
+      state('In progress');
+      addLog(`${sim.item} started: ${it.name}`, 'info');
+      let held = false;
+      for (let i = 0; i < workflow.length; i++) {
+        const st = sts[i], w = workflow[i], stage = sim.stages[i];
+        st.classList.add('run'); await wait(650);
+        st.classList.remove('run');
+        if (w.human) {
+          if (!sim.gate.always && !it.exception) { st.classList.add('skip'); addLog(`${w.label}: not needed`, 'info'); continue; }
+          if (it.exception) { const e = q('[data-exc]'); e.textContent = it.exception; e.hidden = false; }
+          st.classList.add('wait'); state('Waiting for a person', 'held');
+          addLog(`${w.label}: paused for a decision`, 'warn');
+          const ok = await decide();
+          counts.human++; st.classList.remove('wait'); st.classList.add('ok');
+          addLog(ok ? sim.gate.approveLog : sim.gate.rejectLog, ok ? 'ok' : 'warn');
+          if (ok && sim.gate.set) Object.entries(sim.gate.set).forEach(([k, v]) => setField(k, v));
+          if (!ok) { setField('Outcome', sim.gate.reject); held = true; break; }
+          continue;
+        }
+        Object.entries(stage.set).forEach(([k, v]) => setField(k, v));
+        counts.auto++; st.classList.add('ok'); addLog(stage.log);
+        paintCounts();
+      }
+      counts.items++; paintCounts();
+      state(held ? 'Held' : 'Complete', held ? 'held' : 'done');
+      addLog(held ? `${sim.item} held after review. Full trail kept.` : `${sim.item} complete.`, 'info');
+      running = false; done = true;
+      const b = q<HTMLButtonElement>('[data-run]'); b.disabled = false; b.textContent = `↻ Run again`;
+    });
+    q('[data-reset]').addEventListener('click', () => { if (!running) { load(item); q<HTMLButtonElement>('[data-run]').textContent = `▶ Run ${sim.item.toLowerCase()}`; } });
+    root.querySelectorAll<HTMLButtonElement>('[data-item]').forEach((b, _, all) => b.addEventListener('click', () => {
+      if (running) return;
+      all.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      load(Number(b.dataset.item)); q<HTMLButtonElement>('[data-run]').textContent = `▶ Run ${sim.item.toLowerCase()}`;
+    }));
+  });
+</script>

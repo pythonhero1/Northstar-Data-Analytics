@@ -1,0 +1,59 @@
+---
+/** Inputs → workflow core → outputs, built from a solution's data. Tiers = workflow steps; human steps glow amber. */
+import Scene from './Scene.astro';
+import Prism from './Prism.astro';
+import Face from './Face.astro';
+import Flow from './Flow.astro';
+import { pct } from '../../lib/iso';
+interface Props { id: string; inputs: string[]; outputs: string[]; steps: { label: string; human?: boolean }[]; label: string }
+const { id, inputs, outputs, steps, label } = Astro.props;
+const SC = `sol-${id}`;
+const ins = inputs.slice(0, 4), outs = outputs.slice(0, 4);
+const tierH = 16;
+const vb: [number, number, number, number] = [-330, -150, 660, 470];
+// Inputs line up along the back-left edge, outputs along the front-right edge, the core sits between.
+const inPos = ins.map((_, i) => [-10 + i * 64, 0] as [number, number]);
+const outPos = outs.map((_, i) => [-10 + i * 64, 300] as [number, number]);
+const core = { x: 70, y: 120, w: 90, d: 70 };
+const coreTop = steps.length * tierH;
+---
+<div class="ss">
+  <Scene vb={vb} id={SC} label={label}>
+    {inPos.map(([x, y], i) => <Flow scene={SC} id={`in${i}`} path={[[x + 22, y + 30], [x + 22, 155], [core.x, 155]]} packets={1} dur={2.6 + i * .3} />)}
+    {outPos.map(([x, y], i) => <Flow scene={SC} id={`out${i}`} path={[[core.x + core.w, 155], [x + 22, 155], [x + 22, y]]} packets={1} dur={2.8 + i * .3} color="#1a9b5f" />)}
+    {inPos.map(([x, y], i) => (
+      <g class="ss-doc" style={`--d:${i * .25}s`}>
+        {[0, 1, 2].map((k) => <Prism scene={SC} x={x} y={y} z={k * 7} w={44} d={34} h={5} tone="white" shadow={k === 0} />)}
+        <Face on="top" x={x} y={y} z={19}><rect x="6" y="6" width="22" height="3" rx="1.5" fill="#175bb5" /><rect x="6" y="13" width="30" height="2.5" rx="1.2" fill="#bcd0ea" /><rect x="6" y="19" width="26" height="2.5" rx="1.2" fill="#bcd0ea" /></Face>
+      </g>
+    ))}
+    <g class="ss-core">
+      {steps.map((s, i) => <Prism scene={SC} x={core.x} y={core.y} z={i * tierH} w={core.w} d={core.d} h={tierH - 3} tone={s.human ? 'amber' : i % 2 ? 'deep' : 'blue'} shadow={i === 0} />)}
+      <Prism scene={SC} x={core.x + 18} y={core.y + 14} z={coreTop} w={core.w - 36} d={core.d - 28} h={6} tone="glass" shadow={false} />
+      <Face on="top" x={core.x + 18} y={core.y + 14} z={coreTop + 6}><path d="M27 4 L31 17 44 21 31 25 27 38 23 25 10 21 23 17Z" fill="#175bb5" class="iso-pulse" /></Face>
+    </g>
+    {outPos.map(([x, y]) => (
+      <g>
+        <Prism scene={SC} x={x} y={y} z={0} w={44} d={34} h={10} tone="teal" />
+        <Face on="top" x={x} y={y} z={10}><path d="M12 17 l6 6 l12 -12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></Face>
+      </g>
+    ))}
+  </Scene>
+  <ul class="ss-labels" aria-hidden="true">
+    {ins.map((t, i) => { const p = pct(vb, inPos[i][0] + 22, inPos[i][1], 34); return <li class="ss-in" style={`left:${p.left};top:${p.top}`}>{t}</li>; })}
+    {outs.map((t, i) => { const p = pct(vb, outPos[i][0] + 22, outPos[i][1] + 34, -6); return <li class="ss-out" style={`left:${p.left};top:${p.top}`}>{t}</li>; })}
+  </ul>
+  <div class="ss-legend mono" aria-hidden="true"><span><i class="l-in"></i>Inputs</span><span><i class="l-step"></i>{steps.length} steps</span><span><i class="l-h"></i>Person decides</span><span><i class="l-out"></i>Outcomes</span></div>
+</div>
+<style>
+  .ss { position: relative; }
+  .ss-labels { position: absolute; inset: 0; pointer-events: none; }
+  .ss-labels li { position: absolute; max-width: 8.5rem; padding: .15rem .4rem; border-radius: .3rem; font-size: .66rem; font-weight: 700; line-height: 1.25; background: rgba(255,255,255,.92); border: 1px solid var(--color-line); color: var(--color-heading); }
+  .ss-in { transform: translate(-50%, -100%); }
+  .ss-out { transform: translate(-50%, 4px); border-color: #9fdcb4 !important; }
+  .ss-legend { display: flex; flex-wrap: wrap; gap: .4rem 1rem; justify-content: center; font-size: .66rem; color: var(--color-muted); margin-top: .3rem; }
+  .ss-legend i { display: inline-block; width: .6rem; height: .6rem; margin-right: .3rem; border-radius: 2px; vertical-align: -1px; }
+  .l-in { background: #e8eff9; border: 1px solid #b8cbe5; } .l-step { background: #207de9; } .l-h { background: #ffb547; } .l-out { background: #1a9b5f; }
+  .ss :global(.ss-doc) { animation: iso-float 5s ease-in-out infinite; animation-delay: var(--d); }
+  @media (max-width: 640px) { .ss-labels li { font-size: .52rem; max-width: 5.5rem; } }
+</style>

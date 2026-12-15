@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
 
 /* Northstar tokens — WebFX-led palette (docs/WEBFX-DESIGN-SYSTEM.md). */
 @theme {
@@ -23,10 +24,16 @@
   --color-success: #12704a;
   --color-danger: #b42318;
 
-  --radius-card: 0.875rem;
-  --radius-panel: 1.25rem;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-ink-950: #050d1d;
+  --color-ink-900: #081630;
+  --color-ink-800: #0c2147;
+  --color-ink-700: #13306a;
+  --color-glow: #5ab0ff;
+  --radius-card: 0.625rem;
+  --radius-panel: 0.875rem;
 
-  --text-display: clamp(2.25rem, 1.6rem + 2.6vw, 3.75rem);
+  --text-display: clamp(2.4rem, 1.5rem + 3.4vw, 4.6rem);
   --text-h1: clamp(2rem, 1.55rem + 1.8vw, 3rem);
   --text-h2: clamp(1.625rem, 1.35rem + 1.1vw, 2.25rem);
   --text-h3: 1.25rem;

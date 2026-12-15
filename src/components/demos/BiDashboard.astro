@@ -1,0 +1,87 @@
+---
+import Demo from './Demo.astro';
+---
+<Demo id="bi-dashboard" title="Sales dashboard · Sample company" hint="Filter by region, then click a month to drill into products. Use the breadcrumb to go back." wide>
+  <div class="bi">
+    <div class="bi-top">
+      <nav class="bi-crumb mono" aria-label="Drill-down level" data-crumb><button type="button" data-up>All months</button></nav>
+      <div class="ui-tabs" role="group" aria-label="Region">
+        <button type="button" class="ui-tab" aria-pressed="true" data-r="all">All regions</button>
+        <button type="button" class="ui-tab" aria-pressed="false" data-r="north">North</button>
+        <button type="button" class="ui-tab" aria-pressed="false" data-r="south">South</button>
+      </div>
+    </div>
+    <div class="bi-kpis">
+      <div class="ui-card ui-kpi"><b data-k="rev">£0</b><span>Revenue</span></div>
+      <div class="ui-card ui-kpi"><b data-k="ord">0</b><span>Orders</span></div>
+      <div class="ui-card ui-kpi"><b data-k="aov">£0</b><span>Average order</span></div>
+      <div class="ui-card ui-kpi"><b data-k="chg">0%</b><span data-k="chgl">vs previous period</span></div>
+    </div>
+    <div class="bi-chart">
+      <p class="ui-label" data-ctitle>Revenue by month</p>
+      <div class="bi-bars" data-bars role="list"></div>
+    </div>
+    <noscript><p class="text-sm">Sample dashboard: monthly revenue by region with product drill-down.</p></noscript>
+  </div>
+</Demo>
+<style>
+  .bi-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .6rem; align-items: center; }
+  .bi-crumb { display: flex; gap: .3rem; align-items: center; font-size: .75rem; }
+  .bi-crumb :global(button) { border: 0; background: none; color: var(--color-brand-strong); font: inherit; font-weight: 700; cursor: pointer; padding: .2rem; }
+  .bi-crumb :global(span) { color: var(--color-muted); }
+  .bi-kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: .5rem; margin-top: .8rem; }
+  @media (min-width: 700px) { .bi-kpis { grid-template-columns: repeat(4, 1fr); } }
+  .bi-chart { margin-top: .9rem; padding: .8rem; border: 1px solid var(--color-line); border-radius: .55rem; background: #fff; }
+  .bi-bars { display: flex; gap: .5rem; align-items: flex-end; height: 11rem; padding-top: 1.2rem; }
+  .bi-bars :global(button) { flex: 1; position: relative; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; border: 0; background: none; cursor: pointer; padding: 0; }
+  .bi-bars :global(.bar) { display: block; width: 100%; border-radius: .3rem .3rem 0 0; background: linear-gradient(180deg, #5ab0ff, #175bb5); transition: height .6s var(--spring), filter .2s; transform-origin: bottom; }
+  .bi-bars :global(button:hover .bar), .bi-bars :global(button:focus-visible .bar) { filter: brightness(1.15) drop-shadow(0 0 8px rgba(32,125,233,.5)); }
+  .bi-bars :global(.v) { position: absolute; left: 0; right: 0; text-align: center; font: 700 .62rem var(--font-mono); color: var(--color-heading); }
+  .bi-bars :global(.l) { font-size: .65rem; color: var(--color-muted); margin-top: .25rem; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bi-bars.drill :global(.bar) { background: linear-gradient(180deg, #8f7ae6, #5b46c2); }
+</style>
+<script>
+  import { demo, $, $$, fmt, money } from '../../scripts/demo-kit';
+  const M = ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const DATA: Record<string, number[]> = { north: [18, 21, 19, 24, 27, 31], south: [14, 13, 17, 18, 22, 26] };
+  const PRODUCTS = [['Throws', .34], ['Mugs', .22], ['Candles', .18], ['Trays', .15], ['Gift sets', .11]] as const;
+  demo('bi-dashboard', (root, ctx) => {
+    let region = 'all'; let month: number | null = null;
+    const series = () => M.map((_, i) => region === 'all' ? DATA.north[i] + DATA.south[i] : DATA[region][i]);
+    const render = () => {
+      const s = series();
+      const vals = month === null ? s : PRODUCTS.map(([, p]) => Math.round(s[month!] * p * 10) / 10);
+      const labels = month === null ? M : PRODUCTS.map(([n]) => n);
+      const max = Math.max(...vals);
+      const bars = $(root, '[data-bars]'); bars.innerHTML = ''; bars.classList.toggle('drill', month !== null);
+      vals.forEach((v, i) => {
+        const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'listitem');
+        b.setAttribute('aria-label', `${labels[i]}: £${fmt(v * 1000)}${month === null ? '. Drill into products' : ''}`);
+        const h = (v / max) * 82;
+        b.innerHTML = `<span class="v" style="bottom:calc(${h}% + 1.3rem)">£${v}k</span><span class="bar" style="height:${h}%"></span><span class="l">${labels[i]}</span>`;
+        if (month === null) b.addEventListener('click', () => { month = i; render(); ctx.status(`Drilled into ${M[i]}: revenue by product.`); ctx.touched(); });
+        else b.disabled = true;
+        bars.append(b);
+      });
+      const rev = (month === null ? s.reduce((a, b) => a + b, 0) : s[month]) * 1000;
+      const aov = 46 + (region === 'south' ? -3 : region === 'north' ? 2 : 0);
+      const ord = Math.round(rev / aov);
+      const prev = month === null ? null : month > 0 ? s[month - 1] : null;
+      const chg = month === null ? ((s[5] - s[0]) / s[0]) * 100 : prev ? ((s[month] - prev) / prev) * 100 : 0;
+      $(root, '[data-k="rev"]').textContent = money(rev);
+      $(root, '[data-k="ord"]').textContent = fmt(ord);
+      $(root, '[data-k="aov"]').textContent = money(aov);
+      $(root, '[data-k="chg"]').textContent = (chg >= 0 ? '+' : '') + chg.toFixed(0) + '%';
+      $(root, '[data-k="chgl"]').textContent = month === null ? 'Dec vs Jul' : 'vs previous month';
+      $(root, '[data-ctitle]').textContent = month === null ? 'Revenue by month' : `${M[month]} revenue by product`;
+      const crumb = $(root, '[data-crumb]');
+      crumb.innerHTML = '<button type="button" data-up>All months</button>' + (month === null ? '' : `<span>›</span><span>${M[month]}</span>`);
+      crumb.querySelector('[data-up]')!.addEventListener('click', () => { month = null; render(); ctx.status('Back to all months.'); });
+    };
+    $$<HTMLButtonElement>(root, '[data-r]').forEach((b, _, all) => b.addEventListener('click', () => {
+      region = b.dataset.r!; all.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); render();
+      ctx.status(`Filtered to ${b.textContent}. Every figure on the page uses the same filter.`); ctx.touched();
+    }));
+    render();
+  });
+</script>

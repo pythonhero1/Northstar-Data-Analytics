@@ -146,6 +146,8 @@ for (const f of textFiles) {
   for (const m of txt.matchAll(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g)) {
     if (/\.(png|jpg|svg|webp|woff2?|js|css)$/i.test(m[0])) continue;
     if (/^[^@]+@\d/.test(m[0]) || /@(fontsource|astrojs|tailwindcss)/.test(m[0])) continue;
+    // Third-party licence banners kept intact in bundled vendor chunks (see docs/ASSETS.md).
+    if (/^_astro\/(gsap|ScrollTrigger)\.[\w-]+\.js$/.test(rel) && m[0] === 'jack@greensock.com') continue;
     if (!allowedEmail(m[0])) fail(`${rel}: unexpected email address ${m[0]}`);
   }
 }

@@ -1,0 +1,86 @@
+---
+import Demo from './Demo.astro';
+const nodes = [
+  { id: 'trigger', x: 4, y: 40, t: 'Form submitted', k: 'Trigger', c: '#ff6d5a' },
+  { id: 'filter', x: 26, y: 40, t: 'Budget ≥ £', k: 'Filter', c: '#a35bd6' },
+  { id: 'crm', x: 52, y: 14, t: 'Create CRM deal', k: 'HubSpot', c: '#ff7a59' },
+  { id: 'chat', x: 52, y: 66, t: 'Notify sales channel', k: 'Slack', c: '#4a154b' },
+  { id: 'sheet', x: 78, y: 40, t: 'Append to sheet', k: 'Google Sheets', c: '#1a9b5f' },
+];
+---
+<Demo id="workflow-builder" title="n8n · Lead intake workflow" hint="Set the budget threshold, switch steps on or off and execute with three sample leads." wide>
+  <div class="wb">
+    <div class="wb-tools">
+      <label class="flex items-center gap-2"><span class="ui-label !mb-0">Min. budget £</span><input type="number" class="ui-input !w-24" value="5000" step="500" min="0" data-thr /></label>
+      <button type="button" class="ui-btn pri" data-exec>▶ Execute workflow</button>
+    </div>
+    <div class="wb-canvas">
+      <svg class="wb-wires" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M18 50 C 22 50, 22 50, 26 50" /><path d="M40 50 C 46 50, 46 24, 52 24" /><path d="M40 50 C 46 50, 46 76, 52 76" /><path d="M66 24 C 72 24, 72 50, 78 50" /><path d="M66 76 C 72 76, 72 50, 78 50" />
+      </svg>
+      {nodes.map((n) => (
+        <div class="wb-node" style={`left:${n.x}%;top:${n.y}%;--c:${n.c}`} data-node={n.id}>
+          <span class="wb-ic" aria-hidden="true">{n.k.slice(0, 1)}</span>
+          <span class="wb-txt"><small>{n.k}</small><b>{n.t}{n.id === 'filter' && <span data-thr-l>5,000</span>}</b></span>
+          <span class="wb-count mono" data-ncount hidden></span>
+          {n.id !== 'trigger' && <label class="wb-on"><input type="checkbox" checked data-on={n.id} /><span class="ui-sr">Enable {n.t}</span></label>}
+        </div>
+      ))}
+    </div>
+    <ol class="ui-log h-[7rem] mt-3" data-log><li><time>--:--</time><span class="info">Test leads: Ada £12,000 · Ben £3,500 · Cy £6,000 (sample)</span></li></ol>
+  </div>
+</Demo>
+<style>
+  .wb-tools { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .6rem; align-items: center; }
+  .wb-canvas { position: relative; margin-top: .8rem; height: 17rem; border-radius: .5rem; border: 1px solid var(--color-line); background-color: #f7f8fb; background-image: radial-gradient(#d3d9e4 1px, transparent 1px); background-size: 16px 16px; overflow: hidden; }
+  .wb-wires { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .wb-wires path { fill: none; stroke: #b4bfd0; stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+  .wb-wires.run path { stroke: #207de9; stroke-dasharray: 6 6; animation: iso-dash .8s linear infinite; }
+  .wb-node { position: absolute; translate: 0 -50%; width: 14%; min-width: 7.2rem; display: flex; gap: .45rem; align-items: center; padding: .45rem .5rem; border-radius: .55rem; background: #fff; border: 1.5px solid #d6dde8; box-shadow: 0 6px 14px -10px rgba(13,42,90,.5); font-size: .7rem; transition: border-color .3s, opacity .3s, box-shadow .3s; }
+  .wb-node.off { opacity: .4; border-style: dashed; }
+  .wb-node.hit { border-color: #1a9b5f; box-shadow: 0 0 0 3px rgba(26,155,95,.18); }
+  .wb-ic { flex: 0 0 auto; width: 1.6rem; height: 1.6rem; display: grid; place-items: center; border-radius: .4rem; background: var(--c); color: #fff; font-weight: 800; }
+  .wb-txt { display: grid; min-width: 0; line-height: 1.2; } .wb-txt small { color: var(--color-muted); font-size: .62rem; } .wb-txt b { color: var(--color-heading); }
+  .wb-count { position: absolute; top: -.55rem; right: -.4rem; padding: 0 .35rem; border-radius: 999px; background: #1a9b5f; color: #fff; font-size: .62rem; }
+  .wb-on { position: absolute; bottom: -.6rem; right: .3rem; background: #fff; border-radius: 3px; line-height: 0; }
+  @media (max-width: 760px) {
+    .wb-canvas { height: auto; display: grid; gap: .95rem; padding: .9rem .7rem; }
+    .wb-wires { display: none; }
+    .wb-node { position: relative; left: auto !important; top: auto !important; translate: none; width: auto; }
+  }
+</style>
+<script>
+  import { demo, $, $$, wait, logLine, fmt } from '../../scripts/demo-kit';
+  const LEADS = [{ n: 'Ada', b: 12000 }, { n: 'Ben', b: 3500 }, { n: 'Cy', b: 6000 }];
+  demo('workflow-builder', (root, ctx) => {
+    const thr = $<HTMLInputElement>(root, '[data-thr]');
+    const log = $(root, '[data-log]');
+    const node = (id: string) => $(root, `[data-node="${id}"]`);
+    thr.addEventListener('input', () => { $(root, '[data-thr-l]').textContent = fmt(Number(thr.value) || 0); ctx.touched(); });
+    $$<HTMLInputElement>(root, '[data-on]').forEach((c) => c.addEventListener('change', () => { node(c.dataset.on!).classList.toggle('off', !c.checked); ctx.touched(); }));
+    const on = (id: string) => id === 'trigger' || $<HTMLInputElement>(root, `[data-on="${id}"]`).checked;
+    const exec = $<HTMLButtonElement>(root, '[data-exec]');
+    exec.addEventListener('click', async () => {
+      exec.disabled = true; ctx.touched(); log.innerHTML = '';
+      $$(root, '[data-ncount]').forEach((c) => (c.hidden = true));
+      $$(root, '.wb-node').forEach((n) => n.classList.remove('hit'));
+      $(root, '.wb-wires').classList.add('run');
+      const counts: Record<string, number> = { trigger: 0, filter: 0, crm: 0, chat: 0, sheet: 0 };
+      const hit = (id: string) => { counts[id]++; const c = $(node(id), '[data-ncount]'); c.hidden = false; c.textContent = `${counts[id]} item${counts[id] > 1 ? 's' : ''}`; node(id).classList.add('hit'); };
+      const min = Number(thr.value) || 0;
+      for (const l of LEADS) {
+        hit('trigger'); logLine(log, `${l.n}: form received (£${fmt(l.b)})`, 'info'); await wait(450);
+        if (on('filter') && l.b < min) { logLine(log, `${l.n}: below £${fmt(min)}, sent to nurture list instead`, 'warn'); await wait(300); continue; }
+        if (on('filter')) hit('filter');
+        if (on('crm')) { hit('crm'); logLine(log, `${l.n}: deal created in CRM`); }
+        if (on('chat')) { hit('chat'); logLine(log, `${l.n}: sales channel notified`); }
+        if (on('sheet')) { hit('sheet'); logLine(log, `${l.n}: row appended`); }
+        await wait(450);
+      }
+      $(root, '.wb-wires').classList.remove('run');
+      const passed = on('filter') ? counts.filter : LEADS.length;
+      ctx.status(`Execution finished: ${passed} of ${LEADS.length} leads passed. Every run is logged for audit.`);
+      exec.disabled = false;
+    });
+  });
+</script>

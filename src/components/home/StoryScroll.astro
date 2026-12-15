@@ -1,0 +1,123 @@
+---
+/**
+ * Scroll story: one enquiry followed through four layers. The visual stays in view while
+ * steps scroll past; each step lights its layer and the beam draws down (GSAP scrub when
+ * motion is allowed). Without JavaScript every layer and step is visible.
+ */
+import Scene from '../art/Scene.astro';
+import Prism from '../art/Prism.astro';
+import Face from '../art/Face.astro';
+import { P } from '../../lib/iso';
+
+const SC = 'story';
+const layers = [
+  { id: 'web', z: 246, tone: 'white', label: 'Website', ev: 'form.submitted' },
+  { id: 'crm', z: 164, tone: 'teal', label: 'CRM', ev: 'contact.matched' },
+  { id: 'auto', z: 82, tone: 'violet', label: 'Automation', ev: 'task.assigned' },
+  { id: 'data', z: 0, tone: 'deep', label: 'Dashboard', ev: 'metric.updated' },
+] as const;
+const steps = [
+  { t: 'A visitor asks for a quote', b: 'The form checks the essentials as they type: service, budget range and how they found you. Nothing is lost to a typo in an email address.', k: 'Website', ev: 'form.submitted · source=search' },
+  { t: 'The CRM already knows them', b: 'The enquiry is matched to an existing contact instead of creating a duplicate. Past projects and notes sit next to the new request.', k: 'CRM', ev: 'contact.matched · deal.created' },
+  { t: 'Work is assigned without a hand-off email', b: 'A routing rule sends it to the right person with a due date. An AI summary of the request is drafted for them to check, not sent on its own.', k: 'Automation', ev: 'task.assigned · owner=web-team' },
+  { t: 'The numbers update themselves', b: 'The enquiry is counted by source and service on the dashboard, and appears in Monday’s report without anyone exporting a spreadsheet.', k: 'Dashboard', ev: 'metric.updated · enquiries +1' },
+];
+const vb: [number, number, number, number] = [-215, -210, 430, 420];
+const beamTop = P(90, 90, 256), beamBot = P(90, 90, 10);
+const labAt = (z: number) => P(180, 0, z + 10);
+---
+<section class="story ink" aria-labelledby="story-h" data-story>
+  <div class="container-ns">
+    <div class="story-head">
+      <p class="kicker">Follow one enquiry</p>
+      <h2 id="story-h" class="mt-3 h-xl max-w-3xl">Four systems. One record. No re-typing.</h2>
+    </div>
+    <div class="story-grid">
+      <div class="story-stage">
+        <div class="story-sticky">
+          <Scene vb={vb} id={SC} grid={false} dark label="Four stacked layers: website, CRM, automation and dashboard, joined by one data path. Illustrative.">
+            <defs>
+              <linearGradient id="story-beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5ab0ff" /><stop offset="1" stop-color="#a58cff" /></linearGradient>
+            </defs>
+            <ellipse cx={P(90, 90, 0)[0]} cy={P(90, 90, 0)[1] + 8} rx="170" ry="70" fill="url(#story-glow-g)" opacity=".5" />
+            <radialGradient id="story-glow-g"><stop offset="0" stop-color="#207de9" stop-opacity=".45" /><stop offset="1" stop-color="#207de9" stop-opacity="0" /></radialGradient>
+            {[...layers].reverse().map((l, i) => (
+              <g class="story-layer" data-layer={3 - i} style={`--i:${3 - i}`}>
+                <Prism scene={SC} x={0} y={0} z={l.z} w={180} d={180} h={8} tone={l.tone} shadow={false} />
+                <Face on="top" x={0} y={0} z={l.z + 8}>
+                  <rect x="8" y="8" width="164" height="164" rx="10" fill="none" stroke="#fff" stroke-opacity=".35" stroke-dasharray="3 6" />
+                  {l.id === 'web' && <g><rect x="30" y="34" width="120" height="84" rx="6" fill="#fff" stroke="#9cbbe3" /><rect x="30" y="34" width="120" height="14" rx="5" fill="#175bb5" /><rect x="42" y="60" width="60" height="7" rx="3" fill="#0d2a5a" /><rect x="42" y="74" width="90" height="10" rx="3" fill="#eaf2fd" stroke="#bcd0ea" /><rect x="42" y="90" width="90" height="10" rx="3" fill="#eaf2fd" stroke="#bcd0ea" /><rect x="42" y="106" width="34" height="8" rx="4" fill="#207de9" /></g>}
+                  {l.id === 'crm' && <g>{[0, 1, 2, 3].map((r) => <g><rect x="30" y={40 + r * 26} width="120" height="20" rx="4" fill={r === 1 ? '#fff' : '#d9f6ee'} /><circle cx="42" cy={50 + r * 26} r="5" fill={r === 1 ? '#0f9d7a' : '#9fe3cf'} /><rect x="54" y={47 + r * 26} width={r === 1 ? 70 : 50} height="5" rx="2.5" fill={r === 1 ? '#0b5537' : '#7fd3bb'} /></g>)}</g>}
+                  {l.id === 'auto' && <g fill="none" stroke="#efe8ff" stroke-width="3"><path d="M44 90h30M106 90h30M90 60v-14M90 120v14" /><rect x="74" y="74" width="32" height="32" rx="6" fill="#c9b8ff" stroke="none" /><circle cx="36" cy="90" r="9" fill="#fff" stroke="none" /><circle cx="144" cy="90" r="9" fill="#fff" stroke="none" /><circle cx="90" cy="40" r="7" fill="#fff" stroke="none" /><circle cx="90" cy="140" r="7" fill="#fff" stroke="none" /></g>}
+                  {l.id === 'data' && <g>{[30, 52, 44, 70, 62, 92].map((h, j) => <rect x={34 + j * 20} y={140 - h} width="13" height={h} rx="2" fill={j === 5 ? '#5ab0ff' : '#9cc3f3'} />)}<path d="M34 70 L54 60 L74 64 L94 46 L114 50 L140 30" fill="none" stroke="#fff" stroke-width="2.5" /></g>}
+                </Face>
+                <text x={labAt(l.z)[0] + 14} y={labAt(l.z)[1]} class="story-lab">{l.label}</text>
+                <text x={labAt(l.z)[0] + 14} y={labAt(l.z)[1] + 12} class="story-ev">{l.ev}</text>
+              </g>
+            ))}
+            <line x1={beamTop[0]} y1={beamTop[1]} x2={beamBot[0]} y2={beamBot[1]} class="story-beam-bg" />
+            <line x1={beamTop[0]} y1={beamTop[1]} x2={beamBot[0]} y2={beamBot[1]} class="story-beam" stroke="url(#story-beam)" pathLength="100" data-beam />
+            <circle cx={beamTop[0]} cy={beamTop[1]} r="6" class="story-dot" data-dot />
+          </Scene>
+        </div>
+      </div>
+      <ol class="story-steps">
+        {steps.map((s, i) => (
+          <li class="story-step" data-step={i}>
+            <span class="index-n">{String(i + 1).padStart(2, '0')} · {s.k}</span>
+            <h3 class="mt-3">{s.t}</h3>
+            <p class="mt-3">{s.b}</p>
+            <code class="story-code">{s.ev}</code>
+          </li>
+        ))}
+      </ol>
+    </div>
+    <p class="story-note mono">Illustrative workflow. Tools and rules are agreed for each project.</p>
+  </div>
+</section>
+<style>
+  .story { padding-block: clamp(4rem, 3rem + 4vw, 7rem); }
+  .story-grid { display: grid; gap: 2rem; margin-top: 2.5rem; }
+  @media (min-width: 960px) { .story-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 4rem; } }
+  .story-sticky { position: sticky; top: 6.5rem; }
+  .story-stage :global(svg) { width: 100%; max-height: 70vh; }
+  .story-steps { display: grid; gap: 1rem; }
+  @media (min-width: 960px) { .story-step { min-height: 62vh; display: flex; flex-direction: column; justify-content: center; } .story-steps { gap: 0; } }
+  .story-step { padding: 1.4rem 0; border-top: 1px solid var(--line-dark, rgba(140,180,240,.2)); transition: opacity .4s; }
+  .story-step h3 { font-size: clamp(1.4rem, 1.1rem + 1vw, 2rem); line-height: 1.12; letter-spacing: -.02em; }
+  .story-step .index-n { color: #8ec5ff; }
+  .story-code { display: inline-block; margin-top: 1rem; padding: .3rem .55rem; border-radius: .3rem; background: rgba(90,176,255,.1); border: 1px solid rgba(90,176,255,.25); color: #bfe0ff; font: .75rem var(--font-mono); }
+  :global(.js) .story.is-live .story-step:not(.is-on) { opacity: .35; }
+  .story :global(.story-layer) { transition: transform .6s var(--spring), opacity .4s, filter .4s; }
+  :global(.js) .story.is-live :global(.story-layer:not(.is-on)) { opacity: .45; }
+  .story :global(.story-layer.is-on) { filter: drop-shadow(0 0 16px rgba(90,176,255,.6)); transform: translateY(-6px); }
+  .story :global(.story-lab) { font: 800 11px var(--font-sans); fill: #fff; }
+  .story :global(.story-ev) { font: 500 8px var(--font-mono); fill: #8ec5ff; }
+  .story :global(.story-beam-bg) { stroke: rgba(140,180,240,.2); stroke-width: 2; stroke-dasharray: 3 4; }
+  .story :global(.story-beam) { stroke-width: 3; stroke-linecap: round; stroke-dasharray: 100 100; stroke-dashoffset: 0; filter: drop-shadow(0 0 4px #5ab0ff); }
+  .story :global(.story-dot) { fill: #fff; filter: drop-shadow(0 0 6px #5ab0ff); }
+  .story-note { margin-top: 2rem; font-size: .7rem; letter-spacing: .08em; color: #6f8db8; }
+</style>
+<script>
+  import { scrollFx } from '../../scripts/gsap';
+  document.querySelectorAll<HTMLElement>('[data-story]').forEach((root) => {
+    const steps = Array.from(root.querySelectorAll<HTMLElement>('[data-step]'));
+    const layers = Array.from(root.querySelectorAll<SVGGElement>('[data-layer]'));
+    const set = (i: number) => {
+      steps.forEach((s, j) => s.classList.toggle('is-on', j === i));
+      layers.forEach((l) => l.classList.toggle('is-on', Number(l.dataset.layer) <= i));
+    };
+    root.classList.add('is-live');
+    set(0);
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) set(Number((e.target as HTMLElement).dataset.step)); }), { rootMargin: '-45% 0px -45% 0px' });
+    steps.forEach((s) => io.observe(s));
+    // Progressive drawing: the beam and the packet follow scroll progress.
+    scrollFx((gsap) => {
+      const beam = root.querySelector('[data-beam]')!, dot = root.querySelector<SVGCircleElement>('[data-dot]')!;
+      const y0 = Number(dot.getAttribute('cy')), y1 = Number(root.querySelector('[data-beam]')!.getAttribute('y2'));
+      gsap.fromTo(beam, { strokeDashoffset: 100 }, { strokeDashoffset: 0, ease: 'none', scrollTrigger: { trigger: root.querySelector('.story-steps'), start: 'top 60%', end: 'bottom 60%', scrub: 0.4 } });
+      gsap.fromTo(dot, { attr: { cy: y0 } }, { attr: { cy: y1 }, ease: 'none', scrollTrigger: { trigger: root.querySelector('.story-steps'), start: 'top 60%', end: 'bottom 60%', scrub: 0.4 } });
+      gsap.from(root.querySelector('.story-head'), { y: 40, opacity: 0, duration: .8, ease: 'power3.out', scrollTrigger: { trigger: root, start: 'top 75%' } });
+    });
+  });
+</script>

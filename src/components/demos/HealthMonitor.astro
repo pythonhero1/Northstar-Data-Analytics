@@ -1,0 +1,77 @@
+---
+import Demo from './Demo.astro';
+const updates = [
+  { id: 'core', n: 'WordPress core', from: '6.6.1', to: '6.6.2' },
+  { id: 'woo', n: 'WooCommerce', from: '9.2.0', to: '9.3.1' },
+  { id: 'forms', n: 'Forms plugin', from: '2.8.4', to: '2.9.0' },
+];
+---
+<Demo id="health-monitor" title="Site care · sample-shop.co.uk" hint="Apply updates (tested on staging first), take a backup or simulate an outage to see alerting and recovery." wide>
+  <div class="hm">
+    <div class="hm-status">
+      <div class="hm-big"><span class="hm-led" data-led aria-hidden="true"></span><div><b data-state>Online</b><small class="mono" data-up>Uptime 30 days: 99.98%</small></div></div>
+      <div class="hm-bars" aria-label="Uptime, last 30 days" data-bars>{Array.from({ length: 30 }, (_, i) => <i class:list={[i === 11 && 'warn']}></i>)}</div>
+      <dl class="hm-facts">
+        <div><dt>SSL certificate</dt><dd>Renews in 61 days</dd></div>
+        <div><dt>Last backup</dt><dd data-bk>Today 03:00</dd></div>
+        <div><dt>Response time</dt><dd data-rt>420 ms</dd></div>
+      </dl>
+      <div class="flex flex-wrap gap-2 mt-2"><button type="button" class="ui-btn" data-backup>Back up now</button><button type="button" class="ui-btn warn" data-outage>Simulate outage</button></div>
+    </div>
+    <div>
+      <p class="ui-label">Updates available</p>
+      <ul class="hm-up">{updates.map((u) => <li data-u={u.id}><span><b>{u.n}</b><small class="mono">{u.from} → {u.to}</small></span><button type="button" class="ui-btn pri" data-apply={u.id}>Update</button></li>)}</ul>
+      <ol class="ui-log h-[7.5rem] mt-2" data-log><li><time>03:00</time><span class="ok">Nightly backup complete (1.2 GB)</span></li></ol>
+    </div>
+  </div>
+</Demo>
+<style>
+  .hm { display: grid; gap: 1rem; }
+  @media (min-width: 800px) { .hm { grid-template-columns: 1fr 1fr; } }
+  .hm-big { display: flex; gap: .7rem; align-items: center; }
+  .hm-big b { display: block; font-size: 1.2rem; color: var(--color-heading); } .hm-big small { font-size: .72rem; color: var(--color-muted); }
+  .hm-led { width: 14px; height: 14px; border-radius: 50%; background: #1a9b5f; box-shadow: 0 0 0 5px rgba(26,155,95,.18); }
+  .hm-led.down { background: var(--color-danger); box-shadow: 0 0 0 5px rgba(200,50,40,.2); animation: iso-pulse .8s infinite; }
+  .hm-bars { display: grid; grid-template-columns: repeat(30, 1fr); gap: 2px; margin-top: .8rem; height: 1.8rem; }
+  .hm-bars :global(i) { border-radius: 2px; background: #3fbf7f; }
+  .hm-bars :global(i.warn) { background: #f3b941; } .hm-bars :global(i.down) { background: #e5786a; }
+  .hm-facts { margin-top: .8rem; font-size: .8rem; }
+  .hm-facts div { display: flex; justify-content: space-between; padding: .3rem 0; border-bottom: 1px dashed var(--color-line); }
+  .hm-facts dd { font-weight: 700; color: var(--color-heading); }
+  .hm-up { display: grid; gap: .35rem; }
+  .hm-up li { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: .45rem .55rem; border: 1px solid var(--color-line); border-radius: .4rem; background: #fff; font-size: .8rem; }
+  .hm-up li span { display: grid; } .hm-up small { color: var(--color-muted); font-size: .68rem; }
+</style>
+<script>
+  import { demo, $, $$, wait, logLine } from '../../scripts/demo-kit';
+  demo('health-monitor', (root, ctx) => {
+    const log = $(root, '[data-log]');
+    $$<HTMLButtonElement>(root, '[data-apply]').forEach((b) => b.addEventListener('click', async () => {
+      const li = b.closest('li')!; const name = li.querySelector('b')!.textContent;
+      b.disabled = true; ctx.touched();
+      b.textContent = 'Staging…'; logLine(log, `${name}: applied to staging`, 'info'); await wait(700);
+      logLine(log, `${name}: checkout, forms and key pages tested on staging`, 'ok'); b.textContent = 'Live…'; await wait(600);
+      logLine(log, `${name}: updated on live after a fresh backup`, 'ok');
+      b.replaceWith(Object.assign(document.createElement('span'), { className: 'ui-badge b-green', textContent: 'Up to date' }));
+      ctx.status(`${name} updated. Tested on staging first, with a backup to roll back to.`);
+    }));
+    $<HTMLButtonElement>(root, '[data-backup]').addEventListener('click', async (e) => {
+      const b = e.currentTarget as HTMLButtonElement; b.disabled = true; ctx.touched();
+      logLine(log, 'Manual backup started', 'info'); await wait(900);
+      $(root, '[data-bk]').textContent = 'Just now'; logLine(log, 'Backup stored off-site (1.2 GB), restore tested', 'ok');
+      ctx.status('Backup complete and stored off-site.'); b.disabled = false;
+    });
+    $<HTMLButtonElement>(root, '[data-outage]').addEventListener('click', async (e) => {
+      const b = e.currentTarget as HTMLButtonElement; b.disabled = true; ctx.touched();
+      const led = $(root, '[data-led]'); const last = $(root, '[data-bars]').lastElementChild!;
+      led.classList.add('down'); $(root, '[data-state]').textContent = 'Down'; $(root, '[data-rt]').textContent = 'timeout'; last.className = 'down';
+      logLine(log, 'Check failed from 3 locations: HTTP 502', 'err'); await wait(800);
+      logLine(log, 'Alert sent to on-call engineer and site owner', 'warn'); await wait(900);
+      logLine(log, 'PHP workers restarted automatically', 'info'); await wait(900);
+      led.classList.remove('down'); $(root, '[data-state]').textContent = 'Online'; $(root, '[data-rt]').textContent = '450 ms'; last.className = 'warn';
+      $(root, '[data-up]').textContent = 'Uptime 30 days: 99.95%';
+      logLine(log, 'Recovered after 3 minutes · incident note added to monthly report', 'ok');
+      ctx.status('Outage detected, alerted and recovered in about 3 minutes.'); b.disabled = false;
+    });
+  });
+</script>

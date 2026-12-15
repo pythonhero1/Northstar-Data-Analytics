@@ -1,0 +1,75 @@
+---
+import Demo from './Demo.astro';
+const findings = [
+  { id: 'plugin', sev: 'High', b: 'b-red', t: 'Outdated plugin with a known vulnerability', fix: 'Updated to the patched version and removed two unused plugins.', pts: 22 },
+  { id: 'mfa', sev: 'High', b: 'b-red', t: 'Admin accounts without two-factor sign-in', fix: 'Two-factor sign-in enforced for every admin account.', pts: 20 },
+  { id: 'headers', sev: 'Medium', b: 'b-amber', t: 'Missing security headers (CSP, HSTS)', fix: 'Content-Security-Policy, HSTS and frame protections added.', pts: 14 },
+  { id: 'login', sev: 'Medium', b: 'b-amber', t: 'No rate limit on the login page', fix: 'Login attempts limited and suspicious IPs blocked.', pts: 10 },
+  { id: 'backup', sev: 'Low', b: 'b-blue', t: 'Backups stored on the same server', fix: 'Backups moved off-site with 30-day retention.', pts: 6 },
+];
+---
+<Demo id="security-scan" title="Security review · sample site" hint="Run the scan, then fix each finding. The score and header table update as issues close." wide>
+  <div class="sc" data-findings={JSON.stringify(findings)}>
+    <div class="sc-score">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" class="sc-bg" /><circle cx="60" cy="60" r="50" class="sc-fg" pathLength="100" data-ring /></svg>
+      <div class="sc-num"><b data-score>—</b><span>Security score</span></div>
+      <button type="button" class="ui-btn pri" data-scan>Run scan</button>
+    </div>
+    <div class="min-w-0">
+      <ul class="sc-list" data-list aria-live="polite"><li class="sc-wait">Scan not run yet.</li></ul>
+    </div>
+  </div>
+</Demo>
+<style>
+  .sc { display: grid; gap: 1rem; }
+  @media (min-width: 760px) { .sc { grid-template-columns: 12rem 1fr; } }
+  .sc-score { position: relative; display: grid; justify-items: center; gap: .6rem; align-content: start; }
+  .sc-score svg { width: 9rem; transform: rotate(-90deg); }
+  .sc-bg { fill: none; stroke: #edf1f7; stroke-width: 10; }
+  .sc-fg { fill: none; stroke: var(--sc, #e5786a); stroke-width: 10; stroke-linecap: round; stroke-dasharray: var(--sv, 0) 100; transition: stroke-dasharray .8s var(--spring), stroke .4s; }
+  .sc-num { position: absolute; top: 3rem; display: grid; text-align: center; }
+  .sc-num b { font: 700 1.8rem var(--font-mono); color: var(--color-heading); line-height: 1; } .sc-num span { font-size: .65rem; color: var(--color-muted); }
+  .sc-list { display: grid; gap: .4rem; }
+  .sc-list :global(li) { display: grid; grid-template-columns: auto 1fr auto; gap: .6rem; align-items: center; padding: .55rem .65rem; border: 1px solid var(--color-line); border-radius: .45rem; background: #fff; font-size: .8rem; animation: ui-in .3s var(--ease) both; }
+  .sc-list :global(li.fixed) { background: #f3fbf6; border-color: #9fdcb4; }
+  .sc-list :global(li.fixed .t) { color: var(--color-muted); }
+  .sc-list :global(.t) { font-weight: 700; color: var(--color-heading); }
+  .sc-list :global(small) { display: block; font-weight: 500; color: var(--color-success); }
+  .sc-list :global(.sc-wait) { display: block; color: var(--color-muted); border-style: dashed; }
+</style>
+<script>
+  import { demo, $, wait } from '../../scripts/demo-kit';
+  type F = { id: string; sev: string; b: string; t: string; fix: string; pts: number };
+  demo('security-scan', (root, ctx) => {
+    const fs = JSON.parse($(root, '[data-findings]').dataset.findings!) as F[];
+    let score = 28;
+    const setScore = (s: number) => {
+      score = s; $(root, '[data-score]').textContent = String(s);
+      const r = $(root, '.sc-score'); r.style.setProperty('--sv', String(s)); r.style.setProperty('--sc', s >= 85 ? '#1a9b5f' : s >= 60 ? '#e59a1c' : '#e5786a');
+    };
+    const scan = $<HTMLButtonElement>(root, '[data-scan]');
+    scan.addEventListener('click', async () => {
+      scan.disabled = true; ctx.touched();
+      const list = $(root, '[data-list]'); list.innerHTML = '';
+      setScore(0);
+      for (const f of fs) {
+        await wait(320);
+        const li = document.createElement('li');
+        li.innerHTML = `<span class="ui-badge ${f.b}"></span><span class="t"></span><button type="button" class="ui-btn">Fix</button>`;
+        li.children[0].textContent = f.sev; li.children[1].textContent = f.t;
+        li.querySelector('button')!.setAttribute('aria-label', `Fix: ${f.t}`);
+        li.querySelector('button')!.addEventListener('click', async (e) => {
+          const b = e.currentTarget as HTMLButtonElement; b.disabled = true; b.textContent = 'Fixing…'; await wait(600);
+          li.classList.add('fixed'); b.replaceWith(Object.assign(document.createElement('span'), { className: 'ui-badge b-green', textContent: 'Fixed' }));
+          const sm = document.createElement('small'); sm.textContent = f.fix; li.children[1].append(sm);
+          setScore(Math.min(100, score + f.pts));
+          ctx.status(score >= 100 ? 'All findings closed. A re-scan is scheduled monthly.' : `${f.sev} finding fixed. Score ${score}.`);
+        });
+        list.append(li);
+      }
+      setScore(28);
+      ctx.status(`Scan complete: ${fs.length} findings, 2 high severity.`);
+      scan.textContent = 'Scan again'; scan.disabled = false;
+    });
+  });
+</script>

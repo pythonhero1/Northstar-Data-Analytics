@@ -1,7 +1,5 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import HeroBackdrop from '../../components/HeroBackdrop.astro';
-import SplitHeading from '../../components/SplitHeading.astro';
 import Icon from '../../components/Icon.astro';
 import EnquiryBand from '../../components/EnquiryBand.astro';
 import LinkCard from '../../components/LinkCard.astro';
@@ -17,6 +15,7 @@ const { art } = Astro.props;
 const { pick, serviceMap, solutionMap } = await getCatalog();
 const { Content, headings } = await render(art);
 const d = art.data;
+const h2s = headings.filter((h) => h.depth === 2);
 const services = pick(serviceMap, d.relatedServices);
 const solutions = pick(solutionMap, d.relatedSolutions);
 const iso = (x: Date) => x.toISOString().slice(0, 10);
@@ -29,30 +28,35 @@ const org = { '@type': 'Organization', name: COMPANY.name };
   schema={[{ '@context': 'https://schema.org', '@type': 'Article', headline: d.title, description: d.description, datePublished: iso(d.published), dateModified: iso(d.updated ?? d.published), author: org, publisher: org }]}
 >
   <article>
-    <header class="has-bd bg-[linear-gradient(180deg,#eef5fe_0%,#ffffff_100%)]">
-      <HeroBackdrop />
-      <div class="hero-in container-ns py-12 md:py-16 max-w-4xl">
-        <p class="eyebrow">{d.topic} guide · {d.readingMinutes} min read</p>
-        <SplitHeading class="mt-3" text={d.title} />
-        <p class="lede mt-4">{d.description}</p>
-        <p class="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[var(--color-muted)]">
-          <span class="inline-flex items-center gap-1.5 font-semibold text-[var(--color-heading)]"><Icon name="building" size={16} />{COMPANY.name}</span>
-          <span aria-hidden="true">·</span>
-          <span>Published <time datetime={iso(d.published)}>{fmt(d.published)}</time></span>
-          <span aria-hidden="true">·</span>
-          <span>For {d.audience.join(' and ').toLowerCase()}</span>
-        </p>
+    <div class="ar-prog" aria-hidden="true"><span data-ar-prog></span></div>
+    <header class="ar-head">
+      <div class="container-ns ar-grid">
+        <div>
+          <p class="kicker">{d.topic} guide · {d.readingMinutes} min read</p>
+          <h1 class="mt-4 h-xl">{d.title}</h1>
+          <p class="mt-5 text-[1.0625rem] max-w-2xl">{d.description}</p>
+          <p class="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[var(--color-muted)]">
+            <span class="inline-flex items-center gap-1.5 font-semibold text-[var(--color-heading)]"><Icon name="building" size={16} />{COMPANY.name}</span>
+            <span aria-hidden="true">·</span>
+            <span>Published <time datetime={iso(d.published)}>{fmt(d.published)}</time></span>
+            <span aria-hidden="true">·</span>
+            <span>For {d.audience.join(' and ').toLowerCase()}</span>
+          </p>
+        </div>
+        <ol class="ar-map" aria-label="Sections in this guide">
+          {h2s.map((h, i) => <li style={`--i:${i}`}><a href={`#${h.slug}`}><span class="mono">{String(i + 1).padStart(2, '0')}</span>{h.text}</a></li>)}
+        </ol>
       </div>
     </header>
     <div class="container-ns grid gap-12 lg:grid-cols-[1fr_18rem] py-10">
       <div class="prose-ns min-w-0"><Content /></div>
       <aside class="lg:sticky lg:top-28 self-start grid gap-4" aria-label="Guide contents and related services">
-        <nav class="card !p-5" data-toc aria-label="On this page"><p class="font-bold text-[var(--color-heading)] mb-2">On this page</p><ul>{headings.filter((h) => h.depth === 2).map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul></nav>
+        <nav class="ar-toc" data-toc aria-label="On this page"><p class="mono">On this page</p><ul>{h2s.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul></nav>
         <div class="card !p-5">
           <p class="font-bold text-[var(--color-heading)]">Related services</p>
           <ul class="mt-3 grid gap-2 text-[0.9375rem]">{services.map((s) => <li><a href={serviceUrl(s)} class="inline-flex items-start gap-2"><Icon name={s.data.icon} size={18} class="mt-0.5" />{s.data.title}</a></li>)}</ul>
         </div>
-        <div class="card !p-5 bg-[var(--color-pale)] border-transparent">
+        <div class="ar-cta">
           <p class="font-bold text-[var(--color-heading)]">Planning a project like this?</p>
           <p class="mt-1 text-sm">Send a short description and we will reply with questions and next steps.</p>
           <a href={`/contact?service=${services[0].id}`} class="btn btn-primary mt-3 w-full">Discuss Your Project</a>
@@ -61,12 +65,42 @@ const org = { '@type': 'Organization', name: COMPANY.name };
     </div>
   </article>
   {solutions.length > 0 && (
-    <section class="section section-panel" aria-labelledby="rel-sol">
+    <section class="section ar-rel" aria-labelledby="rel-sol">
       <div class="container-ns">
-        <h2 id="rel-sol" class="!text-[1.5rem]">See it applied</h2>
+        <p class="kicker">Runnable workflows</p>
+        <h2 id="rel-sol" class="mt-3 h-lg">See it applied</h2>
         <div class="mt-6 grid gap-4 md:grid-cols-3">{solutions.map((s) => <LinkCard href={solutionUrl(s.id)} title={s.data.title} body={s.data.summary} icon={s.data.icon} meta="Solution" />)}</div>
       </div>
     </section>
   )}
   <EnquiryBand service={services[0].id} />
 </BaseLayout>
+<style>
+  .ar-prog { position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 60; pointer-events: none; }
+  .ar-prog span { display: block; height: 100%; width: 100%; transform-origin: 0 50%; transform: scaleX(var(--p, 0)); background: linear-gradient(90deg, var(--color-brand), #1a9b5f); }
+  .ar-head { padding-block: clamp(2.5rem, 2rem + 3vw, 4.5rem); background: linear-gradient(#f6f9fe, #fff); border-bottom: 1px solid var(--color-line); }
+  .ar-grid { display: grid; gap: 2rem 4rem; align-items: end; }
+  @media (min-width: 64rem) { .ar-grid { grid-template-columns: 1.5fr 1fr; } }
+  .ar-map { display: grid; gap: .35rem; padding: 1rem; border-radius: var(--radius-panel); background: #fff; border: 1px solid var(--color-line); box-shadow: 0 30px 50px -40px rgba(13,42,90,.6); }
+  .ar-map a { display: flex; gap: .7rem; align-items: baseline; padding: .45rem .5rem; border-radius: .4rem; font-weight: 600; font-size: .9rem; color: var(--color-heading); text-decoration: none; transition: background-color .2s, transform .3s; }
+  .ar-map a:hover { background: #f3f8ff; transform: translateX(4px); }
+  .ar-map .mono { font-size: .7rem; color: var(--color-brand-strong); }
+  .ar-toc { padding: 1.1rem 1.1rem 1.2rem; border-left: 2px solid var(--color-line); }
+  .ar-toc > p { font-size: .7rem; text-transform: uppercase; letter-spacing: .1em; color: var(--color-muted); font-weight: 700; margin-bottom: .5rem; }
+  .ar-toc li a { display: block; padding: .35rem 0 .35rem .8rem; margin-left: calc(-1.1rem - 2px); border-left: 2px solid transparent; font-size: .9rem; color: var(--color-muted); text-decoration: none; transition: color .2s, border-color .2s; }
+  .ar-toc li a:hover { color: var(--color-heading); }
+  .ar-toc li a[aria-current="true"] { color: var(--color-brand-strong); border-left-color: var(--color-brand-strong); font-weight: 700; }
+  .ar-cta { padding: 1.2rem; border-radius: var(--radius-panel); background: #081630; color: #c9d8ee; }
+  .ar-cta p:first-child { color: #fff !important; }
+  .ar-rel { background: #f6f9fe; border-top: 1px solid var(--color-line); }
+</style>
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-ar-prog]');
+  const art = document.querySelector<HTMLElement>('.prose-ns');
+  if (bar && art) {
+    let raf = 0;
+    const upd = () => { raf = 0; const r = art.getBoundingClientRect(); const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight))); bar.style.setProperty('--p', String(p)); };
+    addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(upd); }, { passive: true });
+    upd();
+  }
+</script>

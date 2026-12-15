@@ -1,0 +1,22 @@
+---
+/**
+ * Isometric scene wrapper. Children use world coordinates via Prism/Surface/Flow.
+ * The viewBox is passed explicitly so HTML overlays can be positioned with pct().
+ */
+interface Props { vb: [number, number, number, number]; label: string; id: string; class?: string; grid?: boolean; dark?: boolean }
+const { vb, label, id, class: cls, grid = true, dark = false } = Astro.props;
+---
+<svg class:list={['iso-scene', cls]} viewBox={vb.join(' ')} role="img" aria-label={label} data-iso-scene preserveAspectRatio="xMidYMid meet">
+  <defs>
+    <pattern id={`${id}-grid`} width="34.64" height="20" patternUnits="userSpaceOnUse" patternTransform="translate(0 0)">
+      <path d="M0 10 L17.32 0 L34.64 10 L17.32 20 Z" fill="none" stroke={dark ? 'rgba(120,170,255,.13)' : 'rgba(23,91,181,.10)'} stroke-width="0.8" />
+    </pattern>
+    <radialGradient id={`${id}-fade`} cx="50%" cy="48%" r="58%"><stop offset="55%" stop-color="#fff" /><stop offset="100%" stop-color="#fff" stop-opacity="0" /></radialGradient>
+    <mask id={`${id}-mask`}><rect x={vb[0]} y={vb[1]} width={vb[2]} height={vb[3]} fill={`url(#${id}-fade)`} /></mask>
+    <filter id={`${id}-soft`} x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9" /></filter>
+    <filter id={`${id}-glow`} x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.2" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+    <linearGradient id={`${id}-sheen`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55" /><stop offset=".45" stop-color="#fff" stop-opacity="0" /></linearGradient>
+  </defs>
+  {grid && <rect x={vb[0]} y={vb[1]} width={vb[2]} height={vb[3]} fill={`url(#${id}-grid)`} mask={`url(#${id}-mask)`} />}
+  <slot />
+</svg>

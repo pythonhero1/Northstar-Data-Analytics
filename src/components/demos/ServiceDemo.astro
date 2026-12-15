@@ -1,0 +1,66 @@
+---
+/** Maps each service id to its interactive demo (sample data only). */
+import SitePreview from './SitePreview.astro';
+import BlockEditor from './BlockEditor.astro';
+import DragEditor from './DragEditor.astro';
+import Storefront from './Storefront.astro';
+import CheckoutAdmin from './CheckoutAdmin.astro';
+import BeforeAfter from './BeforeAfter.astro';
+import MigrationJourney from './MigrationJourney.astro';
+import ContentMap from './ContentMap.astro';
+import EntityTransfer from './EntityTransfer.astro';
+import SaasApp from './SaasApp.astro';
+import PhoneProto from './PhoneProto.astro';
+import ClientPortal from './ClientPortal.astro';
+import JobTracker from './JobTracker.astro';
+import ApiConsole from './ApiConsole.astro';
+import Strangler from './Strangler.astro';
+import WorkflowBuilder from './WorkflowBuilder.astro';
+import AgentRun from './AgentRun.astro';
+import KnowledgeQA from './KnowledgeQA.astro';
+import DocExtract from './DocExtract.astro';
+import EvalPlayground from './EvalPlayground.astro';
+import BiDashboard from './BiDashboard.astro';
+import DataPipeline from './DataPipeline.astro';
+import ReportGen from './ReportGen.astro';
+import Attribution from './Attribution.astro';
+import Bottleneck from './Bottleneck.astro';
+import DeployPipeline from './DeployPipeline.astro';
+import HealthMonitor from './HealthMonitor.astro';
+import PerfToggles from './PerfToggles.astro';
+import SecurityScan from './SecurityScan.astro';
+interface Props { id: string }
+const MAP: Record<string, any> = {
+  'business-website-development': SitePreview,
+  'wordpress-development': BlockEditor,
+  'wix-development': DragEditor,
+  'shopify-development': Storefront,
+  'woocommerce-development': CheckoutAdmin,
+  'website-redesign': BeforeAfter,
+  'website-store-migrations': MigrationJourney,
+  'wix-to-wordpress-migration': ContentMap,
+  'woocommerce-shopify-migration': EntityTransfer,
+  'web-applications': SaasApp,
+  'mobile-applications': PhoneProto,
+  'client-portals': ClientPortal,
+  'internal-business-tools': JobTracker,
+  'api-integrations': ApiConsole,
+  'legacy-modernization': Strangler,
+  'n8n-workflow-automation': WorkflowBuilder,
+  'ai-agents': AgentRun,
+  'ai-knowledge-assistants': KnowledgeQA,
+  'intelligent-document-processing': DocExtract,
+  'ai-product-development': EvalPlayground,
+  'business-intelligence-dashboards': BiDashboard,
+  'data-integration-pipelines': DataPipeline,
+  'automated-reporting': ReportGen,
+  'sales-marketing-analytics': Attribution,
+  'operational-analytics': Bottleneck,
+  'cloud-deployment': DeployPipeline,
+  'website-maintenance': HealthMonitor,
+  'performance-optimization': PerfToggles,
+  'security-hardening': SecurityScan,
+};
+const C = MAP[Astro.props.id];
+---
+{C && <C />}

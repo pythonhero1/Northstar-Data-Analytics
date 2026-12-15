@@ -1,0 +1,105 @@
+---
+import Demo from './Demo.astro';
+---
+<Demo id="saas-app" title="app.sample-saas.io · Projects" hint="Switch views, create a project and change your role. Permissions change what you can do." wide>
+  <div class="sa">
+    <nav class="sa-side" aria-label="App sections">
+      <p class="sa-brand">◆ Tasklane</p>
+      <button type="button" class="sa-nav" aria-pressed="true" data-view="dash">Dashboard</button>
+      <button type="button" class="sa-nav" aria-pressed="false" data-view="proj">Projects</button>
+      <button type="button" class="sa-nav" aria-pressed="false" data-view="team">Team</button>
+      <label class="sa-role"><span class="ui-label">Signed in as</span>
+        <select class="ui-select" data-role><option value="admin">Admin</option><option value="member">Member</option><option value="viewer">Viewer</option></select></label>
+    </nav>
+    <div class="sa-main">
+      <section data-panel="dash">
+        <div class="sa-kpis">
+          <div class="ui-card ui-kpi"><b data-k-open>7</b><span>Open projects</span></div>
+          <div class="ui-card ui-kpi"><b>23</b><span>Tasks due this week</span></div>
+          <div class="ui-card ui-kpi"><b>92%</b><span>On-time rate</span></div>
+        </div>
+        <svg viewBox="0 0 300 80" class="sa-chart" role="img" aria-label="Tasks completed per day, sample data">
+          <defs><linearGradient id="sa-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#207de9" stop-opacity=".35" /><stop offset="1" stop-color="#207de9" stop-opacity="0" /></linearGradient></defs>
+          <path d="M0 60 L40 48 L80 54 L120 30 L160 36 L200 22 L240 28 L300 12 L300 80 L0 80Z" fill="url(#sa-g)" />
+          <path d="M0 60 L40 48 L80 54 L120 30 L160 36 L200 22 L240 28 L300 12" fill="none" stroke="#207de9" stroke-width="2" class="draw-line" />
+        </svg>
+      </section>
+      <section data-panel="proj" hidden>
+        <form class="sa-new" data-new>
+          <label class="flex-1"><span class="ui-label">New project</span><input class="ui-input" name="name" placeholder="e.g. Spring launch" maxlength="40" /></label>
+          <label><span class="ui-label">Due</span><select class="ui-select" name="due"><option>This week</option><option>Next week</option><option>This month</option></select></label>
+          <button class="ui-btn pri" type="submit" data-needs="member">Create</button>
+        </form>
+        <table class="ui-table mt-3"><thead><tr><th scope="col">Project</th><th scope="col">Due</th><th scope="col">Progress</th><th scope="col"><span class="ui-sr">Actions</span></th></tr></thead>
+          <tbody data-rows>
+            <tr><td>Website refresh</td><td>This week</td><td><div class="ui-meter"><span style="width:72%"></span></div></td><td><button type="button" class="ui-btn warn" data-del data-needs="admin">Archive</button></td></tr>
+            <tr><td>Q3 onboarding</td><td>This month</td><td><div class="ui-meter"><span style="width:35%"></span></div></td><td><button type="button" class="ui-btn warn" data-del data-needs="admin">Archive</button></td></tr>
+          </tbody>
+        </table>
+      </section>
+      <section data-panel="team" hidden>
+        <ul class="sa-team">
+          <li><span class="sa-av" style="--c:#207de9">A</span>Account owner <span class="ui-badge b-violet">Admin</span></li>
+          <li><span class="sa-av" style="--c:#1a9b5f">D</span>Designer seat <span class="ui-badge b-blue">Member</span></li>
+          <li><span class="sa-av" style="--c:#c77700">C</span>Client reviewer <span class="ui-badge b-amber">Viewer</span></li>
+        </ul>
+        <button type="button" class="ui-btn mt-3" data-needs="admin" data-invite>Invite teammate</button>
+      </section>
+      <p class="sa-perm" data-perm aria-live="polite">Admins can create, archive and invite.</p>
+    </div>
+  </div>
+</Demo>
+<style>
+  .sa { display: grid; gap: 0; border: 1px solid var(--color-line); border-radius: .5rem; overflow: hidden; min-height: 19rem; }
+  @media (min-width: 720px) { .sa { grid-template-columns: 11rem 1fr; } }
+  .sa-side { display: flex; flex-wrap: wrap; gap: .25rem; padding: .75rem; background: #0c1730; align-content: start; }
+  @media (min-width: 720px) { .sa-side { flex-direction: column; flex-wrap: nowrap; } }
+  .sa-brand { color: #fff; font-weight: 800; margin-bottom: .4rem; width: 100%; }
+  .sa-nav { text-align: left; padding: .45rem .6rem; border-radius: .35rem; border: 0; background: none; color: #9db2d0; font-weight: 600; font-size: .82rem; cursor: pointer; }
+  .sa-nav[aria-pressed="true"] { background: rgba(90,176,255,.16); color: #fff; }
+  .sa-role { margin-top: auto; width: 100%; padding-top: .6rem; } .sa-role .ui-label { color: #6f8db8; }
+  .sa-main { padding: .9rem; background: #fbfcfe; min-width: 0; overflow-x: auto; }
+  .sa-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+  .sa-chart { width: 100%; height: 7rem; margin-top: .8rem; }
+  .sa-new { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; }
+  .sa-team { display: grid; gap: .4rem; font-size: .85rem; }
+  .sa-team li { display: flex; gap: .6rem; align-items: center; padding: .5rem; border-radius: .4rem; background: #fff; border: 1px solid var(--color-line); }
+  .sa-team .ui-badge { margin-left: auto; }
+  .sa-av { width: 1.8rem; height: 1.8rem; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: #fff; font-weight: 800; font-size: .75rem; }
+  .sa-perm { margin-top: .8rem; font-size: .75rem; color: var(--color-muted); }
+</style>
+<script>
+  import { demo, $, $$, flash } from '../../scripts/demo-kit';
+  const RANK: Record<string, number> = { viewer: 0, member: 1, admin: 2 };
+  const MSG: Record<string, string> = { admin: 'Admins can create, archive and invite.', member: 'Members can create projects but not archive them or invite people.', viewer: 'Viewers can see everything and change nothing.' };
+  demo('saas-app', (root, ctx) => {
+    const role = $<HTMLSelectElement>(root, '[data-role]');
+    const applyRole = () => {
+      $$<HTMLButtonElement>(root, '[data-needs]').forEach((b) => (b.disabled = RANK[role.value] < RANK[b.dataset.needs!]));
+      $(root, '[data-perm]').textContent = MSG[role.value];
+    };
+    role.addEventListener('change', () => { applyRole(); ctx.status(`Role switched to ${role.value}.`); ctx.touched(); });
+    $$<HTMLButtonElement>(root, '[data-view]').forEach((b, _, all) => b.addEventListener('click', () => {
+      all.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      $$(root, '[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== b.dataset.view));
+      ctx.touched();
+    }));
+    const rows = $(root, '[data-rows]');
+    const count = () => ($(root, '[data-k-open]').textContent = String(5 + rows.children.length));
+    const bindDel = (btn: HTMLButtonElement) => btn.addEventListener('click', () => { const tr = btn.closest('tr')!; const name = tr.cells[0].textContent; tr.remove(); count(); ctx.status(`${name} archived. It can be restored for 30 days.`); });
+    $$<HTMLButtonElement>(root, '[data-del]').forEach(bindDel);
+    $<HTMLFormElement>(root, '[data-new]').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const f = e.target as HTMLFormElement;
+      const name = (f.elements.namedItem('name') as HTMLInputElement);
+      if (!name.value.trim()) { ctx.status('Give the project a name first.'); name.focus(); return; }
+      const tr = document.createElement('tr');
+      tr.innerHTML = '<td></td><td></td><td><div class="ui-meter"><span style="width:0%"></span></div></td><td><button type="button" class="ui-btn warn" data-del data-needs="admin">Archive</button></td>';
+      tr.cells[0].textContent = name.value.trim(); tr.cells[1].textContent = (f.elements.namedItem('due') as HTMLSelectElement).value;
+      rows.prepend(tr); flash(tr); bindDel(tr.querySelector('button')!); applyRole(); count();
+      ctx.status(`Project “${name.value.trim()}” created and shared with the team.`); name.value = ''; ctx.touched();
+    });
+    $(root, '[data-invite]').addEventListener('click', () => ctx.status('Invite sent (simulated). New members join with the Member role.'));
+    applyRole();
+  });
+</script>

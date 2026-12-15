@@ -1,0 +1,83 @@
+---
+import Demo from './Demo.astro';
+const mods = [
+  { id: 'auth', label: 'Sign-in' },
+  { id: 'orders', label: 'Orders' },
+  { id: 'billing', label: 'Billing' },
+  { id: 'reports', label: 'Reports' },
+];
+---
+<Demo id="strangler" title="Modernisation plan · phased cut-over" hint="Move traffic module by module from the legacy system to the new one. Roll back any step instantly." wide>
+  <div class="sg" data-mods={JSON.stringify(mods)}>
+    <div class="sg-sys">
+      <div class="sg-box sg-old"><b>Legacy system</b><small>2009 · single server</small><span class="mono" data-old-load>100% of traffic</span></div>
+      <div class="sg-router mono" aria-hidden="true">ROUTER</div>
+      <div class="sg-box sg-new"><b>New platform</b><small>Cloud · tested services</small><span class="mono" data-new-load>0% of traffic</span></div>
+    </div>
+    <ul class="sg-mods">
+      {mods.map((m) => (
+        <li data-mod={m.id}>
+          <span class="sg-name">{m.label}</span>
+          <span class="sg-track" aria-hidden="true"><span class="sg-fill"></span></span>
+          <span class="sg-pct mono" data-pct>0% new</span>
+          <span class="flex gap-1">
+            <button type="button" class="ui-btn" data-step>Shift 50%</button>
+            <button type="button" class="ui-btn warn" data-back disabled>Roll back</button>
+          </span>
+        </li>
+      ))}
+    </ul>
+    <ol class="ui-log h-[6rem] mt-3" data-log><li><time>--:--</time><span class="info">Each module moves in two steps with checks between them.</span></li></ol>
+  </div>
+</Demo>
+<style>
+  .sg-sys { display: grid; grid-template-columns: 1fr auto 1fr; gap: .6rem; align-items: center; }
+  .sg-box { display: grid; gap: .1rem; padding: .8rem; border-radius: .55rem; text-align: center; }
+  .sg-box b { font-size: .95rem; } .sg-box small { font-size: .7rem; opacity: .8; } .sg-box .mono { font-size: .75rem; margin-top: .2rem; }
+  .sg-old { background: repeating-linear-gradient(135deg, #f3ece2 0 8px, #efe5d8 8px 16px); color: #6b4a1f; border: 1px solid #e1cfb5; }
+  .sg-new { background: linear-gradient(140deg, #0c2147, #175bb5); color: #fff; }
+  .sg-router { padding: .35rem .5rem; border-radius: .35rem; background: #071228; color: #8ec5ff; font-size: .62rem; letter-spacing: .1em; }
+  .sg-mods { display: grid; gap: .4rem; margin-top: .9rem; }
+  .sg-mods li { display: grid; grid-template-columns: 5.5rem 1fr 5rem auto; gap: .6rem; align-items: center; padding: .4rem .5rem; border: 1px solid var(--color-line); border-radius: .45rem; background: #fff; font-size: .82rem; }
+  @media (max-width: 640px) { .sg-mods li { grid-template-columns: 1fr auto; } .sg-track { grid-column: 1 / -1; } }
+  .sg-name { font-weight: 800; color: var(--color-heading); }
+  .sg-track { height: .55rem; border-radius: 999px; background: #efe5d8; overflow: hidden; }
+  .sg-fill { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #207de9, #5ab0ff); transition: width .7s var(--spring); }
+  .sg-pct { font-size: .72rem; color: var(--color-muted); }
+  li[data-done] .sg-pct { color: var(--color-success); font-weight: 700; }
+</style>
+<script>
+  import { demo, $, $$, logLine, wait } from '../../scripts/demo-kit';
+  demo('strangler', (root, ctx) => {
+    const lis = $$(root, '[data-mod]');
+    const share = new Map(lis.map((l) => [l.dataset.mod!, 0]));
+    const log = $(root, '[data-log]');
+    const total = () => {
+      const avg = Math.round([...share.values()].reduce((a, b) => a + b, 0) / share.size);
+      $(root, '[data-new-load]').textContent = `${avg}% of traffic`;
+      $(root, '[data-old-load]').textContent = `${100 - avg}% of traffic`;
+      return avg;
+    };
+    lis.forEach((li) => {
+      const id = li.dataset.mod!, name = $(li, '.sg-name').textContent!;
+      const step = $<HTMLButtonElement>(li, '[data-step]'), back = $<HTMLButtonElement>(li, '[data-back]');
+      const set = (v: number) => {
+        share.set(id, v); $(li, '.sg-fill').style.width = v + '%';
+        $(li, '[data-pct]').textContent = `${v}% new`;
+        step.disabled = v >= 100; step.textContent = v >= 50 ? 'Shift 100%' : 'Shift 50%';
+        back.disabled = v === 0; li.toggleAttribute('data-done', v === 100);
+        const t = total();
+        if (t === 100) ctx.status('All modules run on the new platform. The legacy system can be retired.');
+      };
+      step.addEventListener('click', async () => {
+        step.disabled = true; ctx.touched();
+        const next = share.get(id)! + 50;
+        logLine(log, `${name}: routing ${next}% to new platform`, 'info');
+        await wait(600);
+        logLine(log, `${name}: error rate 0.1%, response time normal. Check passed.`);
+        set(next);
+      });
+      back.addEventListener('click', () => { set(0); logLine(log, `${name}: rolled back to legacy in one switch`, 'warn'); ctx.status(`${name} rolled back. No data lost: both systems share the same records during cut-over.`); });
+    });
+  });
+</script>

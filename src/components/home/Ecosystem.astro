@@ -1,0 +1,272 @@
+---
+/**
+ * Homepage hero: the Northstar Digital Ecosystem.
+ * Seven isometric modules around a hub. Visitors trigger scenarios and watch
+ * illustrative data move through the systems. Server HTML shows the full
+ * static picture and a text description; scripts add the live run.
+ */
+import Scene from '../art/Scene.astro';
+import Prism from '../art/Prism.astro';
+import Face from '../art/Face.astro';
+import Flow from '../art/Flow.astro';
+import ModuleArt from '../art/ModuleArt.astro';
+import Icon from '../Icon.astro';
+import { pct } from '../../lib/iso';
+import { categoryUrl } from '../../lib/site';
+
+const SC = 'eco';
+const HUB = 300, R = 238;
+const defs = [
+  { id: 'website', label: 'Website', cap: 'Lead-generation websites', href: categoryUrl('web-ecommerce'), angle: -135 },
+  { id: 'store', label: 'E-commerce', cap: 'Online stores and checkout', href: '/services/web-ecommerce/shopify-development', angle: -83 },
+  { id: 'software', label: 'Custom software', cap: 'Apps, portals and internal tools', href: categoryUrl('custom-software'), angle: -31 },
+  { id: 'ai', label: 'AI & automation', cap: 'Routing, agents and document AI', href: categoryUrl('ai-automation'), angle: 21 },
+  { id: 'crm', label: 'CRM', cap: 'Records, pipelines and follow-up', href: '/solutions/crm-system-integration', angle: 73 },
+  { id: 'analytics', label: 'Data analytics', cap: 'Dashboards and reporting', href: categoryUrl('data-analytics'), angle: 125 },
+  { id: 'cloud', label: 'Cloud', cap: 'Hosting, deployment and monitoring', href: categoryUrl('cloud-support'), angle: 177 },
+];
+const mods = defs.map((m) => {
+  const a = (m.angle * Math.PI) / 180;
+  const cx = Math.round(HUB + R * Math.cos(a)), cy = Math.round(HUB + R * Math.sin(a));
+  return { ...m, cx, cy, ox: cx - 60, oy: cy - 60 };
+});
+const vb: [number, number, number, number] = [-470, -40, 940, 690];
+const flowPath = (m: (typeof mods)[number]): [number, number][] => [[m.cx, m.cy], [m.cx, HUB], [HUB, HUB]];
+const back = (m: (typeof mods)[number]): [number, number][] => [[HUB, HUB], [m.cx, HUB], [m.cx, m.cy]];
+// Painter's order: further back (smaller x + y) first; hub sits at its own depth.
+const items = [...mods.map((m) => ({ kind: 'mod' as const, depth: m.cx + m.cy, m })), { kind: 'hub' as const, depth: HUB * 2, m: null }].sort((a, b) => a.depth - b.depth);
+const tops = Object.fromEntries(mods.map((m) => [m.id, pct(vb, m.cx, m.cy, 110)]));
+
+const scenarios = [
+  {
+    id: 'enquiry', label: 'Customer enquiry', icon: 'inbox',
+    steps: [
+      { mod: 'website', t: 'Form submitted on the website', d: 'Project: Online store · Source: Search', rec: { Contact: 'S. Rivera (sample)', Project: 'Online store', Source: 'Search' } },
+      { mod: 'crm', t: 'CRM record matched', d: 'Existing contact updated, no duplicate created', rec: { 'CRM record': 'Updated · #C-2207' } },
+      { mod: 'ai', t: 'Automation applies routing rule', d: 'project = Online store → Web team', rec: { Route: 'Web team', Confidence: 'Rule match' } },
+      { mod: 'software', t: 'Project lead notified', d: 'Task created in the team workspace, due today', rec: { Task: 'Call back · due today' } },
+      { mod: 'analytics', t: 'Dashboard updated', d: 'Qualified enquiries this week 13 → 14', rec: { Status: 'Qualified' }, kpi: { enq: 1 } },
+    ],
+  },
+  {
+    id: 'order', label: 'Online order', icon: 'cart',
+    steps: [
+      { mod: 'store', t: 'Order paid in the store', d: 'Order #1048 · 2 items · sample data', rec: { Order: '#1048', Items: '2', Payment: 'Authorised' } },
+      { mod: 'crm', t: 'Customer history updated', d: 'Lifetime orders 3 → 4', rec: { Customer: 'Returning' } },
+      { mod: 'ai', t: 'Fulfilment workflow starts', d: 'Pick list created, courier booked', rec: { Fulfilment: 'Pick list ready' } },
+      { mod: 'cloud', t: 'Inventory service updates stock', d: 'Linen throw · Sage: 14 → 12', rec: { Stock: '12 left' } },
+      { mod: 'analytics', t: 'Revenue view refreshed', d: 'Orders today +1, stock alert threshold checked', rec: { Report: 'Orders today +1' }, kpi: { ord: 1 } },
+    ],
+  },
+  {
+    id: 'support', label: 'Support request', icon: 'mail',
+    steps: [
+      { mod: 'software', t: 'Ticket opened in the client portal', d: '"Where is my order?"', rec: { Ticket: 'T-318', Channel: 'Client portal' } },
+      { mod: 'ai', t: 'Agent looks up the order', d: 'Tool call: order_status(#1048) → shipped', rec: { Lookup: 'Shipped yesterday' } },
+      { mod: 'ai', t: 'Reply drafted for review', d: 'A person approves before it is sent', rec: { Draft: 'Awaiting approval' } },
+      { mod: 'crm', t: 'Reply approved and logged', d: 'Conversation saved to the contact record', rec: { Draft: 'Approved and sent' } },
+      { mod: 'analytics', t: 'Response time recalculated', d: 'Open tickets 6 → 5', rec: { Ticket: 'T-318 · resolved' }, kpi: { tix: -1 } },
+    ],
+  },
+  {
+    id: 'report', label: 'Weekly report', icon: 'chart',
+    steps: [
+      { mod: 'cloud', t: 'Scheduled job starts', d: 'Monday 08:00 · reporting pipeline', rec: { Job: 'weekly-report', Trigger: 'Schedule' } },
+      { mod: 'store', t: 'Sales data collected', d: 'Orders and refunds since last Monday', rec: { Sources: 'Store' } },
+      { mod: 'crm', t: 'Pipeline data collected', d: 'New, qualified and won deals', rec: { Sources: 'Store, CRM' } },
+      { mod: 'analytics', t: 'Metrics computed', d: 'One agreed definition for every number', rec: { Metrics: '12 calculated' } },
+      { mod: 'ai', t: 'Summary drafted and sent', d: 'Emailed to the team at 08:02', rec: { Delivered: 'Email · 08:02' }, kpi: { rep: 1 } },
+    ],
+  },
+];
+---
+<div class="eco" data-eco data-scenarios={JSON.stringify(scenarios)}>
+  <div class="eco-stage">
+    <Scene vb={vb} id={SC} label="The Northstar Digital Ecosystem: a central hub connected to website, e-commerce, custom software, AI and automation, CRM, data analytics and cloud modules. Illustrative.">
+      {mods.map((m) => <Flow scene={SC} id={`${m.id}-in`} path={flowPath(m)} packets={1} dur={3.2} color="#207de9" />)}
+      {mods.map((m) => <Flow scene={SC} id={`${m.id}-out`} path={back(m)} idle={false} ghost color="#207de9" />)}
+      <ellipse cx="0" cy={HUB} rx="150" ry="86" fill="url(#eco-hubglow)" class="eco-hubglow" />
+      <defs><radialGradient id="eco-hubglow"><stop offset="0" stop-color="#5ab0ff" stop-opacity=".45" /><stop offset="1" stop-color="#5ab0ff" stop-opacity="0" /></radialGradient></defs>
+      {items.map((it) => it.kind === 'mod' ? <ModuleArt type={it.m!.id} ox={it.m!.ox} oy={it.m!.oy} scene={SC} /> : (
+        <g class="eco-hub" data-mod="hub">
+          <Prism scene={SC} x={238} y={238} w={124} d={124} h={20} tone="deep" />
+          <Face on="top" x={238} y={238} z={20}><rect x="6" y="6" width="112" height="112" rx="8" fill="none" stroke="#5ab0ff" stroke-opacity=".5" stroke-dasharray="2 5" /></Face>
+          <Prism scene={SC} x={262} y={262} z={20} w={76} d={76} h={44} tone="blue" shadow={false} />
+          <Face on="left" x={262} y={338} z={64}><rect x="8" y="10" width="60" height="3" rx="1" fill="#bcd6f7" opacity=".7" /><rect x="8" y="18" width="40" height="3" rx="1" fill="#bcd6f7" opacity=".5" /><rect x="8" y="30" width="60" height="6" rx="1" fill="#0d2a5a" opacity=".35" /></Face>
+          <Face on="right" x={338} y={338} z={64}>{[0, 1, 2, 3, 4].map((i) => <circle cx={12 + i * 13} cy="12" r="2" fill="#bfe0ff" class={i % 2 ? 'iso-pulse' : ''} />)}</Face>
+          <Prism scene={SC} x={272} y={272} z={64} w={56} d={56} h={8} tone="glass" shadow={false} />
+          <Face on="top" x={272} y={272} z={72}><path d="M28 6 L32.5 23.5 50 28 32.5 32.5 28 50 23.5 32.5 6 28 23.5 23.5Z" fill="#175bb5" /><circle cx="28" cy="28" r="3.2" fill="#5ab0ff" /></Face>
+        </g>
+      ))}
+    </Scene>
+    <ul class="eco-spots" aria-label="Systems in the ecosystem">
+      {mods.map((m) => (
+        <li class="eco-spot" style={`left:${tops[m.id].left};top:${tops[m.id].top}`} data-spot={m.id}>
+          <button type="button" class="eco-pin" aria-expanded="false" aria-controls={`eco-pop-${m.id}`} data-pin={m.id}><span class="eco-dot" aria-hidden="true"></span>{m.label}</button>
+          <div class="eco-pop" id={`eco-pop-${m.id}`} hidden>
+            <p class="font-bold text-[var(--color-heading)]">{m.label}</p>
+            <p class="text-sm mt-1">{m.cap}</p>
+            <a href={m.href} class="link-arrow text-sm mt-2">Explore <Icon name="arrow" size={14} /></a>
+          </div>
+        </li>
+      ))}
+    </ul>
+    <p class="eco-sample mono">Illustrative · sample data</p>
+  </div>
+
+  <div class="eco-console" data-eco-console>
+    <div class="eco-run" role="group" aria-label="Run a business scenario" hidden data-eco-run>
+      <p class="kicker no-line">Run a scenario</p>
+      <div class="eco-btns">
+        {scenarios.map((s) => <button type="button" class="eco-btn" data-run={s.id} aria-pressed="false"><Icon name={s.icon} size={16} />{s.label}</button>)}
+      </div>
+    </div>
+    <div class="eco-panels">
+      <div class="eco-log-wrap">
+        <p class="eco-ph mono">Event log</p>
+        <ol class="ui-log eco-log" data-eco-log aria-live="polite" aria-label="Scenario events">
+          <li><time>--:--</time><span class="info">Choose a scenario to watch information move through the systems.</span></li>
+        </ol>
+      </div>
+      <div class="eco-rec">
+        <p class="eco-ph mono">Record</p>
+        <dl class="eco-fields" data-eco-rec><div><dt>Status</dt><dd>Waiting</dd></div></dl>
+        <dl class="eco-kpis" aria-label="Sample metrics">
+          <div><dt>Enquiries</dt><dd data-kpi="enq">13</dd></div>
+          <div><dt>Orders today</dt><dd data-kpi="ord">27</dd></div>
+          <div><dt>Open tickets</dt><dd data-kpi="tix">6</dd></div>
+          <div><dt>Reports sent</dt><dd data-kpi="rep">0</dd></div>
+        </dl>
+      </div>
+    </div>
+    <noscript><p class="text-sm mt-3">Example: a website enquiry is saved to the CRM, routed by an automation, assigned to a project lead and counted on the dashboard.</p></noscript>
+  </div>
+</div>
+
+<style>
+  .eco { display: grid; gap: 1rem; align-items: center; }
+  @media (min-width: 64rem) { .eco { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 1.5rem; } .eco-panels { grid-template-columns: 1fr !important; } .eco-log { height: 12.5rem; } }
+  .eco-stage { position: relative; }
+  .eco-stage :global(.iso-scene) { filter: drop-shadow(0 30px 40px rgba(13,42,90,.12)); }
+  .eco-sample { position: absolute; right: .25rem; bottom: .25rem; font-size: .68rem; font-weight: 700; color: #7a4600; background: #fff4e0; padding: .1rem .45rem; border-radius: 4px; }
+  .eco :global(.eco-mod), .eco :global(.eco-hub) { transition: filter .4s, transform .5s var(--spring); transform-box: fill-box; }
+  .eco :global(.eco-mod.is-on) { filter: drop-shadow(0 0 14px rgba(90,176,255,.9)) drop-shadow(0 0 2px #207de9); transform: translateY(-6px); }
+  .eco :global(.eco-hub.is-on) { filter: drop-shadow(0 0 18px rgba(90,176,255,.95)); }
+  .eco :global(.eco-mod.is-on .eco-ring) { stroke: #207de9; stroke-opacity: 1; stroke-dasharray: none; stroke-width: 2; }
+  .eco :global(.eco-mod.is-dim) { opacity: .55; transition: opacity .4s; }
+  .eco-spots { position: absolute; inset: 0; pointer-events: none; }
+  .eco-spot { position: absolute; transform: translate(-50%, -100%); pointer-events: auto; }
+  .eco-pin { display: inline-flex; align-items: center; gap: .4rem; padding: .25rem .55rem .25rem .4rem; border-radius: 999px; border: 1px solid rgba(23,91,181,.25); background: rgba(255,255,255,.92); backdrop-filter: blur(6px); color: var(--color-heading); font-size: .75rem; font-weight: 700; white-space: nowrap; cursor: pointer; box-shadow: 0 8px 18px -10px rgba(13,42,90,.5); transition: transform .3s var(--spring), border-color .2s, background-color .2s; }
+  .eco-pin:hover, .eco-pin[aria-expanded="true"] { transform: translateY(-3px); border-color: var(--color-brand); }
+  .eco-spot.is-on .eco-pin { background: var(--color-brand-strong); color: #fff; border-color: var(--color-brand-strong); }
+  .eco-dot { width: 7px; height: 7px; border-radius: 50%; background: #207de9; box-shadow: 0 0 0 3px rgba(32,125,233,.2); }
+  .eco-spot.is-on .eco-dot { background: #fff; animation: eco-ping 1s ease-out infinite; }
+  @keyframes eco-ping { from { box-shadow: 0 0 0 0 rgba(255,255,255,.8); } to { box-shadow: 0 0 0 9px rgba(255,255,255,0); } }
+  .eco-pop { position: absolute; z-index: 5; left: 50%; bottom: calc(100% + .5rem); translate: -50% 0; width: 13rem; padding: .8rem .9rem; border-radius: .6rem; background: #fff; border: 1px solid var(--color-line); box-shadow: 0 24px 40px -20px rgba(13,42,90,.55); animation: ui-in .3s var(--ease); }
+  .eco-console { border-radius: var(--radius-panel); background: var(--color-ink-950); color: #c9d8ee; padding: 1rem; border: 1px solid #13284d; box-shadow: 0 30px 60px -40px rgba(5,13,29,.9); }
+  .eco-run .kicker { color: #8ec5ff; }
+  .eco-btns { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .6rem; }
+  .eco-btn { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.5rem; padding: .35rem .8rem; border-radius: .45rem; border: 1px solid rgba(140,180,240,.28); background: rgba(255,255,255,.04); color: #fff; font-weight: 600; font-size: .8125rem; cursor: pointer; transition: background-color .2s, border-color .2s, transform .2s; }
+  .eco-btn:hover { border-color: #5ab0ff; background: rgba(90,176,255,.1); }
+  .eco-btn[aria-pressed="true"] { background: #207de9; border-color: #5ab0ff; }
+  .eco-btn:disabled { opacity: .5; cursor: progress; }
+  .eco-btn :global(:focus-visible), .eco-btn:focus-visible { outline-color: #8fc0ff; }
+  .eco-panels { display: grid; gap: .75rem; margin-top: .9rem; }
+  @media (min-width: 640px) { .eco-panels { grid-template-columns: 1.5fr 1fr; } }
+  .eco-ph { font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; color: #6f8db8; margin-bottom: .35rem; }
+  .eco-log { height: 10.5rem; display: flex; flex-direction: column; gap: .2rem; }
+  .eco-log :global(li) { display: flex; gap: .6rem; }
+  .eco-rec { display: grid; gap: .6rem; align-content: start; }
+  .eco-fields { display: grid; gap: .2rem; font-family: var(--font-mono); font-size: .72rem; min-height: 6.2rem; }
+  .eco-fields :global(div) { display: flex; justify-content: space-between; gap: .5rem; border-bottom: 1px dashed rgba(140,180,240,.2); padding-bottom: .15rem; }
+  .eco-fields :global(dt) { color: #6f8db8; }
+  .eco-fields :global(dd) { color: #fff; text-align: right; }
+  .eco-fields :global(div.is-new dd) { color: #6ee0a8; }
+  .eco-kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: .35rem; }
+  .eco-kpis div { padding: .4rem .5rem; border-radius: .4rem; background: rgba(255,255,255,.04); border: 1px solid rgba(140,180,240,.16); }
+  .eco-kpis dt { font-size: .66rem; color: #8aa6cc; }
+  .eco-kpis dd { font-family: var(--font-mono); font-size: 1.05rem; font-weight: 700; color: #fff; }
+  .eco-kpis dd.is-up { color: #6ee0a8; }
+  @media (max-width: 639px) { .eco-pin { font-size: .6rem; padding: .15rem .4rem .15rem .3rem; } .eco-dot { width: 5px; height: 5px; } .eco-pop { width: 11rem; } }
+</style>
+
+<script>
+  import { motionOK } from '../../scripts/motion';
+  import { pulse } from '../../scripts/iso-runtime';
+  type Step = { mod: string; t: string; d: string; rec: Record<string, string>; kpi?: Record<string, number> };
+  type Scn = { id: string; label: string; steps: Step[] };
+  document.querySelectorAll<HTMLElement>('[data-eco]').forEach((root) => {
+    const svg = root.querySelector<SVGSVGElement>('svg')!;
+    const scenarios = JSON.parse(root.dataset.scenarios!) as Scn[];
+    const log = root.querySelector<HTMLOListElement>('[data-eco-log]')!;
+    const rec = root.querySelector<HTMLElement>('[data-eco-rec]')!;
+    const btns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-run]'));
+    const mod = (id: string) => svg.querySelector<SVGGElement>(`[data-mod="${id}"]`);
+    const spot = (id: string) => root.querySelector<HTMLElement>(`[data-spot="${id}"]`);
+    const kpis = Object.fromEntries(Array.from(root.querySelectorAll<HTMLElement>('[data-kpi]')).map((k) => [k.dataset.kpi!, k]));
+    root.querySelector<HTMLElement>('[data-eco-run]')!.hidden = false;
+    let running = false;
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, motionOK() ? ms : 0));
+    const clearOn = () => { svg.querySelectorAll('.is-on, .is-dim').forEach((g) => g.classList.remove('is-on', 'is-dim')); root.querySelectorAll('.eco-spot.is-on').forEach((s) => s.classList.remove('is-on')); };
+    const addLog = (t0: number, html: string, cls = 'ok') => {
+      const li = document.createElement('li');
+      const s = ((performance.now() - t0) / 1000).toFixed(1);
+      li.innerHTML = `<time>+${s}s</time><span class="${cls}"></span>`;
+      li.querySelector('span')!.textContent = html;
+      log.append(li);
+      log.scrollTop = log.scrollHeight;
+    };
+    const setRec = (fields: Record<string, string>) => {
+      Object.entries(fields).forEach(([k, v]) => {
+        let row = Array.from(rec.children).find((d) => d.querySelector('dt')?.textContent === k) as HTMLElement | undefined;
+        if (!row) { row = document.createElement('div'); row.innerHTML = '<dt></dt><dd></dd>'; row.querySelector('dt')!.textContent = k; rec.append(row); }
+        row.querySelector('dd')!.textContent = v;
+        row.classList.remove('is-new'); void row.offsetWidth; row.classList.add('is-new');
+      });
+    };
+    async function run(s: Scn) {
+      if (running) return;
+      running = true;
+      btns.forEach((b) => { b.disabled = true; b.setAttribute('aria-pressed', String(b.dataset.run === s.id)); });
+      log.innerHTML = ''; rec.innerHTML = '';
+      clearOn();
+      svg.querySelectorAll('.eco-mod').forEach((g) => g.classList.add('is-dim'));
+      const t0 = performance.now();
+      addLog(t0, `Scenario started: ${s.label}`, 'info');
+      let prev: string | null = null;
+      for (const st of s.steps) {
+        if (prev && prev !== st.mod) {
+          mod('hub')?.classList.add('is-on');
+          await pulse(svg, `${prev}-in`);
+          await pulse(svg, `${st.mod}-out`);
+          mod('hub')?.classList.remove('is-on');
+        }
+        if (prev) { mod(prev)?.classList.remove('is-on'); spot(prev)?.classList.remove('is-on'); }
+        mod(st.mod)?.classList.remove('is-dim'); mod(st.mod)?.classList.add('is-on'); spot(st.mod)?.classList.add('is-on');
+        addLog(t0, `${st.t}. ${st.d}`);
+        setRec(st.rec);
+        if (st.kpi) Object.entries(st.kpi).forEach(([k, d]) => { const el = kpis[k]; el.textContent = String(Number(el.textContent) + d); el.classList.add('is-up'); setTimeout(() => el.classList.remove('is-up'), 1800); });
+        prev = st.mod;
+        await wait(900);
+      }
+      addLog(t0, 'Scenario complete. Every step above used sample data.', 'info');
+      await wait(1200);
+      svg.querySelectorAll('.is-dim').forEach((g) => g.classList.remove('is-dim'));
+      btns.forEach((b) => (b.disabled = false));
+      running = false;
+    }
+    btns.forEach((b) => b.addEventListener('click', () => run(scenarios.find((s) => s.id === b.dataset.run)!)));
+    // Hotspots: one popover open at a time; Escape and outside click close it.
+    const pins = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-pin]'));
+    const close = () => pins.forEach((p) => { p.setAttribute('aria-expanded', 'false'); (document.getElementById(p.getAttribute('aria-controls')!) as HTMLElement).hidden = true; });
+    pins.forEach((p) => p.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = p.getAttribute('aria-expanded') !== 'true';
+      close();
+      p.setAttribute('aria-expanded', String(open));
+      (document.getElementById(p.getAttribute('aria-controls')!) as HTMLElement).hidden = !open;
+    }));
+    document.addEventListener('click', (e) => { if (!(e.target as Element).closest('.eco-pop')) close(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const o = pins.find((p) => p.getAttribute('aria-expanded') === 'true'); close(); o?.focus(); } });
+  });
+</script>

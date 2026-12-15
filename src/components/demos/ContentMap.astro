@@ -1,0 +1,76 @@
+---
+import Demo from './Demo.astro';
+const items = [
+  { id: 'pages', from: 'Wix pages (18)', to: 'WordPress pages', how: 'Rebuilt in the block editor with reusable patterns, so layouts stay editable.', risk: 'b-green', r: 'Straightforward' },
+  { id: 'blog', from: 'Wix Blog posts (64)', to: 'WordPress posts', how: 'Exported with dates, categories and featured images. Authors are mapped to a company account.', risk: 'b-green', r: 'Straightforward' },
+  { id: 'forms', from: 'Wix Forms (3)', to: 'Gravity Forms or WPForms', how: 'Fields recreated, notifications and spam protection reconnected, entries tested end to end.', risk: 'b-amber', r: 'Needs testing' },
+  { id: 'bookings', from: 'Wix Bookings', to: 'Booking plugin or external tool', how: 'Services, staff calendars and payment rules are recreated. Existing bookings are exported first.', risk: 'b-amber', r: 'Needs decisions' },
+  { id: 'store', from: 'Wix Stores (40 products)', to: 'WooCommerce', how: 'Products, variants and images move by CSV. Orders are archived rather than migrated.', risk: 'b-amber', r: 'Needs testing' },
+  { id: 'apps', from: 'Wix App Market widgets', to: 'Plugin or custom block', how: 'Each widget is reviewed: replace with a plugin, rebuild, or retire if unused.', risk: 'b-red', r: 'Case by case' },
+  { id: 'seo', from: 'URLs and SEO settings', to: 'Yoast or Rank Math + redirects', how: 'Titles, descriptions and slugs carried over. Wix’s /post/ URLs redirect to the new structure.', risk: 'b-green', r: 'Straightforward' },
+];
+---
+<Demo id="content-map" title="Wix → WordPress content map" hint="Choose a Wix item to see where it lands and how. Tick items off as you review them." wide>
+  <div class="cm" data-items={JSON.stringify(items)}>
+    <ul class="cm-list" role="list">
+      {items.map((it, i) => (
+        <li><button type="button" class="cm-item" data-item={it.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+          <span class="cm-from">{it.from}</span><span class="cm-arrow" aria-hidden="true">→</span><span class="cm-to">{it.to}</span>
+        </button><label class="cm-ok"><input type="checkbox" data-ok={it.id} /><span class="ui-sr">Reviewed {it.from}</span></label></li>
+      ))}
+    </ul>
+    <div class="cm-detail" aria-live="polite">
+      <svg viewBox="0 0 240 90" class="cm-svg" aria-hidden="true">
+        <defs><linearGradient id="cm-g" x1="0" x2="1"><stop offset="0" stop-color="#0c6efd" /><stop offset="1" stop-color="#21759b" /></linearGradient></defs>
+        <rect x="6" y="18" width="78" height="54" rx="8" fill="#111" /><text x="45" y="50" text-anchor="middle" fill="#fff" font-size="15" font-weight="800">Wix</text>
+        <rect x="156" y="18" width="78" height="54" rx="8" fill="#21759b" /><text x="195" y="50" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">WordPress</text>
+        <path d="M86 45 C 116 20, 124 70, 154 45" fill="none" stroke="url(#cm-g)" stroke-width="2.5" stroke-dasharray="5 5" class="iso-flow" />
+        <circle r="4.5" fill="#5ab0ff" class="cm-dot"><animateMotion dur="1.8s" repeatCount="indefinite" path="M86 45 C 116 20, 124 70, 154 45" /></circle>
+      </svg>
+      <p class="cm-t" data-t>{items[0].from} → {items[0].to}</p>
+      <p data-how>{items[0].how}</p>
+      <span class={`ui-badge ${items[0].risk} mt-2`} data-risk>{items[0].r}</span>
+      <div class="mt-4"><div class="flex justify-between text-xs font-bold"><span>Reviewed</span><span data-pc>0 of {items.length}</span></div><div class="ui-meter mt-1"><span data-meter style="width:0%"></span></div></div>
+    </div>
+  </div>
+</Demo>
+<style>
+  .cm { display: grid; gap: 1rem; }
+  @media (min-width: 820px) { .cm { grid-template-columns: 1.25fr 1fr; } }
+  .cm-list { display: grid; gap: .35rem; }
+  .cm-list li { display: flex; gap: .4rem; align-items: stretch; }
+  .cm-item { flex: 1; display: grid; grid-template-columns: 1fr auto 1fr; gap: .5rem; align-items: center; padding: .5rem .65rem; border: 1px solid var(--color-line); border-radius: .4rem; background: #fff; text-align: left; font-size: .78rem; cursor: pointer; color: var(--color-heading); }
+  .cm-item[aria-pressed="true"] { border-color: var(--color-brand-strong); background: #f3f8ff; }
+  .cm-arrow { color: var(--color-brand-strong); font-weight: 800; }
+  .cm-to { color: #21759b; font-weight: 600; }
+  .cm-ok { display: grid; place-items: center; width: 2.25rem; border: 1px solid var(--color-line); border-radius: .4rem; cursor: pointer; }
+  .cm-ok input { width: 1rem; height: 1rem; accent-color: var(--color-success); }
+  .cm-detail { padding: 1rem; border-radius: .6rem; background: #f6f9fe; border: 1px solid var(--color-line); font-size: .86rem; }
+  .cm-svg { width: 100%; max-width: 20rem; display: block; margin-bottom: .6rem; }
+  .cm-t { font-weight: 800; color: var(--color-heading); margin-bottom: .3rem; }
+  :global(html[data-motion="off"]) .cm-dot { display: none; }
+  @media (prefers-reduced-motion: reduce) { .cm-dot { display: none; } }
+</style>
+<script>
+  import { demo, $, $$ } from '../../scripts/demo-kit';
+  type I = { id: string; from: string; to: string; how: string; risk: string; r: string };
+  demo('content-map', (root, ctx) => {
+    const items = JSON.parse($(root, '[data-items]').dataset.items!) as I[];
+    $$<HTMLButtonElement>(root, '[data-item]').forEach((b, _, all) => b.addEventListener('click', () => {
+      const it = items.find((x) => x.id === b.dataset.item)!;
+      all.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      $(root, '[data-t]').textContent = `${it.from} → ${it.to}`;
+      $(root, '[data-how]').textContent = it.how;
+      const r = $(root, '[data-risk]'); r.className = `ui-badge ${it.risk} mt-2`; r.textContent = it.r;
+      ctx.touched();
+    }));
+    const oks = $$<HTMLInputElement>(root, '[data-ok]');
+    oks.forEach((c) => c.addEventListener('change', () => {
+      const n = oks.filter((x) => x.checked).length;
+      $(root, '[data-pc]').textContent = `${n} of ${oks.length}`;
+      $(root, '[data-meter]').style.width = (n / oks.length) * 100 + '%';
+      ctx.status(n === oks.length ? 'Every item has a destination and a method. Ready to schedule the move.' : `${n} of ${oks.length} items reviewed.`);
+      ctx.touched();
+    }));
+  });
+</script>

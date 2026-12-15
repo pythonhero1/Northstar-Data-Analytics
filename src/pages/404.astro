@@ -1,24 +1,64 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import HeroBackdrop from '../components/HeroBackdrop.astro';
-import SplitHeading from '../components/SplitHeading.astro';
-import Icon from '../components/Icon.astro';
+import Scene from '../components/art/Scene.astro';
+import Prism from '../components/art/Prism.astro';
+import Face from '../components/art/Face.astro';
+import Flow from '../components/art/Flow.astro';
+import Glyph from '../components/art/Glyph.astro';
 const links = [
-  ['Services', '/services', 'grid'], ['Solutions', '/solutions', 'workflow'], ['Industries', '/industries', 'building'],
-  ['Resources', '/resources', 'book'], ['About Northstar', '/company', 'compass'], ['Discuss Your Project', '/contact', 'mail'],
-];
+  ['Services', '/services', 'Every service with a working demo', 'web-ecommerce'],
+  ['Solutions', '/solutions', 'Workflows you can run with sample data', 'ai-automation'],
+  ['Industries', '/industries', 'Sector environments', 'data-analytics'],
+  ['Resources', '/resources', 'Planning guides', 'custom-software'],
+  ['About Northstar', '/company', 'Who we are and how we deliver', 'cloud-support'],
+  ['Discuss Your Project', '/contact', 'Start an enquiry', 'not-sure'],
+] as const;
+const SC = 'nf';
 ---
 <BaseLayout title="Page Not Found" description="The page you were looking for could not be found. Continue to Northstar Data Analytics services, solutions, resources or the project enquiry form." noindex>
-  <section class="section has-bd">
-    <HeroBackdrop />
-    <div class="container-ns max-w-3xl text-center hero-in">
-      <p class="eyebrow justify-center">Error 404</p>
-      <SplitHeading class="mt-3" text="We could not find that page" />
-      <p class="lede mt-4 mx-auto">The link may be out of date or the address may have a typo. These pages are a good place to continue.</p>
-      <ul class="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 text-left">
-        {links.map(([l, h, i]) => <li><a href={h} class="flex items-center gap-3 card !p-4 card-link font-bold text-[var(--color-heading)] no-underline"><Icon name={i} class="text-[var(--color-brand-strong)]" />{l}</a></li>)}
+  <section class="nf">
+    <div class="container-ns nf-grid">
+      <div>
+        <p class="kicker">Error 404 · route not found</p>
+        <h1 class="mt-4 h-xl">We could not find that page</h1>
+        <p class="mt-4 text-[1.0625rem] max-w-xl">The link may be out of date or the address may have a typo. These pages are a good place to continue.</p>
+        <a href="/" class="btn btn-primary mt-7">Back to the homepage</a>
+      </div>
+      <div class="nf-art" aria-hidden="true">
+        <Scene vb={[-260, -120, 520, 380]} id={SC} label="">
+          <Prism scene={SC} x={0} y={0} z={0} w={70} d={70} h={46} tone="blue" />
+          <Face on="top" x={0} y={0} z={46}><path d="M35 14 L39 29 54 33 39 37 35 52 31 37 16 33 31 29Z" fill="#fff" /></Face>
+          <Flow scene={SC} id="nf-a" path={[[70, 35, 6], [170, 35, 6]]} packets={2} dur={2.2} />
+          <Prism scene={SC} x={170} y={10} z={0} w={50} d={50} h={8} tone="slate" />
+          <Flow scene={SC} id="nf-b" path={[[195, 60, 6], [195, 150, 6]]} packets={1} dur={2.6} color="#e5a52a" />
+          <g class="nf-gap">
+            <Prism scene={SC} x={170} y={170} z={0} w={50} d={50} h={4} tone="glass" shadow={false} />
+            <Face on="top" x={170} y={170} z={4}><text x="25" y="33" text-anchor="middle" font-size="26" font-weight="800" fill="#c4861a">?</text></Face>
+          </g>
+        </Scene>
+      </div>
+    </div>
+    <div class="container-ns">
+      <ul class="nf-links">
+        {links.map(([l, h, d, g]) => <li><a href={h}><Glyph kind={g} size={34} /><span><b>{l}</b><small>{d}</small></span></a></li>)}
       </ul>
-      <a href="/" class="btn btn-primary mt-10">Back to the homepage</a>
     </div>
   </section>
 </BaseLayout>
+<style>
+  .nf { padding-block: clamp(2.5rem, 2rem + 3vw, 5rem); background: radial-gradient(60% 70% at 80% 20%, #e3eefc, transparent 70%), #f8fbff; }
+  .nf-grid { display: grid; gap: 2rem; align-items: center; }
+  @media (min-width: 64rem) { .nf-grid { grid-template-columns: 1fr 1fr; } }
+  .nf-art { max-width: 32rem; justify-self: center; width: 100%; }
+  .nf-gap { animation: nf-blink 2.4s ease-in-out infinite; }
+  @keyframes nf-blink { 50% { opacity: .35; } }
+  .nf-links { margin-top: 3rem; display: grid; border-top: 2px solid var(--color-heading); }
+  @media (min-width: 40rem) { .nf-links { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 64rem) { .nf-links { grid-template-columns: repeat(3, 1fr); } }
+  .nf-links a { display: flex; gap: .8rem; align-items: center; padding: 1.1rem .4rem; border-bottom: 1px solid var(--color-line); text-decoration: none; transition: background-color .2s, transform .3s; }
+  .nf-links a:hover { background: #f3f8ff; transform: translateX(4px); }
+  .nf-links b { display: block; color: var(--color-heading); }
+  .nf-links small { display: block; color: var(--color-muted); font-size: .82rem; }
+  @media (prefers-reduced-motion: reduce) { .nf-gap { animation: none; } }
+  :global(html[data-motion="off"]) .nf-gap { animation: none; }
+</style>

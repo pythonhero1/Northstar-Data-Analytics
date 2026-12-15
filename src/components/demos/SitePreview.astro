@@ -1,0 +1,113 @@
+---
+import Demo from './Demo.astro';
+---
+<Demo id="site-preview" title="northstar-sample.site — responsive preview" hint="Switch devices, then send a test enquiry through the page.">
+  <div class="sp">
+    <div class="sp-top">
+      <div class="ui-tabs" role="group" aria-label="Preview device">
+        <button type="button" class="ui-tab" aria-pressed="true" data-dev="100%">Desktop</button>
+        <button type="button" class="ui-tab" aria-pressed="false" data-dev="560px">Tablet</button>
+        <button type="button" class="ui-tab" aria-pressed="false" data-dev="320px">Phone</button>
+      </div>
+      <label class="sp-cta"><span class="ui-label !mb-0">Primary CTA</span>
+        <select class="ui-select !w-auto" data-cta><option>Book a call</option><option>Get a quote</option><option>Request a visit</option></select></label>
+    </div>
+    <div class="sp-grid">
+      <div class="sp-stage">
+        <div class="sp-page" data-page style="width:100%">
+          <div class="sp-nav"><b>Harbour Dental</b><span class="sp-links"><i></i><i></i><i></i></span></div>
+          <div class="sp-hero">
+            <p class="sp-k">Family dentistry · Sample business</p>
+            <p class="sp-h">Same-week appointments, clear prices</p>
+            <a class="sp-btn" href="#sp-form" data-cta-label>Book a call</a>
+          </div>
+          <div class="sp-cards"><span></span><span></span><span></span></div>
+          <form class="sp-form" id="sp-form" novalidate data-form>
+            <label><span>Name</span><input class="ui-input" name="n" value="Sam (sample)" required /></label>
+            <label><span>Treatment</span><select class="ui-select" name="t"><option>Check-up</option><option>Whitening</option><option>Emergency</option></select></label>
+            <button class="ui-btn pri" type="submit">Send enquiry</button>
+            <p class="sp-ok" data-ok hidden>Thanks, we will reply today.</p>
+          </form>
+        </div>
+      </div>
+      <aside class="sp-side" aria-label="Where the enquiry goes">
+        <p class="ui-label">Team inbox</p>
+        <ul class="sp-inbox" data-inbox><li class="sp-empty">No enquiries yet</li></ul>
+        <p class="ui-label mt-3">Page health</p>
+        <dl class="sp-health">
+          <div><dt>Mobile layout</dt><dd data-h-layout>Pass</dd></div>
+          <div><dt>Tap targets</dt><dd>Pass</dd></div>
+          <div><dt>Form labels</dt><dd>Pass</dd></div>
+        </dl>
+      </aside>
+    </div>
+  </div>
+</Demo>
+<style>
+  .sp-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .6rem; align-items: center; }
+  .sp-cta { display: flex; align-items: center; gap: .5rem; }
+  .sp-grid { display: grid; gap: .9rem; margin-top: .9rem; }
+  @media (min-width: 720px) { .sp-grid { grid-template-columns: 1fr 13rem; } }
+  .sp-stage { display: grid; place-items: start center; padding: .75rem; border-radius: .6rem; background: repeating-linear-gradient(45deg, #f3f7fd 0 8px, #eef3fa 8px 16px); min-height: 19rem; overflow: hidden; }
+  .sp-page { max-width: 100%; background: #fff; border: 1px solid var(--color-line); border-radius: .5rem; overflow: hidden; transition: width .6s var(--spring); box-shadow: 0 20px 40px -30px rgba(13,42,90,.6); }
+  .sp-nav { display: flex; justify-content: space-between; align-items: center; padding: .5rem .75rem; border-bottom: 1px solid #eef2f8; font-size: .8rem; color: #0b3b4a; }
+  .sp-links { display: flex; gap: .3rem; } .sp-links i { width: 1.4rem; height: .3rem; border-radius: 2px; background: #cfe1e6; }
+  .sp-hero { padding: 1rem .9rem; background: linear-gradient(120deg, #e6f6f4, #f4fbff); }
+  .sp-k { font-size: .65rem; letter-spacing: .08em; text-transform: uppercase; color: #2b7a73; font-weight: 700; }
+  .sp-h { font-weight: 800; font-size: 1.05rem; line-height: 1.15; color: #0b3b4a; margin-top: .25rem; max-width: 16rem; }
+  .sp-btn { display: inline-block; margin-top: .6rem; padding: .35rem .75rem; border-radius: 999px; background: #0f766e; color: #fff !important; font-size: .75rem; font-weight: 700; text-decoration: none; }
+  .sp-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; padding: .6rem .9rem; }
+  .sp-cards span { height: 2.4rem; border-radius: .35rem; background: #f1f6f8; }
+  .sp-page[data-size="phone"] .sp-cards { grid-template-columns: 1fr; }
+  .sp-page[data-size="phone"] .sp-links { display: none; }
+  .sp-form { display: grid; gap: .5rem; padding: .3rem .9rem .9rem; grid-template-columns: 1fr 1fr auto; align-items: end; }
+  .sp-page:not([data-size="desktop"]) .sp-form { grid-template-columns: 1fr; }
+  .sp-form label span { display: block; font-size: .68rem; font-weight: 700; color: #45606b; margin-bottom: .15rem; }
+  .sp-ok { grid-column: 1 / -1; font-size: .78rem; font-weight: 700; color: var(--color-success); }
+  .sp-side { font-size: .8rem; }
+  .sp-inbox { display: grid; gap: .35rem; }
+  .sp-inbox :global(li) { padding: .45rem .55rem; border: 1px solid var(--color-line); border-radius: .4rem; background: #fff; }
+  .sp-inbox :global(li.is-new) { animation: ui-flash 1.4s var(--ease); }
+  .sp-empty { color: var(--color-muted); border-style: dashed !important; }
+  .sp-health div { display: flex; justify-content: space-between; padding: .2rem 0; border-bottom: 1px dashed var(--color-line); }
+  .sp-health dd { color: var(--color-success); font-weight: 700; }
+</style>
+<script>
+  import { demo, $, $$, flash } from '../../scripts/demo-kit';
+  demo('site-preview', (root, ctx) => {
+    const page = $(root, '[data-page]');
+    const tabs = $$<HTMLButtonElement>(root, '[data-dev]');
+    const sizeOf = (w: string) => (w === '100%' ? 'desktop' : w === '560px' ? 'tablet' : 'phone');
+    page.dataset.size = 'desktop';
+    tabs.forEach((t) => t.addEventListener('click', () => {
+      tabs.forEach((x) => x.setAttribute('aria-pressed', String(x === t)));
+      page.style.width = t.dataset.dev!;
+      page.dataset.size = sizeOf(t.dataset.dev!);
+      ctx.status(`Previewing at ${t.textContent} width. Layout reflows, nothing is cut off.`);
+      ctx.touched();
+    }));
+    $<HTMLSelectElement>(root, '[data-cta]').addEventListener('change', (e) => {
+      $(root, '[data-cta-label]').textContent = (e.target as HTMLSelectElement).value;
+      ctx.status('Call to action updated across the page.');
+      ctx.touched();
+    });
+    const form = $<HTMLFormElement>(root, '[data-form]');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const n = (form.elements.namedItem('n') as HTMLInputElement);
+      if (!n.value.trim()) { n.setAttribute('aria-invalid', 'true'); ctx.status('Name is required. The form explains what is missing.'); n.focus(); return; }
+      n.removeAttribute('aria-invalid');
+      const t = (form.elements.namedItem('t') as HTMLSelectElement).value;
+      $(root, '[data-ok]').hidden = false;
+      const inbox = $(root, '[data-inbox]');
+      inbox.querySelector('.sp-empty')?.remove();
+      const li = document.createElement('li');
+      li.innerHTML = '<b></b><br><span class="ui-badge b-green">New</span> <small></small>';
+      li.querySelector('b')!.textContent = `${n.value} · ${t}`;
+      li.querySelector('small')!.textContent = `via ${page.dataset.size}`;
+      inbox.prepend(li); flash(li);
+      ctx.status(`Enquiry delivered to the team inbox with the treatment and device recorded.`);
+      ctx.touched();
+    });
+  });
+</script>

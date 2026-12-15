@@ -1,0 +1,53 @@
+---
+/** A category's module at the centre, one satellite per service around it. Each satellite links to its service page. */
+import Scene from './Scene.astro';
+import Prism from './Prism.astro';
+import Flow from './Flow.astro';
+import ModuleArt from './ModuleArt.astro';
+import { pct } from '../../lib/iso';
+interface Props { cat: string; services: { id: string; title: string; href: string }[]; label: string }
+const { cat, services, label } = Astro.props;
+const SC = `cat-${cat}`;
+const TYPE: Record<string, string> = { 'web-ecommerce': 'website', 'custom-software': 'software', 'ai-automation': 'ai', 'data-analytics': 'analytics', 'cloud-support': 'cloud' };
+const TONE: Record<string, 'blue' | 'violet' | 'teal' | 'deep'> = { 'web-ecommerce': 'blue', 'custom-software': 'violet', 'ai-automation': 'violet', 'data-analytics': 'teal', 'cloud-support': 'deep' };
+const C = 200, R = 178;
+const n = services.length;
+const sats = services.map((s, i) => {
+  const a = ((-150 + (i * 300) / Math.max(1, n - 1)) * Math.PI) / 180 + Math.PI / 4;
+  return { ...s, cx: Math.round(C + R * Math.cos(a)), cy: Math.round(C + R * Math.sin(a)) };
+});
+const vb: [number, number, number, number] = [-300, -20, 600, 420];
+const items = [...sats.map((s) => ({ k: 's' as const, d: s.cx + s.cy, s })), { k: 'm' as const, d: C * 2, s: null }].sort((a, b) => a.d - b.d);
+---
+<div class="cs">
+  <Scene vb={vb} id={SC} label={label}>
+    <Prism scene={SC} x={C - 230} y={C - 230} w={460} d={460} h={6} tone="white" />
+    {sats.map((s, i) => <Flow scene={SC} id={`s${i}`} path={[[s.cx, s.cy, 6], [s.cx, C, 6], [C, C, 6]]} packets={1} dur={2.4 + (i % 4) * .4} />)}
+    {items.map((it) => it.k === 'm'
+      ? <g class="cs-core"><ModuleArt type={TYPE[cat] ?? 'website'} ox={C - 60} oy={C - 60} scene={SC} /></g>
+      : <g class="cs-sat" data-sat={it.s!.id}><Prism scene={SC} x={it.s!.cx - 18} y={it.s!.cy - 18} z={6} w={36} d={36} h={14} tone={TONE[cat] ?? 'blue'} /></g>)}
+  </Scene>
+  <ul class="cs-pins">
+    {sats.map((s) => { const p = pct(vb, s.cx, s.cy, 26); return <li style={`left:${p.left};top:${p.top}`}><a href={s.href} class="cs-pin" data-pin={s.id}>{s.title}</a></li>; })}
+  </ul>
+</div>
+<style>
+  .cs { position: relative; }
+  .cs-pins { position: absolute; inset: 0; pointer-events: none; }
+  .cs-pins li { position: absolute; transform: translate(-50%, -100%); }
+  .cs-pin { pointer-events: auto; display: inline-block; max-width: 9rem; padding: .22rem .5rem; border-radius: .35rem; border: 1px solid var(--color-line); background: rgba(255,255,255,.95); color: var(--color-heading); font-size: .68rem; font-weight: 700; line-height: 1.2; text-align: center; text-decoration: none; box-shadow: 0 8px 16px -12px rgba(13,42,90,.6); transition: transform .3s var(--spring), border-color .2s, color .2s; }
+  .cs-pin:hover, .cs-pin:focus-visible { transform: translateY(-3px); border-color: var(--color-brand); color: var(--color-brand-strong); }
+  .cs :global(.cs-sat) { transition: transform .4s var(--spring); }
+  .cs :global(.cs-sat.is-hot) { transform: translateY(-8px); }
+  @media (max-width: 640px) { .cs-pin { font-size: .52rem; max-width: 5.5rem; padding: .12rem .3rem; } }
+</style>
+<script>
+  document.querySelectorAll<HTMLElement>('.cs').forEach((root) => {
+    root.querySelectorAll<HTMLElement>('[data-pin]').forEach((p) => {
+      const g = root.querySelector(`[data-sat="${p.dataset.pin}"]`);
+      const on = (v: boolean) => g?.classList.toggle('is-hot', v);
+      p.addEventListener('pointerenter', () => on(true)); p.addEventListener('pointerleave', () => on(false));
+      p.addEventListener('focus', () => on(true)); p.addEventListener('blur', () => on(false));
+    });
+  });
+</script>

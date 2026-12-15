@@ -1,39 +1,54 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import OrbitArt from '../../components/OrbitArt.astro';
-import PageHero from '../../components/PageHero.astro';
 import Icon from '../../components/Icon.astro';
 import EnquiryBand from '../../components/EnquiryBand.astro';
 import FilterScript from '../../components/FilterScript.astro';
 import { getCatalog, articleUrl, COMPANY } from '../../lib/site';
 const { articles, pick, serviceMap } = await getCatalog();
 const topics = [...new Set(articles.map((a) => a.data.topic))].sort();
+const COVER: Record<string, [string, string]> = { Websites: ['#3a91f2', '#134d9b'], Automation: ['#8a5cf0', '#5240c2'], Analytics: ['#139a7d', '#0c7b64'], Software: ['#6b56e0', '#3d2fa0'], Support: ['#3b8fe0', '#2a6fc0'] };
 const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 ---
 <BaseLayout title="Resources" description="Practical guides from Northstar Data Analytics on planning website migrations, workflow automation and business dashboards." crumbs={[{ label: 'Resources', href: '/resources' }]}>
-  <PageHero eyebrow="Resources" title="Guides for scoping and comparing your options" lede="Practical, vendor-neutral guides written by the Northstar team to help you plan a project, ask the right questions and prepare before you commission work.">
-    <OrbitArt slot="art" icon="book" label="Guides" items={topics.map((t, i) => ({ icon: ['workflow', 'chart', 'swap', 'search', 'pen'][i % 5], label: t }))} />
-  </PageHero>
-  <section class="section !pt-10" aria-labelledby="lib-h" data-filter-root>
+  <section class="rs-hero" aria-labelledby="rs-h">
+    <div class="container-ns rs-head">
+      <div>
+        <p class="kicker">Resources · {articles.length} guides</p>
+        <h1 id="rs-h" class="mt-4 h-xl">Guides for scoping and comparing your options</h1>
+      </div>
+      <p class="text-[1.0625rem]">Practical, vendor-neutral guides written by the Northstar team to help you plan a project, ask the right questions and prepare before you commission work.</p>
+    </div>
+  </section>
+  <section class="section !pt-8" aria-labelledby="lib-h" data-filter-root>
     <div class="container-ns">
       <h2 id="lib-h" class="sr-only">Resource library</h2>
-      <form class="card !p-4 grid gap-3 md:grid-cols-[1fr_14rem_14rem_auto] items-end" role="search" aria-label="Filter resources">
-        <div class="field"><label for="r-search">Search guides</label><input id="r-search" type="search" placeholder="e.g. migration, dashboard" data-filter-search autocomplete="off" /></div>
+      <form class="rs-bar" role="search" aria-label="Filter resources">
+        <div class="field rs-q"><label for="r-search">Search guides</label><input id="r-search" type="search" placeholder="e.g. migration, dashboard" data-filter-search autocomplete="off" /></div>
         <div class="field"><label for="r-topic">Topic</label><select id="r-topic" data-filter-key="topic"><option value="">All topics</option>{topics.map((t) => <option value={t}>{t}</option>)}</select></div>
         <div class="field"><label for="r-aud">Written for</label><select id="r-aud" data-filter-key="audience"><option value="">Everyone</option><option value="Businesses">Businesses</option><option value="Individuals">Individuals</option></select></div>
-        <button type="button" class="btn btn-secondary" data-filter-reset>Reset</button>
+        <button type="button" class="btn btn-line" data-filter-reset>Reset</button>
       </form>
-      <p class="mt-4 text-sm font-semibold text-[var(--color-muted)]" data-filter-count aria-live="polite">{articles.length} of {articles.length} shown</p>
-      <ul class="mt-4 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-        {articles.map((a) => {
+      <p class="mt-4 text-sm font-semibold text-[var(--color-muted)] mono" data-filter-count aria-live="polite">{articles.length} of {articles.length} shown</p>
+      <ul class="rs-list">
+        {articles.map((a, i) => {
           const svcs = pick(serviceMap, a.data.relatedServices);
           const text = [a.data.title, a.data.description, a.data.topic, ...svcs.map((s) => s.data.title)].join(' ').toLowerCase();
+          const tone = COVER[a.data.topic] ?? COVER.Websites;
           return (
-            <li class="card card-link flex flex-col" data-filter-item data-topic={a.data.topic} data-audience={a.data.audience.join('|')} data-text={text}>
-              <p class="text-xs font-bold uppercase tracking-wider text-[var(--color-brand-strong)]">{a.data.topic} · {a.data.readingMinutes} min read</p>
-              <h3 class="mt-2"><a class="stretched" href={articleUrl(a.id)}>{a.data.title}</a></h3>
-              <p class="mt-2 text-[0.9375rem]">{a.data.description}</p>
-              <p class="mt-auto pt-4 text-sm text-[var(--color-muted)]">{COMPANY.name} · <time datetime={a.data.published.toISOString().slice(0, 10)}>{fmt(a.data.published)}</time></p>
+            <li class="rs-item" data-filter-item data-topic={a.data.topic} data-audience={a.data.audience.join('|')} data-text={text}>
+              <div class="rs-cover" aria-hidden="true" style={`--a:${tone[0]};--b:${tone[1]}`}>
+                <svg viewBox="0 0 160 120">
+                  {[0, 1, 2].map((k) => <path d={`M80 ${30 + k * 16} l44 22 -44 22 -44 -22z`} fill={k === 2 ? 'var(--a)' : '#fff'} fill-opacity={k === 2 ? 1 : .55 - k * .15} stroke="var(--b)" stroke-width="1.2" class="rs-sheet" style={`--k:${k}`} />)}
+                </svg>
+                <span class="mono">{String(i + 1).padStart(2, '0')}</span>
+              </div>
+              <div class="rs-main">
+                <p class="rs-k mono">{a.data.topic} · {a.data.readingMinutes} min read · for {a.data.audience.join(' & ').toLowerCase()}</p>
+                <h3 class="rs-t"><a class="rs-link" href={articleUrl(a.id)}>{a.data.title}</a></h3>
+                <p class="mt-2 text-[0.9375rem]">{a.data.description}</p>
+                <p class="mt-3 text-sm text-[var(--color-muted)]">{COMPANY.name} · <time datetime={a.data.published.toISOString().slice(0, 10)}>{fmt(a.data.published)}</time></p>
+              </div>
+              <span class="rs-go" aria-hidden="true"><Icon name="arrow" size={22} /></span>
             </li>
           );
         })}
@@ -49,3 +64,34 @@ const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 
   <FilterScript />
   <EnquiryBand heading="Ready to scope your project?" />
 </BaseLayout>
+<style>
+  .rs-hero { padding-block: clamp(2.5rem, 2rem + 3vw, 4.5rem) 1rem; background: linear-gradient(#f6f9fe, #fff); }
+  .rs-head { display: grid; gap: 1.2rem 3rem; align-items: end; }
+  @media (min-width: 64rem) { .rs-head { grid-template-columns: 1.2fr 1fr; } }
+  .rs-bar { display: grid; gap: .8rem; align-items: end; padding: 1rem; border-radius: var(--radius-panel); background: var(--color-ink-950, #081630); }
+  @media (min-width: 48rem) { .rs-bar { grid-template-columns: 1fr 13rem 13rem auto; } }
+  .rs-bar label { color: #b8cae4; }
+  .rs-bar :global(:is(input, select)) { height: 2.9rem; margin: 0; }
+  .rs-bar .field { margin: 0; }
+  .rs-bar .btn-line { color: #fff; border-color: rgba(255,255,255,.4); }
+  .rs-bar .btn-line:hover { background: rgba(255,255,255,.08); color: #fff; border-color: #fff; }
+  .rs-list { margin-top: 1rem; border-top: 2px solid var(--color-heading); }
+  .rs-item { position: relative; display: grid; gap: 1rem 1.6rem; padding: 1.6rem 0; border-bottom: 1px solid var(--color-line); align-items: center; }
+  @media (min-width: 48rem) { .rs-item { grid-template-columns: 11rem 1fr 3rem; } }
+  .rs-cover { position: relative; aspect-ratio: 4 / 3; border-radius: .8rem; background: linear-gradient(150deg, #f3f8ff, #e3eefc); overflow: hidden; }
+  .rs-cover svg { width: 100%; height: 100%; }
+  .rs-cover span { position: absolute; left: .6rem; top: .5rem; font-size: .7rem; font-weight: 700; color: var(--b); }
+  .rs-sheet { transition: transform .5s var(--spring, ease-out); transform: translateY(calc(var(--k) * 0px)); }
+  .rs-item:hover .rs-sheet, .rs-item:focus-within .rs-sheet { transform: translateY(calc((var(--k) - 1) * -7px)); }
+  .rs-k { font-size: .7rem; color: var(--color-brand-strong); text-transform: uppercase; letter-spacing: .06em; }
+  .rs-t { margin-top: .4rem; font-size: clamp(1.3rem, 1.1rem + .7vw, 1.75rem); letter-spacing: -.025em; }
+  .rs-link { color: var(--color-heading); text-decoration: none; }
+  .rs-link::after { content: ""; position: absolute; inset: 0; }
+  .rs-item:has(.rs-link:focus-visible) { outline: 3px solid var(--color-brand); outline-offset: 4px; }
+  .rs-link:focus-visible { outline: none; }
+  .rs-go { display: none; }
+  @media (min-width: 48rem) { .rs-go { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; border: 1.5px solid var(--color-line-strong); color: var(--color-heading); transition: background-color .25s, color .25s, transform .3s; } }
+  .rs-item:hover .rs-go { background: var(--color-brand-strong); border-color: var(--color-brand-strong); color: #fff; transform: translateX(4px); }
+  :global(html[data-motion="off"]) .rs-sheet { transition: none; transform: none !important; }
+  @media (prefers-reduced-motion: reduce) { .rs-sheet { transition: none; } }
+</style>

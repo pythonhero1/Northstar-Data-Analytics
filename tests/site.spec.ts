@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-const LIVE = 'http://localhost:4322';
+const LIVE = process.env.LIVE_URL || 'http://localhost:4322';
 const MOCK = 'http://localhost:4399';
 const SHOTS = 'qa-screenshots';
 

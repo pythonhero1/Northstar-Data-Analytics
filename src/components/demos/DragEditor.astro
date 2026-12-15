@@ -1,0 +1,105 @@
+---
+import Demo from './Demo.astro';
+const items = [
+  { id: 'logo', label: 'Logo', x: 6, y: 6, w: 22, h: 10 },
+  { id: 'title', label: 'Headline', x: 6, y: 26, w: 56, h: 16 },
+  { id: 'photo', label: 'Gallery', x: 66, y: 22, w: 28, h: 46 },
+  { id: 'button', label: 'Book now', x: 6, y: 50, w: 24, h: 10 },
+];
+---
+<Demo id="drag-editor" title="Wix Studio · Home (illustrative editor)" hint="Drag elements on the canvas, or select one and use the arrow buttons. Snap keeps alignment tidy.">
+  <div class="de">
+    <div class="de-tools">
+      <div class="ui-tabs" role="group" aria-label="Breakpoint"><button type="button" class="ui-tab" aria-pressed="true" data-bp="desktop">Desktop</button><button type="button" class="ui-tab" aria-pressed="false" data-bp="mobile">Mobile</button></div>
+      <label class="de-snap"><input type="checkbox" data-snap checked /> Snap to grid</label>
+      <span class="de-sel mono" data-sel>Nothing selected</span>
+      <div class="de-nudge" role="group" aria-label="Move selected element">
+        <button type="button" class="ui-btn" data-nudge="0,-1" aria-label="Move up" disabled>↑</button>
+        <button type="button" class="ui-btn" data-nudge="-1,0" aria-label="Move left" disabled>←</button>
+        <button type="button" class="ui-btn" data-nudge="1,0" aria-label="Move right" disabled>→</button>
+        <button type="button" class="ui-btn" data-nudge="0,1" aria-label="Move down" disabled>↓</button>
+      </div>
+    </div>
+    <div class="de-canvas" data-canvas>
+      <div class="de-guide de-gx" data-gx hidden></div><div class="de-guide de-gy" data-gy hidden></div>
+      {items.map((it) => (
+        <button type="button" class={`de-el de-${it.id}`} data-el={it.id} data-x={it.x} data-y={it.y} style={`left:${it.x}%;top:${it.y}%;width:${it.w}%;height:${it.h}%`} aria-pressed="false">
+          <span>{it.label}</span>
+        </button>
+      ))}
+    </div>
+  </div>
+</Demo>
+<style>
+  .de-tools { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+  .de-snap { display: inline-flex; gap: .35rem; align-items: center; font-size: .8rem; font-weight: 600; }
+  .de-sel { font-size: .72rem; color: var(--color-muted); margin-left: auto; }
+  .de-nudge { display: flex; gap: .25rem; } .de-nudge .ui-btn { min-width: 2.25rem; padding: 0; }
+  .de-canvas { position: relative; margin: .8rem auto 0; aspect-ratio: 16 / 9; width: 100%; border-radius: .5rem; border: 1px solid var(--color-line); touch-action: none; transition: width .5s var(--spring), aspect-ratio .5s;
+    background-color: #fffaf3; background-image: linear-gradient(rgba(176,120,60,.09) 1px, transparent 1px), linear-gradient(90deg, rgba(176,120,60,.09) 1px, transparent 1px); background-size: 5% 8.88%; }
+  .de-canvas[data-bp="mobile"] { width: 15rem; aspect-ratio: 9 / 14; }
+  .de-el { position: absolute; display: grid; place-items: center; border: 1px solid transparent; border-radius: .3rem; cursor: grab; font: 700 .75rem var(--font-sans); color: #4b2e12; transition: box-shadow .2s, left .25s var(--ease), top .25s var(--ease); }
+  .de-el.dragging { cursor: grabbing; transition: none; box-shadow: 0 16px 30px -12px rgba(75,46,18,.5); }
+  .de-el[aria-pressed="true"] { border-color: #207de9; box-shadow: 0 0 0 2px rgba(32,125,233,.25); }
+  .de-logo { background: #4b2e12; color: #fff6ea; letter-spacing: .1em; }
+  .de-title { background: transparent; font: 800 clamp(.8rem, 2vw, 1.3rem) Georgia, serif; justify-items: start; padding-left: .3rem; border: 1px dashed rgba(75,46,18,.25); }
+  .de-photo { background: linear-gradient(160deg, #d7a46a, #8a5a2c); color: #fff; }
+  .de-button { background: #c4622d; color: #fff; border-radius: 999px; }
+  .de-guide { position: absolute; background: #e5458e; pointer-events: none; }
+  .de-gx { top: 0; bottom: 0; width: 1px; } .de-gy { left: 0; right: 0; height: 1px; }
+</style>
+<script>
+  import { demo, $, $$ } from '../../scripts/demo-kit';
+  demo('drag-editor', (root, ctx) => {
+    const canvas = $(root, '[data-canvas]');
+    const els = $$<HTMLButtonElement>(root, '[data-el]');
+    const snap = $<HTMLInputElement>(root, '[data-snap]');
+    const gx = $(root, '[data-gx]'), gy = $(root, '[data-gy]');
+    const nudges = $$<HTMLButtonElement>(root, '[data-nudge]');
+    let sel: HTMLButtonElement | null = null;
+    const clamp = (v: number, max: number) => Math.max(0, Math.min(max, v));
+    const place = (el: HTMLElement, x: number, y: number) => {
+      const w = parseFloat(el.style.width), h = parseFloat(el.style.height);
+      if (snap.checked) { x = Math.round(x / 5) * 5; y = Math.round(y / 4) * 4; }
+      x = clamp(x, 100 - w); y = clamp(y, 100 - h);
+      el.style.left = x + '%'; el.style.top = y + '%';
+      el.dataset.x = String(x); el.dataset.y = String(y);
+      // Alignment guides: show when another element shares a left edge or top edge.
+      const ax = els.find((o) => o !== el && Math.abs(parseFloat(o.dataset.x!) - x) < .5);
+      const ay = els.find((o) => o !== el && Math.abs(parseFloat(o.dataset.y!) - y) < .5);
+      gx.hidden = !ax; gy.hidden = !ay;
+      if (ax) gx.style.left = x + '%';
+      if (ay) gy.style.top = y + '%';
+      return { x, y, aligned: !!(ax || ay) };
+    };
+    const select = (el: HTMLButtonElement) => {
+      sel = el; els.forEach((e) => e.setAttribute('aria-pressed', String(e === el)));
+      $(root, '[data-sel]').textContent = `${el.textContent!.trim()} · x ${el.dataset.x}% y ${el.dataset.y}%`;
+      nudges.forEach((n) => (n.disabled = false));
+    };
+    els.forEach((el) => {
+      el.addEventListener('pointerdown', (e) => {
+        select(el); el.setPointerCapture(e.pointerId); el.classList.add('dragging');
+        const r = canvas.getBoundingClientRect();
+        const ox = e.clientX - el.getBoundingClientRect().left, oy = e.clientY - el.getBoundingClientRect().top;
+        const move = (ev: PointerEvent) => { const p = place(el, ((ev.clientX - ox - r.left) / r.width) * 100, ((ev.clientY - oy - r.top) / r.height) * 100); $(root, '[data-sel]').textContent = `${el.textContent!.trim()} · x ${p.x}% y ${p.y}%`; };
+        const up = () => { el.classList.remove('dragging'); gx.hidden = gy.hidden = true; el.removeEventListener('pointermove', move); ctx.status(`${el.textContent!.trim()} placed. Positions save per breakpoint.`); ctx.touched(); };
+        el.addEventListener('pointermove', move);
+        el.addEventListener('pointerup', up, { once: true });
+      });
+      el.addEventListener('click', () => select(el));
+    });
+    nudges.forEach((n) => n.addEventListener('click', () => {
+      if (!sel) return;
+      const [dx, dy] = n.dataset.nudge!.split(',').map(Number);
+      const p = place(sel, parseFloat(sel.dataset.x!) + dx * 5, parseFloat(sel.dataset.y!) + dy * 4);
+      setTimeout(() => (gx.hidden = gy.hidden = true), 700);
+      select(sel); ctx.status(`${sel.textContent!.trim()} moved${p.aligned ? ' and aligned with another element' : ''}.`); ctx.touched();
+    }));
+    $$<HTMLButtonElement>(root, '[data-bp]').forEach((b, _, all) => b.addEventListener('click', () => {
+      all.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      canvas.dataset.bp = b.dataset.bp;
+      ctx.status(b.dataset.bp === 'mobile' ? 'Mobile breakpoint: elements stack inside a narrower canvas.' : 'Desktop breakpoint.'); ctx.touched();
+    }));
+  });
+</script>

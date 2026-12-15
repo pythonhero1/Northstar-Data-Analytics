@@ -1,36 +1,79 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import OrbitArt from '../../components/OrbitArt.astro';
-import PageHero from '../../components/PageHero.astro';
+import IndustryMap from '../../components/home/IndustryMap.astro';
 import Icon from '../../components/Icon.astro';
 import EnquiryBand from '../../components/EnquiryBand.astro';
-import { getCatalog, industryUrl, enquiryUrl } from '../../lib/site';
+import { getCatalog, industryUrl, solutionUrl, enquiryUrl } from '../../lib/site';
 const { industries, pick, solutionMap } = await getCatalog();
 ---
 <BaseLayout title="Industries" description="Sector workflows, integrations and measures for e-commerce, SaaS, professional services, property, education and field services." crumbs={[{ label: 'Industries', href: '/industries' }]}>
-  <PageHero eyebrow="Industries" title="Built around how your sector actually works" lede="Industry pages describe recognizable workflows, common integrations and the measures teams in that sector care about. They are a starting point for discovery, not a template we force onto your business.">
-    <OrbitArt slot="art" icon="building" label="Industries" items={industries.map((s) => ({ icon: s.data.icon, label: s.data.title }))} />
-  </PageHero>
-  <section class="section !pt-10" aria-labelledby="ind-list">
+  <section class="ix-hero" aria-labelledby="ix-h">
     <div class="container-ns">
-      <h2 id="ind-list" class="sr-only">All industries</h2>
-      <ul class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-        {industries.map((i) => (
-          <li class="card card-link flex flex-col">
-            <span class="icon-tile"><Icon name={i.data.icon} /></span>
-            <h3 class="mt-4"><a class="stretched" href={industryUrl(i.id)}>{i.data.title}</a></h3>
-            <p class="mt-2 text-[0.9375rem]">{i.data.summary}</p>
-            <p class="mt-3 text-xs font-bold uppercase tracking-wider text-[var(--color-muted)]">Typical solutions</p>
-            <p class="mt-1 text-sm">{pick(solutionMap, i.data.solutions).slice(0, 3).map((s) => s.data.title).join(' · ')}</p>
-            <span class="mt-auto pt-4 inline-flex items-center gap-1.5 text-sm font-bold text-[var(--color-brand-strong)]" aria-hidden="true">Explore {i.data.title} <Icon name="arrow" size={16} /></span>
-          </li>
-        ))}
-      </ul>
-      <div class="mt-10 card bg-[var(--color-pale)] border-transparent grid gap-4 md:grid-cols-[auto_1fr_auto] items-center">
-        <span class="icon-tile !bg-white"><Icon name="user" /></span>
+      <div class="ix-head">
         <div>
-          <h2 class="!text-[1.25rem]">Not a business?</h2>
-          <p class="mt-1">Independent professionals, creators and people with personal projects work with us directly too, whatever their field. Company name is optional.</p>
+          <p class="kicker">Industries · {industries.length} environments</p>
+          <h1 id="ix-h" class="mt-4 h-xl">Built around how your sector actually works</h1>
+        </div>
+        <p class="ix-lede">Industry pages describe recognizable workflows, common integrations and the measures teams in that sector care about. They are a starting point for discovery, not a template we force onto your business.</p>
+      </div>
+      <div class="mt-6">
+        <IndustryMap industries={industries} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ind-list">
+    <div class="container-ns">
+      <p class="kicker">Compare sectors</p>
+      <h2 id="ind-list" class="mt-3 h-lg max-w-3xl">The same building blocks, arranged for different operating conditions</h2>
+      <div class="ix-cmp" data-cmp>
+        <div class="ix-tabs" role="tablist" aria-label="Industries" hidden data-cmp-tabs>
+          {industries.map((i, n) => (
+            <button type="button" role="tab" id={`ix-t-${i.id}`} aria-controls={`ix-p-${i.id}`} aria-selected={n === 0 ? 'true' : 'false'} tabindex={n === 0 ? 0 : -1} class="ix-tab">
+              <span class="mono">{String(n + 1).padStart(2, '0')}</span>{i.data.title}
+            </button>
+          ))}
+        </div>
+        <div class="ix-panels">
+          {industries.map((i) => (
+            <article id={`ix-p-${i.id}`} class="ix-panel" data-cmp-panel>
+              <header class="ix-ph">
+                <div>
+                  <h3 class="ix-pt"><a href={industryUrl(i.id)}>{i.data.title}</a></h3>
+                  <p class="mt-2 max-w-2xl">{i.data.summary}</p>
+                </div>
+                <a href={industryUrl(i.id)} class="btn btn-primary shrink-0">Explore the environment <Icon name="arrow" size={16} /></a>
+              </header>
+              <div class="ix-spec">
+                <section>
+                  <h4 class="ix-k">Workflows</h4>
+                  <ol class="ix-wf">{i.data.workflows.map((w) => <li>{w.title}</li>)}</ol>
+                </section>
+                <section>
+                  <h4 class="ix-k">Operating conditions</h4>
+                  <ul class="ix-con">{i.data.constraints.map((c) => <li>{c}</li>)}</ul>
+                </section>
+                <section>
+                  <h4 class="ix-k">Typical solutions</h4>
+                  <ul class="ix-sol">{pick(solutionMap, i.data.solutions).map((s) => <li><a href={solutionUrl(s.id)}>{s.data.title}</a></li>)}</ul>
+                  <h4 class="ix-k mt-5">Tools we often connect</h4>
+                  <p class="ix-tags">{i.data.integrations.map((t) => <span>{t}</span>)}</p>
+                </section>
+                <section>
+                  <h4 class="ix-k">Measures teams watch</h4>
+                  <ul class="ix-meas">{i.data.measures.map((m, k) => <li style={`--w:${92 - k * 13}%`}><span>{m}</span></li>)}</ul>
+                </section>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+
+      <div class="ix-solo">
+        <div>
+          <p class="kicker">Not a business?</p>
+          <h2 class="mt-2 !text-[1.5rem]">Independent professionals and personal projects</h2>
+          <p class="mt-2 max-w-2xl">Independent professionals, creators and people with personal projects work with us directly too, whatever their field. Company name is optional.</p>
         </div>
         <a href={enquiryUrl({ audience: 'individual' })} class="btn btn-primary">Start a personal project</a>
       </div>
@@ -38,3 +81,72 @@ const { industries, pick, solutionMap } = await getCatalog();
   </section>
   <EnquiryBand heading="Discuss a project in your sector" />
 </BaseLayout>
+<style>
+  .ix-hero { padding-block: clamp(2.5rem, 2rem + 3vw, 4.5rem) 1rem; background: linear-gradient(#f6f9fe, #fff); }
+  .ix-head { display: grid; gap: 1.2rem 3rem; align-items: end; }
+  @media (min-width: 64rem) { .ix-head { grid-template-columns: 1.2fr 1fr; } }
+  .ix-lede { font-size: 1.0625rem; }
+  .ix-cmp { margin-top: 2rem; }
+  .ix-tabs:not([hidden]) { display: flex; gap: .25rem; overflow-x: auto; border-bottom: 2px solid var(--color-heading); scrollbar-width: thin; }
+  @media (min-width: 64rem) { .ix-tabs:not([hidden]) { flex-wrap: wrap; overflow: visible; } }
+  .ix-tab { flex-shrink: 0; display: inline-flex; gap: .5rem; align-items: baseline; padding: .8rem 1rem; min-height: 2.75rem; border: 0; background: none; font-weight: 700; color: var(--color-muted); cursor: pointer; border-radius: .5rem .5rem 0 0; transition: background-color .2s, color .2s; }
+  .ix-tab .mono { font-size: .7rem; color: var(--color-brand-strong); }
+  .ix-tab:hover { color: var(--color-heading); background: #f3f8ff; }
+  .ix-tab[aria-selected="true"] { background: var(--color-heading); color: #fff; }
+  .ix-tab[aria-selected="true"] .mono { color: #8ec5ff; }
+  .ix-panels { display: grid; gap: 2rem; }
+  .ix-cmp.is-tabs .ix-panels { gap: 0; }
+  .ix-panel { padding: 1.6rem 0; border-bottom: 1px solid var(--color-line); }
+  .ix-cmp.is-tabs .ix-panel { border-bottom: 0; animation: ix-in .45s ease-out; }
+  @keyframes ix-in { from { opacity: 0; transform: translateY(10px); } }
+  .ix-ph { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem; }
+  .ix-pt { font-size: clamp(1.5rem, 1.2rem + 1vw, 2.1rem); letter-spacing: -.03em; }
+  .ix-pt a { color: var(--color-heading); text-decoration: none; }
+  .ix-pt a:hover { color: var(--color-brand-strong); }
+  .ix-spec { margin-top: 1.6rem; display: grid; gap: 1px; background: var(--color-line); border: 1px solid var(--color-line); border-radius: var(--radius-panel); overflow: hidden; }
+  @media (min-width: 48rem) { .ix-spec { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 80rem) { .ix-spec { grid-template-columns: repeat(4, 1fr); } }
+  .ix-spec > section { background: #fff; padding: 1.3rem 1.2rem 1.5rem; }
+  .ix-k { font: 700 .7rem var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--color-brand-strong); }
+  .ix-wf { margin-top: .8rem; display: grid; gap: .5rem; counter-reset: w; }
+  .ix-wf li { counter-increment: w; display: flex; gap: .6rem; align-items: center; font-weight: 600; color: var(--color-heading); font-size: .92rem; }
+  .ix-wf li::before { content: counter(w); width: 1.5rem; height: 1.5rem; flex-shrink: 0; display: grid; place-items: center; border-radius: .35rem; background: #eaf2fd; color: var(--color-brand-strong); font: 700 .7rem var(--font-mono); }
+  .ix-con { margin-top: .8rem; display: grid; gap: .55rem; font-size: .88rem; }
+  .ix-con li { padding-left: .9rem; border-left: 3px solid #f0b54a; }
+  .ix-sol { margin-top: .8rem; display: grid; gap: .4rem; font-size: .9rem; }
+  .ix-sol a { font-weight: 600; color: var(--color-brand-strong); }
+  .ix-tags { margin-top: .6rem; display: flex; flex-wrap: wrap; gap: .3rem; }
+  .ix-tags span { padding: .15rem .5rem; border: 1px solid var(--color-line-strong); border-radius: .3rem; font: 600 .7rem var(--font-mono); color: var(--color-heading); }
+  .ix-meas { margin-top: .8rem; display: grid; gap: .5rem; }
+  .ix-meas li { position: relative; padding: .35rem .6rem; font-size: .82rem; font-weight: 600; color: var(--color-heading); }
+  .ix-meas li::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--w); border-radius: .3rem; background: linear-gradient(90deg, #dff3ea, #eef8f3); z-index: 0; }
+  .ix-meas span { position: relative; }
+  .ix-solo { margin-top: 3rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.5rem; padding: 1.8rem; border-radius: var(--radius-panel); border: 1.5px dashed #9cc3f3; background: #f6f9fe; }
+  @media (prefers-reduced-motion: reduce) { .ix-cmp.is-tabs .ix-panel { animation: none; } }
+  :global(html[data-motion="off"]) .ix-panel { animation: none !important; }
+</style>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-cmp]').forEach((root) => {
+    const tabsWrap = root.querySelector<HTMLElement>('[data-cmp-tabs]')!;
+    const tabs = Array.from(tabsWrap.querySelectorAll<HTMLButtonElement>('[role=tab]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-cmp-panel]'));
+    tabsWrap.hidden = false;
+    panels.forEach((p, k) => { p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', tabs[k].id); });
+    root.classList.add('is-tabs');
+    const select = (i: number, focus = false) => {
+      tabs.forEach((t, k) => { t.setAttribute('aria-selected', String(k === i)); t.tabIndex = k === i ? 0 : -1; });
+      panels.forEach((p, k) => (p.hidden = k !== i));
+      if (focus) tabs[i].focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(i));
+      t.addEventListener('keydown', (e) => {
+        const k = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (k) { e.preventDefault(); select((i + k + tabs.length) % tabs.length, true); }
+        if (e.key === 'Home') { e.preventDefault(); select(0, true); }
+        if (e.key === 'End') { e.preventDefault(); select(tabs.length - 1, true); }
+      });
+    });
+    select(0);
+  });
+</script>

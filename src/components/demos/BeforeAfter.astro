@@ -1,0 +1,78 @@
+---
+import Demo from './Demo.astro';
+---
+<Demo id="before-after" title="Redesign · Before and after (illustrative)" hint="Drag the handle or use the slider. Tap a numbered marker to see what changed and why." wide>
+  <div class="ba">
+    <div class="ba-stage" data-stage style="--p:50%">
+      <div class="ba-pane ba-after" aria-hidden="true">
+        <div class="a-nav"><b>Fieldline Surveys</b><span>Services</span><span>Projects</span><span class="a-cta">Get a quote</span></div>
+        <div class="a-hero"><p class="a-k">Measured building surveys</p><p class="a-h">Accurate drawings in 5 working days</p><p class="a-p">Floor plans, elevations and topographic surveys for architects and developers.</p><span class="a-btn">Get a quote in 2 minutes</span></div>
+        <div class="a-row"><span>RICS-aligned methods</span><span>CAD and BIM files</span><span>Fixed quote</span></div>
+      </div>
+      <div class="ba-pane ba-before" aria-hidden="true">
+        <div class="b-nav"><b>FIELDLINE</b> Home | About Us | Our Services | Gallery | News | Links | Contact</div>
+        <div class="b-hero"><p class="b-h">Welcome to our website!</p><p class="b-p">We are a company that has been providing a wide range of services to a wide range of clients for many years. Please browse our site to find out more about what we do. Click here for more information.</p><p class="b-link">Click here</p></div>
+        <div class="b-row"><span></span><span></span><span></span><span></span></div>
+      </div>
+      <button type="button" class="ba-mark" style="left:30%;top:6%" data-note="1" aria-label="Change 1: navigation">1</button>
+      <button type="button" class="ba-mark" style="left:46%;top:34%" data-note="2" aria-label="Change 2: headline">2</button>
+      <button type="button" class="ba-mark" style="left:36%;top:60%" data-note="3" aria-label="Change 3: call to action">3</button>
+      <div class="ba-handle" aria-hidden="true"><span>⟷</span></div>
+      <span class="ba-lab ba-lb">After</span><span class="ba-lab ba-la">Before</span>
+    </div>
+    <label class="ui-sr" for="ba-range">Divider position: left shows the redesign, right shows the original</label>
+    <input id="ba-range" class="ba-range" type="range" min="0" max="100" value="50" data-range />
+    <p class="ba-note" data-notebox>Three numbered changes. Choose one to read the reasoning.</p>
+  </div>
+</Demo>
+<style>
+  .ba-stage { position: relative; aspect-ratio: 16 / 8.5; border-radius: .5rem; overflow: hidden; border: 1px solid var(--color-line); user-select: none; touch-action: pan-y; cursor: ew-resize; min-height: 15rem; }
+  .ba-pane { position: absolute; inset: 0; padding: 0; font-size: clamp(.55rem, 1.1vw, .8rem); }
+  .ba-before { clip-path: inset(0 0 0 var(--p)); background: #f2efe6; font-family: 'Times New Roman', serif; color: #333; }
+  .b-nav { padding: .5em .8em .5em 3.5em; background: #3b5f3b; color: #fff; font-size: .9em; white-space: nowrap; overflow: hidden; }
+  .b-hero { padding: 1.4em 1.2em; } .b-h { font-size: 2em; color: #6b3d0e; } .b-p { margin-top: .6em; max-width: 34em; line-height: 1.3; } .b-link { color: blue; text-decoration: underline; margin-top: .4em; }
+  .b-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5em; padding: 0 1.2em; } .b-row span { height: 3.5em; background: #d4cfbf; border: 2px ridge #999; }
+  .ba-after { background: linear-gradient(130deg, #0e2a3d, #14465f); color: #e9f4f8; }
+  .a-nav { display: flex; gap: 1.4em; align-items: center; padding: .9em 1.4em .9em 4.5em; font-weight: 600; font-size: .95em; } .a-nav b { margin-right: auto; font-size: 1.1em; }
+  .a-cta { padding: .4em .9em; border-radius: .4em; background: #f2b84b; color: #0e2a3d; }
+  .a-hero { padding: 1.4em; max-width: 34em; } .a-k { font-size: .8em; letter-spacing: .14em; text-transform: uppercase; color: #8fd3e8; }
+  .a-h { font-size: 2.4em; line-height: 1.05; font-weight: 800; margin-top: .3em; } .a-p { margin-top: .6em; color: #b9d6e2; }
+  .a-btn { display: inline-block; margin-top: 1em; padding: .6em 1.1em; border-radius: .4em; background: #f2b84b; color: #0e2a3d; font-weight: 800; }
+  .a-row { display: flex; gap: 1.5em; padding: 0 1.4em; font-size: .85em; color: #8fd3e8; } .a-row span::before { content: "✓ "; }
+  .ba-handle { position: absolute; top: 0; bottom: 0; left: var(--p); width: 2px; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.2); pointer-events: none; }
+  .ba-handle span { position: absolute; top: 50%; left: 50%; translate: -50% -50%; width: 2.3rem; height: 2.3rem; display: grid; place-items: center; border-radius: 50%; background: #fff; color: var(--color-brand-strong); font-weight: 800; box-shadow: 0 6px 18px rgba(0,0,0,.3); }
+  .ba-lab { position: absolute; top: .5rem; padding: .1rem .45rem; border-radius: 3px; font: 700 .68rem var(--font-mono); background: rgba(0,0,0,.6); color: #fff; }
+  .ba-lb { left: .5rem; } .ba-la { right: .5rem; }
+  .ba-mark { position: absolute; z-index: 2; width: 1.7rem; height: 1.7rem; border-radius: 50%; border: 2px solid #fff; background: var(--color-brand-strong); color: #fff; font: 800 .75rem var(--font-mono); cursor: pointer; box-shadow: 0 0 0 4px rgba(32,125,233,.3); }
+  .ba-mark[aria-pressed="true"] { background: #f2b84b; color: #0e2a3d; }
+  .ba-range { width: 100%; margin-top: .6rem; accent-color: var(--color-brand-strong); }
+  .ba-note { margin-top: .4rem; font-size: .85rem; min-height: 2.6rem; }
+</style>
+<script>
+  import { demo, $, $$ } from '../../scripts/demo-kit';
+  const NOTES: Record<string, string> = {
+    '1': 'Navigation: seven vague links became three task-based ones, with the quote button always visible.',
+    '2': 'Headline: “Welcome to our website” became the promise buyers compare on (accuracy and turnaround).',
+    '3': 'Call to action: “Click here” became one specific next step with a time expectation.',
+  };
+  demo('before-after', (root, ctx) => {
+    const stage = $(root, '[data-stage]');
+    const range = $<HTMLInputElement>(root, '[data-range]');
+    const set = (p: number) => { p = Math.max(0, Math.min(100, p)); stage.style.setProperty('--p', p + '%'); range.value = String(Math.round(p)); };
+    range.addEventListener('input', () => { set(Number(range.value)); ctx.touched(); });
+    stage.addEventListener('pointerdown', (e) => {
+      if ((e.target as Element).closest('.ba-mark')) return;
+      const r = stage.getBoundingClientRect();
+      const mv = (ev: PointerEvent) => set(((ev.clientX - r.left) / r.width) * 100);
+      mv(e); stage.setPointerCapture(e.pointerId);
+      stage.addEventListener('pointermove', mv);
+      stage.addEventListener('pointerup', () => stage.removeEventListener('pointermove', mv), { once: true });
+      ctx.touched();
+    });
+    $$<HTMLButtonElement>(root, '[data-note]').forEach((b, _, all) => b.addEventListener('click', () => {
+      all.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      $(root, '[data-notebox]').textContent = NOTES[b.dataset.note!];
+      set(88); ctx.status(`Change ${b.dataset.note} explained.`); ctx.touched();
+    }));
+  });
+</script>

@@ -1,0 +1,84 @@
+---
+import Demo from './Demo.astro';
+const stages = [
+  { id: 'extract', t: 'Extract', d: 'Shopify, Stripe, CRM' },
+  { id: 'clean', t: 'Clean', d: 'Types, currencies, time zones' },
+  { id: 'dedupe', t: 'De-duplicate', d: 'Match customers by email' },
+  { id: 'check', t: 'Quality checks', d: 'Counts, nulls, totals' },
+  { id: 'load', t: 'Load', d: 'Warehouse tables' },
+];
+---
+<Demo id="data-pipeline" title="Nightly pipeline · orders_daily" hint="Run the pipeline. Then inject bad data to see quality checks quarantine rows instead of breaking reports." wide>
+  <div class="dp">
+    <div class="dp-tools">
+      <label class="dp-tg"><input type="checkbox" data-bad /> Inject bad data</label>
+      <button type="button" class="ui-btn pri" data-run>Run pipeline</button>
+    </div>
+    <ol class="dp-flow">
+      {stages.map((s, i) => (
+        <li class="dp-st" data-st={s.id}>
+          <span class="dp-n mono">{String(i + 1).padStart(2, '0')}</span>
+          <b>{s.t}</b><small>{s.d}</small>
+          <span class="dp-rows mono" data-rows>—</span>
+        </li>
+      ))}
+    </ol>
+    <div class="dp-low">
+      <table class="ui-table" aria-label="Quality checks"><thead><tr><th scope="col">Check</th><th scope="col">Result</th></tr></thead>
+        <tbody>
+          <tr><td>Row count within 20% of yesterday</td><td data-c="count">—</td></tr>
+          <tr><td>No null order totals</td><td data-c="null">—</td></tr>
+          <tr><td>Revenue matches Stripe payouts</td><td data-c="recon">—</td></tr>
+        </tbody></table>
+      <ol class="ui-log h-[8.5rem]" data-log><li><time>02:00</time><span class="info">Scheduled for 02:00 daily.</span></li></ol>
+    </div>
+  </div>
+</Demo>
+<style>
+  .dp-tools { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .6rem; align-items: center; }
+  .dp-tg { display: flex; gap: .4rem; align-items: center; font-weight: 700; font-size: .82rem; color: var(--color-heading); }
+  .dp-flow { display: grid; gap: .5rem; margin-top: .8rem; }
+  @media (min-width: 760px) { .dp-flow { grid-template-columns: repeat(5, 1fr); } }
+  .dp-st { position: relative; display: grid; gap: .1rem; padding: .7rem; border-radius: .5rem; border: 1px solid var(--color-line); background: #fff; font-size: .78rem; transition: border-color .3s, background-color .3s; }
+  @media (min-width: 760px) { .dp-st:not(:last-child)::after { content: ""; position: absolute; right: -.5rem; top: 50%; width: .5rem; height: 2px; background: #c4d6ee; } }
+  .dp-st b { color: var(--color-heading); } .dp-st small { color: var(--color-muted); }
+  .dp-n { font-size: .65rem; color: var(--color-brand-strong); }
+  .dp-rows { margin-top: .35rem; font-size: .72rem; color: var(--color-heading); }
+  .dp-st.run { border-color: var(--color-brand); background: #f3f8ff; }
+  .dp-st.ok { border-color: #9fdcb4; }
+  .dp-st.warn { border-color: #f3c86b; background: #fffaf0; }
+  .dp-low { display: grid; gap: 1rem; margin-top: 1rem; }
+  @media (min-width: 760px) { .dp-low { grid-template-columns: 1fr 1fr; } }
+</style>
+<script>
+  import { demo, $, $$, wait, logLine, fmt } from '../../scripts/demo-kit';
+  demo('data-pipeline', (root, ctx) => {
+    const run = $<HTMLButtonElement>(root, '[data-run]');
+    const log = $(root, '[data-log]');
+    run.addEventListener('click', async () => {
+      run.disabled = true; ctx.touched(); log.innerHTML = '';
+      const bad = $<HTMLInputElement>(root, '[data-bad]').checked;
+      $$(root, '[data-st]').forEach((s) => { s.className = 'dp-st'; $(s, '[data-rows]').textContent = '—'; });
+      $$(root, '[data-c]').forEach((c) => (c.textContent = '—'));
+      const rows = [4812, 4812, 4790, bad ? 4787 : 4790, bad ? 4787 : 4790];
+      const st = $$(root, '[data-st]');
+      for (let i = 0; i < st.length; i++) {
+        st[i].classList.add('run'); await wait(650);
+        st[i].classList.remove('run');
+        $(st[i], '[data-rows]').textContent = `${fmt(rows[i])} rows`;
+        if (i === 0) logLine(log, 'Extracted 4,812 rows from 3 sources', 'info');
+        if (i === 2) logLine(log, 'Merged 22 duplicate customers', 'ok');
+        if (i === 3) {
+          $(root, '[data-c="count"]').innerHTML = '<span class="ui-badge b-green">Pass</span>';
+          $(root, '[data-c="recon"]').innerHTML = bad ? '<span class="ui-badge b-amber">Off by £96.10</span>' : '<span class="ui-badge b-green">Pass</span>';
+          $(root, '[data-c="null"]').innerHTML = bad ? '<span class="ui-badge b-red">3 rows failed</span>' : '<span class="ui-badge b-green">Pass</span>';
+          if (bad) { st[i].classList.add('warn'); logLine(log, '3 rows with null totals moved to quarantine table', 'warn'); logLine(log, 'Alert sent to data owner with row IDs', 'warn'); continue; }
+        }
+        st[i].classList.add('ok');
+      }
+      logLine(log, `Loaded ${fmt(rows[4])} rows. Dashboards refreshed.`, 'ok');
+      ctx.status(bad ? 'Pipeline finished. Bad rows quarantined, reports stayed accurate, and the owner was alerted.' : 'All checks passed. Dashboards refreshed by 02:04.');
+      run.disabled = false;
+    });
+  });
+</script>

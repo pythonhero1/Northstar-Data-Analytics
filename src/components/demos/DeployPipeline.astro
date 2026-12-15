@@ -1,0 +1,80 @@
+---
+import Demo from './Demo.astro';
+const steps = ['Commit', 'Build', 'Test', 'Canary 10%', 'Release 100%'];
+---
+<Demo id="deploy-pipeline" title="Deploy pipeline · web-app production" hint="Deploy a release. Introduce a bug to see the canary catch it and roll back. Raise traffic to watch autoscaling." wide>
+  <div class="dpl">
+    <div class="dpl-tools">
+      <label class="dpl-tg"><input type="checkbox" data-bug /> Release contains a bug</label>
+      <button type="button" class="ui-btn pri" data-deploy>Deploy v2.4.0</button>
+      <span class="mono text-xs" data-ver>Live: v2.3.9</span>
+    </div>
+    <ol class="dpl-steps">{steps.map((s, i) => <li data-step={i}><span class="dpl-dot" aria-hidden="true"></span>{s}</li>)}</ol>
+    <div class="dpl-low">
+      <div>
+        <label class="ui-label" for="dpl-load">Traffic · <span data-rps>400</span> requests/s</label>
+        <input id="dpl-load" type="range" min="100" max="3000" step="100" value="400" class="w-full accent-[var(--color-brand-strong)]" data-load />
+        <div class="dpl-fleet" data-fleet aria-label="Running instances"></div>
+        <p class="mono text-xs mt-1" data-inst>2 instances · CPU 40%</p>
+      </div>
+      <ol class="ui-log h-[9rem]" data-log><li><time>--:--</time><span class="info">Every release goes through tests and a canary before full rollout.</span></li></ol>
+    </div>
+  </div>
+</Demo>
+<style>
+  .dpl-tools { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; }
+  .dpl-tg { display: flex; gap: .4rem; align-items: center; font-weight: 700; font-size: .82rem; color: var(--color-heading); }
+  .dpl-steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: .3rem; margin-top: .9rem; font-size: .72rem; font-weight: 700; color: var(--color-muted); text-align: center; }
+  .dpl-steps li { display: grid; justify-items: center; gap: .3rem; position: relative; }
+  .dpl-steps li:not(:last-child)::after { content: ""; position: absolute; top: .55rem; left: calc(50% + .7rem); right: calc(-50% + .7rem); height: 2px; background: #dbe5f2; }
+  .dpl-dot { width: 1.1rem; height: 1.1rem; border-radius: 50%; border: 2px solid #c4d6ee; background: #fff; transition: all .3s; }
+  .dpl-steps li.run .dpl-dot { border-color: var(--color-brand); box-shadow: 0 0 0 4px rgba(32,125,233,.2); animation: iso-pulse 1s infinite; }
+  .dpl-steps li.ok { color: var(--color-heading); } .dpl-steps li.ok .dpl-dot { background: var(--color-success); border-color: var(--color-success); }
+  .dpl-steps li.ok::after { background: var(--color-success); }
+  .dpl-steps li.bad { color: var(--color-danger); } .dpl-steps li.bad .dpl-dot { background: var(--color-danger); border-color: var(--color-danger); }
+  .dpl-low { display: grid; gap: 1rem; margin-top: 1rem; }
+  @media (min-width: 760px) { .dpl-low { grid-template-columns: 1fr 1fr; } }
+  .dpl-fleet { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .6rem; min-height: 2.6rem; }
+  .dpl-fleet :global(i) { width: 1.6rem; height: 2.2rem; border-radius: .25rem; background: linear-gradient(180deg, #13306a, #0c2147); box-shadow: inset 0 -4px 0 #5ab0ff; animation: ns-pop .4s var(--spring); }
+  .dpl-fleet :global(i.hot) { box-shadow: inset 0 -4px 0 #ffb547; }
+</style>
+<script>
+  import { demo, $, $$, wait, logLine } from '../../scripts/demo-kit';
+  demo('deploy-pipeline', (root, ctx) => {
+    const log = $(root, '[data-log]');
+    const load = $<HTMLInputElement>(root, '[data-load]');
+    const scale = (announce = true) => {
+      const rps = Number(load.value); const n = Math.max(2, Math.ceil(rps / 250)); const cpu = Math.min(85, Math.round((rps / (n * 250)) * 70));
+      $(root, '[data-rps]').textContent = String(rps);
+      const f = $(root, '[data-fleet]'); const cur = f.children.length;
+      if (n > cur) for (let i = cur; i < n; i++) f.append(document.createElement('i'));
+      else for (let i = cur; i > n; i--) f.lastElementChild?.remove();
+      Array.from(f.children).forEach((c) => c.classList.toggle('hot', cpu > 65));
+      $(root, '[data-inst]').textContent = `${n} instances · CPU ${cpu}%`;
+      if (announce && n !== cur) { logLine(log, `Autoscaling: ${cur} → ${n} instances`, 'info'); ctx.status(`Traffic ${rps}/s. Scaled to ${n} instances to keep response times steady.`); }
+    };
+    load.addEventListener('input', () => { scale(); ctx.touched(); });
+    scale(false);
+    const btn = $<HTMLButtonElement>(root, '[data-deploy]');
+    btn.addEventListener('click', async () => {
+      btn.disabled = true; ctx.touched(); log.innerHTML = '';
+      const bug = $<HTMLInputElement>(root, '[data-bug]').checked;
+      const st = $$(root, '[data-step]'); st.forEach((s) => (s.className = ''));
+      const go = async (i: number, msg: string, ok = true, cls = 'ok') => { st[i].className = 'run'; await wait(700); st[i].className = ok ? 'ok' : 'bad'; logLine(log, msg, cls); };
+      await go(0, 'Commit a41f2c tagged v2.4.0', true, 'info');
+      await go(1, 'Build complete · image 182 MB');
+      await go(2, bug ? 'Tests passed (the bug is not covered by tests)' : '312 tests passed');
+      if (bug) {
+        await go(3, 'Canary: error rate 4.8% vs 0.2% baseline', false, 'err');
+        logLine(log, 'Automatic rollback to v2.3.9 · 10% of traffic affected for 90 seconds', 'warn');
+        ctx.status('Canary caught the bug. Rolled back automatically before most visitors saw it.');
+      } else {
+        await go(3, 'Canary healthy for 10 minutes · error rate 0.2%');
+        await go(4, 'v2.4.0 live for all traffic');
+        $(root, '[data-ver]').textContent = 'Live: v2.4.0';
+        ctx.status('Released with zero downtime.');
+      }
+      btn.disabled = false;
+    });
+  });
+</script>

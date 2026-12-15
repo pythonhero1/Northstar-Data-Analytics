@@ -1,0 +1,87 @@
+---
+import Demo from './Demo.astro';
+const stages = [
+  ['Audit', 'Crawl 214 URLs, export content, record rankings and form endpoints.'],
+  ['Map', 'Match every old URL to a new one. Nothing left unmapped.'],
+  ['Move', 'Import pages, posts, products and media to staging.'],
+  ['Redirect', 'Apply 301 redirects and test each one.'],
+  ['Launch', 'Switch DNS, resubmit sitemap, watch errors for 30 days.'],
+];
+const map = [
+  ['/about-us.html', '/company'],
+  ['/services/web-design.html', '/services/website-design'],
+  ['/blog/2021/03/seo-tips', '/resources/seo-tips'],
+  ['/shop/product.php?id=18', '/shop/oak-tray'],
+  ['/contact-us', '/contact'],
+];
+---
+<Demo id="migration-journey" title="Migration console · sample site" hint="Run the migration stage by stage, then test any old URL against the redirect map." wide>
+  <div class="mj" data-map={JSON.stringify(map)}>
+    <ol class="mj-track" aria-label="Migration stages">
+      {stages.map(([t, d], i) => (
+        <li class="mj-st" data-st={i}><span class="mj-n mono">{String(i + 1).padStart(2, '0')}</span><b>{t}</b><p>{d}</p><span class="mj-bar"><span></span></span></li>
+      ))}
+    </ol>
+    <div class="flex flex-wrap gap-2 items-center mt-3"><button type="button" class="ui-btn pri" data-run>Run next stage</button><span class="mono text-xs text-[var(--color-muted)]" data-prog>0 of 5 stages complete</span></div>
+    <div class="mj-low">
+      <form class="mj-test" data-test>
+        <label class="ui-label" for="mj-url">Test an old URL</label>
+        <div class="flex gap-2"><input id="mj-url" class="ui-input mono" list="mj-urls" value="/blog/2021/03/seo-tips" /><button class="ui-btn" type="submit">Test</button></div>
+        <datalist id="mj-urls">{map.map(([o]) => <option value={o} />)}</datalist>
+        <div class="mj-res mono" data-res aria-live="polite">Redirects are tested after the Redirect stage.</div>
+      </form>
+      <table class="ui-table mj-table">
+        <caption class="ui-label text-left">Redirect map (excerpt)</caption>
+        <thead><tr><th scope="col">Old URL</th><th scope="col">New URL</th></tr></thead>
+        <tbody>{map.map(([o, n]) => <tr><td class="mono">{o}</td><td class="mono">{n}</td></tr>)}</tbody>
+      </table>
+    </div>
+  </div>
+</Demo>
+<style>
+  .mj-track { display: grid; gap: .5rem; }
+  @media (min-width: 760px) { .mj-track { grid-template-columns: repeat(5, 1fr); } }
+  .mj-st { position: relative; padding: .7rem; border: 1px solid var(--color-line); border-radius: .5rem; background: #fff; font-size: .78rem; transition: border-color .3s, background-color .3s; }
+  .mj-st b { display: block; color: var(--color-heading); font-size: .9rem; margin-top: .15rem; }
+  .mj-st p { margin-top: .2rem; color: var(--color-muted); line-height: 1.35; }
+  .mj-n { font-size: .68rem; color: var(--color-brand-strong); }
+  .mj-bar { display: block; height: 3px; margin-top: .5rem; border-radius: 2px; background: #e6edf6; overflow: hidden; }
+  .mj-bar span { display: block; height: 100%; width: 0; background: var(--color-success); transition: width 1s var(--ease); }
+  .mj-st.is-run { border-color: var(--color-brand); background: #f3f8ff; }
+  .mj-st.is-done { border-color: #9fdcb4; } .mj-st.is-done .mj-bar span { width: 100%; }
+  .mj-st.is-done .mj-n::after { content: " ✓"; color: var(--color-success); }
+  .mj-low { display: grid; gap: 1rem; margin-top: 1rem; }
+  @media (min-width: 760px) { .mj-low { grid-template-columns: 1fr 1.3fr; } }
+  .mj-res { margin-top: .5rem; padding: .6rem; border-radius: .4rem; background: #071228; color: #c9d8ee; font-size: .75rem; min-height: 3.6rem; white-space: pre-wrap; }
+  .mj-table td { font-size: .72rem; word-break: break-all; }
+</style>
+<script>
+  import { demo, $, $$, wait } from '../../scripts/demo-kit';
+  demo('migration-journey', (root, ctx) => {
+    const map = new Map(JSON.parse($(root, '[data-map]').dataset.map!) as [string, string][]);
+    const sts = $$(root, '[data-st]');
+    const run = $<HTMLButtonElement>(root, '[data-run]');
+    let done = 0;
+    run.addEventListener('click', async () => {
+      if (done >= sts.length) return;
+      run.disabled = true; ctx.touched();
+      const st = sts[done];
+      st.classList.add('is-run'); ctx.status(`${st.querySelector('b')!.textContent} running…`);
+      await wait(1000);
+      st.classList.remove('is-run'); st.classList.add('is-done');
+      done++;
+      $(root, '[data-prog]').textContent = `${done} of 5 stages complete`;
+      ctx.status(done === 5 ? 'Migration complete. Every mapped URL returns a 301 to its new address.' : `${st.querySelector('b')!.textContent} complete.`);
+      run.disabled = done >= 5; run.textContent = done >= 5 ? 'All stages complete' : 'Run next stage';
+    });
+    $(root, '[data-test]').addEventListener('submit', (e) => {
+      e.preventDefault(); ctx.touched();
+      const raw = ($(root, '#mj-url') as HTMLInputElement).value.trim();
+      const res = $(root, '[data-res]');
+      if (done < 4) { res.textContent = `GET ${raw}\n→ 200 (old site still live)\nRun the Redirect stage first.`; return; }
+      const to = map.get(raw);
+      res.textContent = to ? `GET ${raw}\n→ 301 Moved Permanently\n→ ${to}  200 OK` : `GET ${raw}\n→ 404 Not mapped\nAdded to the review list before launch.`;
+      ctx.status(to ? 'Redirect verified.' : 'Unmapped URL caught before launch.');
+    });
+  });
+</script>

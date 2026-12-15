@@ -1,40 +1,178 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import OrbitArt from '../../components/OrbitArt.astro';
 import FilterScript from '../../components/FilterScript.astro';
-import PageHero from '../../components/PageHero.astro';
 import Icon from '../../components/Icon.astro';
 import EnquiryBand from '../../components/EnquiryBand.astro';
 import { getCatalog, solutionUrl } from '../../lib/site';
 const { categories, solutions, pick, serviceMap } = await getCatalog();
+const humans = (s: (typeof solutions)[number]) => s.data.workflow.filter((w) => w.human).length;
 ---
 <BaseLayout title="Solutions" description="End-to-end workflows for common business problems: lead intake, self-service, invoice processing, approvals, knowledge search, CRM integration, reporting, onboarding and field operations." crumbs={[{ label: 'Solutions', href: '/solutions' }]}>
-  <PageHero eyebrow="Solutions" title="Solutions for the problems that slow a business down" lede="Each solution starts from a specific friction, maps the workflow that removes it and lists the services that deliver it. Use them to recognize your situation and see what a fix involves.">
-    <OrbitArt slot="art" icon="workflow" label="Solutions" items={solutions.slice(0, 5).map((s) => ({ icon: s.data.icon, label: s.data.title }))} />
-  </PageHero>
-  <section class="section !pt-10" aria-labelledby="sol-list" data-filter-root>
+  <section class="sx-hero pat-iso" aria-labelledby="sx-h">
+    <div class="container-ns sx-grid">
+      <div>
+        <p class="kicker">Solutions · {solutions.length} workflows</p>
+        <h1 id="sx-h" class="mt-4 h-xl">Solutions for the problems that slow a business down</h1>
+        <p class="mt-5 max-w-xl text-[1.0625rem]">Each solution starts from a specific friction, maps the workflow that removes it and lists the services that deliver it. Use them to recognize your situation and see what a fix involves.</p>
+        <div class="mt-7 flex flex-wrap gap-3">
+          <a href="#switchboard" class="btn btn-primary">Browse every workflow</a>
+          <a href="/contact" class="btn btn-line">Describe your process</a>
+        </div>
+      </div>
+      <div class="sx-pick frame" data-pick>
+        <div class="sx-pick-head">
+          <p class="mono">Which sentence sounds like your week?</p>
+        </div>
+        <div class="sx-pick-body">
+          <ul class="sx-quotes" role="list">
+            {solutions.map((s, i) => (
+              <li><button type="button" class="sx-q" data-pick-btn={i} aria-pressed={i === 0 ? 'true' : 'false'} aria-controls={`sx-p-${i}`}>“{s.data.friction}”</button></li>
+            ))}
+          </ul>
+          <div class="sx-previews">
+            {solutions.map((s, i) => (
+              <div id={`sx-p-${i}`} class="sx-prev" data-pick-panel={i} hidden={i !== 0}>
+                <p class="index-n">Solution {String(i + 1).padStart(2, '0')}</p>
+                <h2 class="sx-prev-t">{s.data.title}</h2>
+                <ol class="sx-lane" aria-label={`${s.data.title} workflow`}>
+                  {s.data.workflow.map((w) => <li class:list={[w.human && 'is-human']}><span>{w.label}</span></li>)}
+                </ol>
+                <dl class="sx-io">
+                  <div><dt>In</dt><dd>{s.data.inputs.slice(0, 3).join(' · ')}</dd></div>
+                  <div><dt>Out</dt><dd>{s.data.outputs.slice(0, 3).join(' · ')}</dd></div>
+                </dl>
+                <a href={solutionUrl(s.id)} class="btn btn-primary mt-4">Run this workflow <Icon name="arrow" size={16} /></a>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="switchboard" class="section" aria-labelledby="sol-list" data-filter-root>
     <div class="container-ns">
-      <h2 id="sol-list" class="sr-only">All solutions</h2>
-      <div class="mb-6 flex flex-wrap gap-2" role="group" aria-label="Show solutions that use">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p class="kicker">Switchboard</p>
+          <h2 id="sol-list" class="mt-3 h-lg">All solutions</h2>
+        </div>
+        <p class="sx-legend mono"><span class="d"></span>automated step <span class="d h"></span>person decides</p>
+      </div>
+      <div class="mt-6 mb-4 flex flex-wrap gap-2" role="group" aria-label="Show solutions that use">
         <button type="button" class="fchip" data-filter-chip="" aria-pressed="true">All solutions</button>
         {categories.map((c) => <button type="button" class="fchip" data-filter-chip={c.id} aria-pressed="false">{c.data.title}</button>)}
       </div>
       <p class="mb-4 text-sm font-semibold text-[var(--color-muted)]" data-filter-count aria-live="polite"></p>
       <div class="mb-4 card" data-filter-empty hidden><p>No published solution uses this group yet. <button type="button" class="btn btn-secondary ml-2" data-filter-reset>Show all</button></p></div>
-      <ul class="grid gap-5 lg:grid-cols-3 md:grid-cols-2">
-        {solutions.map((s) => (
-          <li class="card card-link flex flex-col" data-filter-item data-chip={[...new Set(pick(serviceMap, s.data.services).map((x) => x.data.category.id))].join('|')} data-text="">
-            <span class="icon-tile"><Icon name={s.data.icon} /></span>
-            <h3 class="mt-4"><a class="stretched" href={solutionUrl(s.id)}>{s.data.title}</a></h3>
-            <p class="mt-2 text-[0.9375rem]">{s.data.summary}</p>
-            <p class="mt-3 text-xs font-bold uppercase tracking-wider text-[var(--color-muted)]">Delivered with</p>
-            <p class="mt-1 text-sm text-[var(--color-ink)]">{pick(serviceMap, s.data.services).slice(0, 3).map((x) => x.data.title).join(' · ')}</p>
-            <span class="mt-auto pt-4 inline-flex items-center gap-1.5 text-sm font-bold text-[var(--color-brand-strong)]" aria-hidden="true">See the workflow <Icon name="arrow" size={16} /></span>
+      <ol class="sx-board">
+        {solutions.map((s, i) => (
+          <li class="sx-row" data-filter-item data-chip={[...new Set(pick(serviceMap, s.data.services).map((x) => x.data.category.id))].join('|')} data-text="">
+            <span class="sx-n mono">{String(i + 1).padStart(2, '0')}</span>
+            <div class="sx-main">
+              <h3 class="sx-t"><a class="sx-link" href={solutionUrl(s.id)}>{s.data.title}</a></h3>
+              <p class="sx-s">{s.data.summary}</p>
+              <p class="sx-with">Delivered with {pick(serviceMap, s.data.services).slice(0, 3).map((x) => x.data.title).join(' · ')}</p>
+            </div>
+            <div class="sx-track" aria-hidden="true" style={`--n:${s.data.workflow.length}`}>
+              <span class="sx-rail"></span><span class="sx-pk"></span>
+              {s.data.workflow.map((w, k) => <span class:list={['sx-stop', w.human && 'h']} style={`--k:${k}`}><em>{w.label}</em></span>)}
+            </div>
+            <span class="sx-meta mono">{s.data.workflow.length} steps<br />{humans(s)} human check{humans(s) === 1 ? '' : 's'}</span>
           </li>
         ))}
-      </ul>
+      </ol>
     </div>
   </section>
   <FilterScript />
+
+  <section class="section ink" aria-labelledby="anat-h">
+    <div class="container-ns">
+      <p class="kicker">Anatomy of a solution</p>
+      <h2 id="anat-h" class="mt-3 h-lg max-w-3xl">Every solution page answers the same five questions</h2>
+      <ol class="sx-anat">
+        <li><span class="mono">01 Friction</span><p>What goes wrong today, in the words people use about it.</p></li>
+        <li><span class="mono">02 Workflow</span><p>The steps from input to outcome. You can run each one with sample data.</p></li>
+        <li><span class="mono">03 Checks</span><p>Where a person reviews, approves or overrides, and what gets logged.</p></li>
+        <li><span class="mono">04 Build</span><p>The services and integrations that deliver it, in the order we build them.</p></li>
+        <li><span class="mono">05 Measures</span><p>What we baseline before go-live so you can see whether it worked.</p></li>
+      </ol>
+    </div>
+  </section>
+
   <EnquiryBand heading="Recognize one of these problems?" body="Describe how the process works today. We will suggest a workflow and the services needed to build it." />
 </BaseLayout>
+<style>
+  .sx-hero { padding-block: clamp(2.5rem, 2rem + 3vw, 5rem); background-color: #f6f9fe; border-bottom: 1px solid var(--color-line); }
+  .sx-grid { display: grid; gap: 2.5rem; align-items: center; }
+  @media (min-width: 64rem) { .sx-grid { grid-template-columns: 1fr 1.15fr; } }
+  .sx-pick { overflow: hidden; }
+  .sx-pick-head { padding: .7rem 1rem; border-bottom: 1px solid var(--color-line); background: linear-gradient(#fbfdff, #f2f6fc); }
+  .sx-pick-head p { font-size: .75rem; color: var(--color-muted); }
+  .sx-pick-body { display: grid; }
+  @media (min-width: 40rem) { .sx-pick-body { grid-template-columns: .9fr 1.1fr; } }
+  .sx-quotes { max-height: 14rem; overflow: auto; border-bottom: 1px solid var(--color-line); }
+  @media (min-width: 40rem) { .sx-quotes { max-height: 26rem; border-bottom: 0; border-right: 1px solid var(--color-line); } }
+  .sx-q { display: block; width: 100%; text-align: left; padding: .75rem 1rem; font-size: .875rem; line-height: 1.4; color: var(--color-ink); background: none; border: 0; border-bottom: 1px solid var(--color-line); border-left: 3px solid transparent; cursor: pointer; transition: background-color .2s, border-color .2s; }
+  .sx-q:hover { background: #f3f8ff; }
+  .sx-q[aria-pressed="true"] { background: #eaf2fd; border-left-color: var(--color-brand-strong); color: var(--color-heading); font-weight: 600; }
+  .sx-prev { padding: 1.2rem 1.2rem 1.4rem; animation: sx-in .45s var(--spring, ease-out); }
+  @keyframes sx-in { from { opacity: 0; transform: translateY(8px); } }
+  .sx-prev-t { margin-top: .3rem; font-size: 1.35rem; letter-spacing: -.02em; }
+  .sx-lane { position: relative; margin-top: 1rem; display: grid; gap: .45rem; counter-reset: l; }
+  .sx-lane::before { content: ""; position: absolute; left: .7rem; top: .6rem; bottom: .6rem; width: 2px; background: linear-gradient(var(--color-brand), #1a9b5f); opacity: .5; }
+  .sx-lane li { counter-increment: l; position: relative; padding-left: 2.1rem; font-size: .85rem; color: var(--color-heading); font-weight: 600; }
+  .sx-lane li::before { content: counter(l); position: absolute; left: 0; top: 50%; translate: 0 -50%; width: 1.45rem; height: 1.45rem; display: grid; place-items: center; border-radius: 50%; background: #fff; border: 2px solid var(--color-brand); font: 700 .65rem var(--font-mono); color: var(--color-brand-strong); }
+  .sx-lane li.is-human::before { border-color: #e3a43a; background: #fff8e8; color: #7a4600; }
+  .sx-lane li.is-human span::after { content: " · person"; font: 600 .65rem var(--font-mono); color: #9a5b00; text-transform: uppercase; }
+  .sx-io { margin-top: 1rem; display: grid; gap: .3rem; font-size: .8rem; }
+  .sx-io div { display: flex; gap: .5rem; }
+  .sx-io dt { font: 700 .68rem var(--font-mono); text-transform: uppercase; color: var(--color-brand-strong); min-width: 2rem; padding-top: .1rem; }
+  .sx-legend { font-size: .72rem; color: var(--color-muted); display: flex; align-items: center; gap: .4rem; }
+  .sx-legend .d { width: .7rem; height: .7rem; border-radius: 50%; border: 2px solid var(--color-brand); margin-left: .6rem; }
+  .sx-legend .d.h { border-color: #e3a43a; background: #fff8e8; }
+  .sx-board { border-top: 2px solid var(--color-heading); }
+  .sx-row { position: relative; display: grid; gap: .8rem 1.5rem; padding: 1.4rem .2rem; border-bottom: 1px solid var(--color-line); transition: background-color .25s; }
+  @media (min-width: 64rem) { .sx-row { grid-template-columns: 3rem minmax(0, 1.1fr) minmax(0, 1.2fr) 6.5rem; align-items: center; } }
+  .sx-row:hover, .sx-row:focus-within { background: linear-gradient(90deg, #f3f8ff, transparent); }
+  .sx-n { font-size: .8rem; color: var(--color-brand-strong); font-weight: 700; }
+  .sx-t { font-size: 1.25rem; letter-spacing: -.02em; }
+  .sx-link { color: var(--color-heading); text-decoration: none; }
+  .sx-link::after { content: ""; position: absolute; inset: 0; }
+  .sx-link:focus-visible { outline: none; } .sx-row:has(.sx-link:focus-visible) { outline: 3px solid var(--color-brand); outline-offset: 2px; }
+  .sx-s { margin-top: .3rem; font-size: .9rem; }
+  .sx-with { margin-top: .4rem; font-size: .78rem; color: var(--color-muted); }
+  .sx-track { position: relative; height: 3.4rem; margin-inline: .6rem; }
+  .sx-rail { position: absolute; left: 0; right: 0; top: 1rem; height: 2px; background: #cfdcef; }
+  .sx-stop { position: absolute; top: 1rem; left: calc(var(--k) / (var(--n) - 1) * 100%); translate: -50% -50%; width: .8rem; height: .8rem; border-radius: 50%; background: #fff; border: 2px solid var(--color-brand); transition: transform .3s, background-color .3s; transition-delay: calc(var(--k) * 60ms); }
+  .sx-stop.h { border-color: #e3a43a; background: #fff8e8; }
+  .sx-stop em { position: absolute; top: 1.1rem; left: 50%; translate: -50% 0; width: max-content; max-width: 6.5rem; font: 600 .62rem/1.2 var(--font-mono); font-style: normal; text-align: center; color: var(--color-muted); opacity: 0; transition: opacity .25s; }
+  .sx-stop:first-of-type em, .sx-stop:last-of-type em { opacity: 1; }
+  .sx-stop:first-of-type em { left: 0; translate: 0 0; text-align: left; }
+  .sx-stop:last-of-type em { left: auto; right: 0; translate: 0 0; text-align: right; }
+  .sx-row:hover .sx-stop, .sx-row:focus-within .sx-stop { transform: scale(1.25); background: var(--color-brand); }
+  .sx-row:hover .sx-stop.h, .sx-row:focus-within .sx-stop.h { background: #e3a43a; }
+  .sx-pk { position: absolute; top: 1rem; left: 0; width: .5rem; height: .5rem; border-radius: 50%; background: var(--color-brand-strong); translate: -50% -50%; box-shadow: 0 0 0 4px rgba(32,125,233,.18); opacity: 0; }
+  .sx-row:hover .sx-pk, .sx-row:focus-within .sx-pk { opacity: 1; animation: sx-run 2.4s linear infinite; }
+  @keyframes sx-run { from { left: 0; } to { left: 100%; } }
+  .sx-meta { font-size: .7rem; color: var(--color-muted); line-height: 1.5; }
+  .sx-anat { margin-top: 2.5rem; display: grid; gap: 1px; background: rgba(140,180,240,.2); border: 1px solid rgba(140,180,240,.2); border-radius: var(--radius-panel); overflow: hidden; }
+  @media (min-width: 48rem) { .sx-anat { grid-template-columns: repeat(5, 1fr); } }
+  .sx-anat li { padding: 1.4rem 1.2rem 1.6rem; background: rgba(8,22,48,.85); }
+  .sx-anat span { font-size: .72rem; color: #8ec5ff; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+  .sx-anat p { margin-top: .6rem; font-size: .9rem; color: #c9d8ee; }
+  .sx-anat li:nth-child(3) span { color: #f5c26b; }
+  @media (prefers-reduced-motion: reduce) { .sx-row:hover .sx-pk { animation: none; opacity: 0; } .sx-prev { animation: none; } }
+  :global(html[data-motion="off"]) .sx-pk { display: none; }
+  :global(html[data-motion="off"]) .sx-prev { animation: none; }
+</style>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-pick]').forEach((root) => {
+    const btns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-pick-btn]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-pick-panel]'));
+    btns.forEach((b) => b.addEventListener('click', () => {
+      btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      panels.forEach((p) => (p.hidden = p.dataset.pickPanel !== b.dataset.pickBtn));
+    }));
+  });
+</script>

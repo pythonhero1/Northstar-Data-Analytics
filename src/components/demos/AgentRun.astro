@@ -1,0 +1,78 @@
+---
+import Demo from './Demo.astro';
+---
+<Demo id="agent-run" title="AI agent · Refund request R-77" hint="Start the agent. It plans, calls tools and stops at the approval gate. You decide what happens next." wide>
+  <div class="ag">
+    <div class="ag-task">
+      <p class="ui-label">Incoming email (sample)</p>
+      <blockquote class="ag-mail">“Hi, my order #1032 arrived with a cracked mug. Can I get a refund? — J.”</blockquote>
+      <p class="ui-label mt-3">Guardrails</p>
+      <ul class="ag-rules">
+        <li>Refunds over £0 need human approval</li>
+        <li>Read-only access to orders</li>
+        <li>Replies drafted, never auto-sent</li>
+      </ul>
+      <button type="button" class="ui-btn pri mt-3" data-start>Start agent</button>
+    </div>
+    <div class="ag-run">
+      <ol class="ag-steps" data-steps aria-label="Agent steps" aria-live="polite"><li class="ag-idle">Waiting to start.</li></ol>
+      <div class="ag-gate" data-gate hidden>
+        <p class="font-bold text-[var(--color-heading)]">Approval needed</p>
+        <p class="text-sm mt-1">Refund <b>£18.00</b> to the original card for order #1032 (1 × Stoneware mug, damaged).</p>
+        <div class="flex gap-2 mt-2"><button type="button" class="ui-btn ok" data-approve>Approve refund</button><button type="button" class="ui-btn warn" data-reject>Reject</button></div>
+      </div>
+    </div>
+  </div>
+</Demo>
+<style>
+  .ag { display: grid; gap: 1rem; }
+  @media (min-width: 800px) { .ag { grid-template-columns: 1fr 1.4fr; } }
+  .ag-mail { padding: .7rem .8rem; border-left: 3px solid #7c5cd6; background: #f7f4fe; border-radius: .35rem; font-size: .85rem; }
+  .ag-rules { display: grid; gap: .25rem; font-size: .78rem; } .ag-rules li::before { content: "⛨ "; color: #7c5cd6; }
+  .ag-run { padding: .8rem; border-radius: .6rem; background: #071228; min-height: 16rem; }
+  .ag-steps { display: grid; gap: .4rem; font-size: .78rem; }
+  .ag-steps :global(li) { display: grid; grid-template-columns: 4.5rem 1fr; gap: .6rem; padding: .45rem .55rem; border-radius: .4rem; background: rgba(255,255,255,.04); border: 1px solid rgba(140,180,240,.14); color: #c9d8ee; animation: ui-in .35s var(--ease); }
+  .ag-steps :global(.k) { font: 700 .62rem var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: #8ec5ff; padding-top: .1rem; }
+  .ag-steps :global(.k.tool) { color: #ffc977; } .ag-steps :global(.k.done) { color: #6ee0a8; } .ag-steps :global(.k.stop) { color: #ff9a8f; }
+  .ag-steps :global(code) { font-family: var(--font-mono); color: #fff; font-size: .72rem; }
+  .ag-steps :global(.ag-idle) { display: block; color: #6f8db8; background: none; border-style: dashed; }
+  .ag-gate { margin-top: .6rem; padding: .8rem; border-radius: .5rem; background: #fff; border: 2px solid #ffb547; animation: ns-pop .5s var(--spring); }
+</style>
+<script>
+  import { demo, $, wait } from '../../scripts/demo-kit';
+  demo('agent-run', (root, ctx) => {
+    const steps = $(root, '[data-steps]');
+    const add = (k: string, cls: string, html: string) => {
+      steps.querySelector('.ag-idle')?.remove();
+      const li = document.createElement('li');
+      li.innerHTML = `<span class="k ${cls}"></span><span></span>`;
+      li.children[0].textContent = k; li.children[1].innerHTML = html; steps.append(li);
+    };
+    const start = $<HTMLButtonElement>(root, '[data-start]');
+    start.addEventListener('click', async () => {
+      start.disabled = true; ctx.touched();
+      add('Plan', '', 'Identify order, confirm damage claim is within policy, prepare refund and reply.'); await wait(700);
+      add('Tool', 'tool', '<code>orders.get("1032")</code> → delivered 2 days ago, 1 × Stoneware mug £18.00'); await wait(800);
+      add('Tool', 'tool', '<code>policy.search("damaged items")</code> → refund or replace within 30 days, photo optional under £25'); await wait(800);
+      add('Reason', '', 'Claim is within policy. Proposed action: full refund of the item.'); await wait(600);
+      add('Gate', 'stop', 'Paused. A refund moves money, so a person must approve.');
+      $(root, '[data-gate]').hidden = false;
+      ctx.status('Agent paused at the approval gate.');
+    });
+    const finish = async (ok: boolean) => {
+      $(root, '[data-gate]').hidden = true; ctx.touched();
+      if (ok) {
+        add('Approved', 'done', 'Approved by the support lead.'); await wait(500);
+        add('Tool', 'tool', '<code>payments.refund("1032", 18.00)</code> → re_221 created'); await wait(600);
+        add('Draft', 'done', 'Reply drafted: apology, refund confirmation and 3–5 day timing. Waiting in the outbox for a final read.');
+        ctx.status('Refund issued after approval. Every step is in the audit log.');
+      } else {
+        add('Rejected', 'stop', 'Rejected by the support lead. No money moved.'); await wait(500);
+        add('Draft', 'done', 'Alternative reply drafted: offers a free replacement instead. Waiting for review.');
+        ctx.status('No refund made. The agent adapted and drafted an alternative.');
+      }
+    };
+    $(root, '[data-approve]').addEventListener('click', () => finish(true));
+    $(root, '[data-reject]').addEventListener('click', () => finish(false));
+  });
+</script>

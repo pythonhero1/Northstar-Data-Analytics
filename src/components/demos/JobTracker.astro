@@ -1,0 +1,77 @@
+---
+import Demo from './Demo.astro';
+const jobs = [
+  ['J-1041', 'Boiler service · Elm Road', 'Scheduled', 'Team A'],
+  ['J-1042', 'Leak repair · Mill Lane', 'In progress', 'Team B'],
+  ['J-1043', 'Radiator fit · High St', 'Waiting parts', 'Team A'],
+  ['J-1044', 'Annual check · Park View', 'Done', 'Team C'],
+  ['J-1045', 'Valve swap · Station Rd', 'Scheduled', 'Team B'],
+];
+const statuses = ['Scheduled', 'In progress', 'Waiting parts', 'Done'];
+---
+<Demo id="job-tracker" title="Ops tool · Job tracker (internal)" hint="Change a job's status or team right in the table, filter by status, or add a job. Counts update live." wide>
+  <div class="jt" data-statuses={JSON.stringify(statuses)}>
+    <div class="jt-counts" role="group" aria-label="Filter by status">
+      <button type="button" class="jt-c" aria-pressed="true" data-f="all"><b data-n="all">5</b>All jobs</button>
+      {statuses.map((s) => <button type="button" class="jt-c" aria-pressed="false" data-f={s}><b data-n={s}>0</b>{s}</button>)}
+    </div>
+    <div class="overflow-x-auto">
+      <table class="ui-table mt-3"><thead><tr><th scope="col">Job</th><th scope="col">Description</th><th scope="col">Status</th><th scope="col">Team</th></tr></thead>
+        <tbody data-rows>
+          {jobs.map(([id, d, s, t]) => (
+            <tr data-st={s}><td class="mono">{id}</td><td>{d}</td>
+              <td><label class="ui-sr" for={`jt-s-${id}`}>Status for {id}</label><select id={`jt-s-${id}`} class="ui-select jt-sel" data-status>{statuses.map((x) => <option selected={x === s}>{x}</option>)}</select></td>
+              <td><label class="ui-sr" for={`jt-t-${id}`}>Team for {id}</label><select id={`jt-t-${id}`} class="ui-select jt-sel" data-team>{['Team A', 'Team B', 'Team C'].map((x) => <option selected={x === t}>{x}</option>)}</select></td></tr>
+          ))}
+        </tbody></table>
+    </div>
+    <form class="jt-add" data-add><label class="flex-1"><span class="ui-sr">New job description</span><input class="ui-input" name="d" placeholder="New job, e.g. Tap repair · Oak Close" /></label><button class="ui-btn pri" type="submit">Add job</button></form>
+  </div>
+</Demo>
+<style>
+  .jt-counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: .4rem; }
+  .jt-c { display: grid; text-align: left; padding: .55rem .7rem; border-radius: .45rem; border: 1px solid var(--color-line); background: #fff; font-size: .72rem; font-weight: 600; color: var(--color-muted); cursor: pointer; }
+  .jt-c b { font: 700 1.3rem var(--font-mono); color: var(--color-heading); }
+  .jt-c[aria-pressed="true"] { border-color: var(--color-brand-strong); background: #f3f8ff; }
+  .jt-sel { min-width: 8rem; }
+  tr[data-st="Done"] td:nth-child(2) { color: var(--color-muted); text-decoration: line-through; }
+  .jt-add { display: flex; gap: .5rem; margin-top: .7rem; }
+</style>
+<script>
+  import { demo, $, $$, flash } from '../../scripts/demo-kit';
+  demo('job-tracker', (root, ctx) => {
+    const statuses = JSON.parse($(root, '[data-statuses]').dataset.statuses!) as string[];
+    const rows = $(root, '[data-rows]');
+    let filter = 'all', n = 1046;
+    const refresh = () => {
+      const trs = $$<HTMLTableRowElement>(rows, 'tr');
+      $(root, '[data-n="all"]').textContent = String(trs.length);
+      statuses.forEach((s) => ($(root, `[data-n="${s}"]`).textContent = String(trs.filter((t) => t.dataset.st === s).length)));
+      trs.forEach((t) => (t.hidden = filter !== 'all' && t.dataset.st !== filter));
+    };
+    const bind = (tr: HTMLTableRowElement) => {
+      tr.querySelector<HTMLSelectElement>('[data-status]')!.addEventListener('change', (e) => {
+        tr.dataset.st = (e.target as HTMLSelectElement).value; flash(tr); refresh();
+        ctx.status(`${tr.cells[0].textContent} moved to ${tr.dataset.st}. The customer update email is queued.`); ctx.touched();
+      });
+      tr.querySelector<HTMLSelectElement>('[data-team]')!.addEventListener('change', (e) => { flash(tr); ctx.status(`${tr.cells[0].textContent} reassigned to ${(e.target as HTMLSelectElement).value}.`); ctx.touched(); });
+    };
+    $$<HTMLTableRowElement>(rows, 'tr').forEach(bind);
+    $$<HTMLButtonElement>(root, '[data-f]').forEach((b, _, all) => b.addEventListener('click', () => {
+      filter = b.dataset.f!; all.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); refresh(); ctx.touched();
+    }));
+    $<HTMLFormElement>(root, '[data-add]').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inp = (e.target as HTMLFormElement).elements.namedItem('d') as HTMLInputElement;
+      if (!inp.value.trim()) { inp.focus(); return; }
+      const id = `J-${n++}`;
+      const first = rows.querySelector('tr')!;
+      const tr = first.cloneNode(true) as HTMLTableRowElement;
+      tr.cells[0].textContent = id; tr.cells[1].textContent = inp.value.trim(); tr.dataset.st = 'Scheduled'; tr.hidden = false;
+      tr.querySelectorAll('select').forEach((s, i) => { s.id = `jt-${i}-${id}`; s.selectedIndex = 0; (s.previousElementSibling as HTMLLabelElement).htmlFor = s.id; (s.previousElementSibling as HTMLLabelElement).textContent = `${i ? 'Team' : 'Status'} for ${id}`; });
+      rows.prepend(tr); bind(tr); flash(tr); refresh(); inp.value = '';
+      ctx.status(`${id} added as Scheduled.`); ctx.touched();
+    });
+    refresh();
+  });
+</script>

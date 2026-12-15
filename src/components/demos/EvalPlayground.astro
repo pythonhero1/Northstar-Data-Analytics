@@ -1,0 +1,67 @@
+---
+import Demo from './Demo.astro';
+const cases = [
+  { q: 'Classify: “Where is my parcel? Ordered last Tuesday.”', exp: 'Delivery', a: 'Delivery', b: 'Delivery' },
+  { q: 'Classify: “I was charged twice for one order.”', exp: 'Billing', a: 'Billing', b: 'Billing' },
+  { q: 'Classify: “The zip broke after one wear, I want my money back.”', exp: 'Returns', a: 'Product quality', b: 'Returns' },
+  { q: 'Classify: “Can I change the delivery address?”', exp: 'Delivery', a: 'Account', b: 'Delivery' },
+  { q: 'Classify: “Do you have this in a size 12?”', exp: 'Product question', a: 'Product question', b: 'Product question' },
+  { q: 'Classify: “Cancel my subscription please.”', exp: 'Account', a: 'Account', b: 'Billing' },
+];
+---
+<Demo id="eval-playground" title="Evaluation playground · support ticket classifier" hint="Pick a prompt version and run it against the test set. Compare accuracy before anything ships." wide>
+  <div class="ev" data-cases={JSON.stringify(cases)}>
+    <div class="ev-top">
+      <div class="ui-tabs" role="group" aria-label="Prompt version"><button type="button" class="ui-tab" aria-pressed="true" data-v="a">Prompt v1 · short</button><button type="button" class="ui-tab" aria-pressed="false" data-v="b">Prompt v2 · with examples</button></div>
+      <button type="button" class="ui-btn pri" data-run>Run evaluation</button>
+    </div>
+    <pre class="ui-out mt-2" data-prompt>Classify the customer message into one of: Delivery, Billing, Returns, Account, Product question. Reply with the label only.</pre>
+    <div class="overflow-x-auto"><table class="ui-table mt-2"><thead><tr><th scope="col">#</th><th scope="col">Test case</th><th scope="col">Expected</th><th scope="col">Output</th><th scope="col">Result</th></tr></thead>
+      <tbody>{cases.map((c, i) => <tr data-row={i}><td class="mono">{i + 1}</td><td>{c.q}</td><td>{c.exp}</td><td data-out>—</td><td data-res>—</td></tr>)}</tbody></table></div>
+    <div class="ev-score">
+      <div class="ui-card ui-kpi"><b data-acc>—</b><span>Accuracy</span></div>
+      <div class="ui-card ui-kpi"><b data-lat>—</b><span>Median latency</span></div>
+      <div class="ui-card ui-kpi"><b data-hist>—</b><span>Runs compared</span></div>
+    </div>
+  </div>
+</Demo>
+<style>
+  .ev-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .6rem; align-items: center; }
+  .ev-score { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin-top: .7rem; }
+  td[data-res] .ui-badge { white-space: nowrap; }
+</style>
+<script>
+  import { demo, $, $$, wait } from '../../scripts/demo-kit';
+  const PROMPTS = {
+    a: 'Classify the customer message into one of: Delivery, Billing, Returns, Account, Product question. Reply with the label only.',
+    b: 'Classify the customer message into one of: Delivery, Billing, Returns, Account, Product question.\nRefund requests about faulty items are Returns. Address changes are Delivery. Subscriptions are Account.\nReply with the label only.',
+  };
+  type C = { exp: string; a: string; b: string };
+  demo('eval-playground', (root, ctx) => {
+    const cases = JSON.parse($(root, '[data-cases]').dataset.cases!) as C[];
+    let v: 'a' | 'b' = 'a';
+    const runs: string[] = [];
+    $$<HTMLButtonElement>(root, '[data-v]').forEach((b, _, all) => b.addEventListener('click', () => {
+      v = b.dataset.v as 'a' | 'b'; all.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      $(root, '[data-prompt]').textContent = PROMPTS[v]; ctx.touched();
+    }));
+    const run = $<HTMLButtonElement>(root, '[data-run]');
+    run.addEventListener('click', async () => {
+      run.disabled = true; ctx.touched(); let pass = 0;
+      $$(root, '[data-row]').forEach((r) => { $(r, '[data-out]').textContent = '…'; $(r, '[data-res]').textContent = ''; });
+      for (const [i, c] of cases.entries()) {
+        await wait(260);
+        const r = $(root, `[data-row="${i}"]`); const o = c[v]; const ok = o === c.exp; if (ok) pass++;
+        $(r, '[data-out]').textContent = o;
+        $(r, '[data-res]').innerHTML = ok ? '<span class="ui-badge b-green">Pass</span>' : '<span class="ui-badge b-red">Fail</span>';
+      }
+      const acc = Math.round((pass / cases.length) * 100);
+      runs.push(`v${v === 'a' ? 1 : 2}: ${acc}%`);
+      $(root, '[data-acc]').textContent = acc + '%';
+      $(root, '[data-lat]').textContent = v === 'a' ? '0.6s' : '0.8s';
+      $(root, '[data-hist]').textContent = String(runs.length);
+      ctx.status(`Run ${runs.length}: ${runs.join(' · ')}. ${acc === 100 ? 'v2 passes every case, at a small latency cost.' : `${cases.length - pass} failing case(s) to fix before release.`}`);
+      run.disabled = false;
+    });
+  });
+</script>

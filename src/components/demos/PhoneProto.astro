@@ -1,0 +1,103 @@
+---
+import Demo from './Demo.astro';
+const slots = ['09:00', '10:30', '13:00', '15:30'];
+---
+<Demo id="phone-proto" title="Mobile prototype · Studio booking app" hint="Tap through the app. Turn on offline mode to see bookings queue and sync later.">
+  <div class="pp">
+    <div class="pp-phone">
+      <div class="pp-notch" aria-hidden="true"></div>
+      <div class="pp-screen" data-screen="home">
+        <div class="pp-s" data-s="home">
+          <p class="pp-hi">Good morning</p>
+          <p class="pp-h">Book a class</p>
+          <button type="button" class="pp-class" data-go="slots" data-class="Reformer Pilates"><b>Reformer Pilates</b><small>50 min · 4 spaces</small></button>
+          <button type="button" class="pp-class" data-go="slots" data-class="Mobility Flow"><b>Mobility Flow</b><small>40 min · 9 spaces</small></button>
+          <button type="button" class="pp-class" data-go="slots" data-class="Strength Basics"><b>Strength Basics</b><small>45 min · 2 spaces</small></button>
+        </div>
+        <div class="pp-s" data-s="slots" hidden>
+          <button type="button" class="pp-back" data-go="home">‹ Back</button>
+          <p class="pp-h" data-cname>Class</p>
+          <p class="pp-hi">Thursday</p>
+          <div class="pp-slots">{slots.map((s) => <button type="button" class="pp-slot" data-slot={s}>{s}</button>)}</div>
+          <button type="button" class="pp-cta" data-book disabled>Confirm booking</button>
+        </div>
+        <div class="pp-s" data-s="done" hidden>
+          <div class="pp-tick" aria-hidden="true">✓</div>
+          <p class="pp-h text-center" data-done-h>Booked</p>
+          <p class="pp-hi text-center" data-done-p></p>
+          <button type="button" class="pp-cta" data-go="home">Done</button>
+        </div>
+        <div class="pp-push" data-push hidden><b>Studio</b><span data-push-t>Reminder: class tomorrow</span></div>
+      </div>
+    </div>
+    <div class="pp-ctl">
+      <label class="pp-tg"><input type="checkbox" data-offline /> Offline mode</label>
+      <label class="pp-tg"><input type="checkbox" data-notif checked /> Push reminders</label>
+      <p class="ui-label mt-3">Sync queue</p>
+      <ol class="ui-log h-[8rem]" data-log><li><time>--:--</time><span class="info">Online. Bookings sync instantly.</span></li></ol>
+    </div>
+  </div>
+</Demo>
+<style>
+  .pp { display: grid; gap: 1.2rem; justify-items: center; }
+  @media (min-width: 640px) { .pp { grid-template-columns: auto 1fr; align-items: start; justify-items: stretch; } }
+  .pp-phone { position: relative; width: 15rem; height: 28rem; padding: .6rem; border-radius: 2.2rem; background: linear-gradient(145deg, #1e2a44, #0a1224); box-shadow: 0 30px 60px -30px rgba(10,18,36,.8), inset 0 0 0 2px #2c3a58; }
+  .pp-notch { position: absolute; left: 50%; top: .9rem; translate: -50% 0; width: 4.5rem; height: 1.1rem; border-radius: 999px; background: #000; z-index: 3; }
+  .pp-screen { position: relative; height: 100%; border-radius: 1.7rem; overflow: hidden; background: linear-gradient(180deg, #fff6ef, #fff); padding: 2.4rem .9rem .9rem; }
+  .pp-s { display: grid; gap: .5rem; animation: pp-in .35s var(--ease); }
+  @keyframes pp-in { from { opacity: 0; transform: translateX(18px); } }
+  .pp-hi { font-size: .75rem; color: #8a6d5a; }
+  .pp-h { font-weight: 800; font-size: 1.2rem; color: #2c1a10; }
+  .pp-class { display: grid; text-align: left; padding: .7rem .8rem; border-radius: .9rem; border: 0; background: #fff; box-shadow: 0 6px 16px -10px rgba(44,26,16,.5); cursor: pointer; }
+  .pp-class b { color: #2c1a10; font-size: .9rem; } .pp-class small { color: #8a6d5a; font-size: .72rem; }
+  .pp-class:hover { background: #ffeadb; }
+  .pp-back { justify-self: start; border: 0; background: none; color: #d0602a; font-weight: 700; cursor: pointer; font-size: .8rem; }
+  .pp-slots { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; }
+  .pp-slot { padding: .6rem; border-radius: .7rem; border: 1.5px solid #f0d6c4; background: #fff; font-weight: 700; color: #2c1a10; cursor: pointer; }
+  .pp-slot[aria-pressed="true"] { border-color: #d0602a; background: #d0602a; color: #fff; }
+  .pp-cta { margin-top: .4rem; padding: .7rem; border-radius: 999px; border: 0; background: #2c1a10; color: #fff; font-weight: 800; cursor: pointer; }
+  .pp-cta:disabled { opacity: .35; cursor: not-allowed; }
+  .pp-tick { width: 3.5rem; height: 3.5rem; margin: 2rem auto .5rem; border-radius: 50%; display: grid; place-items: center; background: #1a9b5f; color: #fff; font-size: 1.6rem; font-weight: 800; animation: ns-pop .5s var(--spring); }
+  .pp-push { position: absolute; left: .5rem; right: .5rem; top: .5rem; z-index: 4; display: grid; padding: .55rem .7rem; border-radius: .9rem; background: rgba(255,255,255,.92); backdrop-filter: blur(8px); box-shadow: 0 10px 24px -10px rgba(0,0,0,.4); font-size: .72rem; animation: ns-drop .4s var(--spring); }
+  .pp-tg { display: flex; gap: .5rem; align-items: center; font-weight: 700; font-size: .85rem; padding: .3rem 0; color: var(--color-heading); }
+</style>
+<script>
+  import { demo, $, $$, logLine, wait } from '../../scripts/demo-kit';
+  demo('phone-proto', (root, ctx) => {
+    let cls = '', slot = '';
+    const queue: string[] = [];
+    const log = $(root, '[data-log]');
+    const offline = $<HTMLInputElement>(root, '[data-offline]');
+    const show = (s: string) => $$(root, '[data-s]').forEach((el) => (el.hidden = el.dataset.s !== s));
+    root.addEventListener('click', (e) => {
+      const go = (e.target as Element).closest<HTMLElement>('[data-go]');
+      if (!go) return;
+      if (go.dataset.class) { cls = go.dataset.class; $(root, '[data-cname]').textContent = cls; slot = ''; $$(root, '[data-slot]').forEach((b) => b.setAttribute('aria-pressed', 'false')); $<HTMLButtonElement>(root, '[data-book]').disabled = true; }
+      show(go.dataset.go!); ctx.touched();
+    });
+    $$<HTMLButtonElement>(root, '[data-slot]').forEach((b, _, all) => b.addEventListener('click', () => {
+      slot = b.dataset.slot!; all.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      $<HTMLButtonElement>(root, '[data-book]').disabled = false;
+    }));
+    $(root, '[data-book]').addEventListener('click', async () => {
+      const item = `${cls} · Thu ${slot}`;
+      $(root, '[data-done-h]').textContent = offline.checked ? 'Saved offline' : 'Booked';
+      $(root, '[data-done-p]').textContent = offline.checked ? `${item}. Syncs when you reconnect.` : item;
+      show('done');
+      if (offline.checked) { queue.push(item); logLine(log, `Queued: ${item}`, 'warn'); ctx.status('No connection. Booking stored on the device and queued.'); }
+      else { logLine(log, `Synced: ${item}`); ctx.status('Booking confirmed and synced to the studio calendar.'); }
+      if ($<HTMLInputElement>(root, '[data-notif]').checked && !offline.checked) {
+        await wait(1400);
+        const p = $(root, '[data-push]'); $(root, '[data-push-t]').textContent = `Reminder set for ${cls}, Thursday ${slot}`; p.hidden = false;
+        await wait(2600); p.hidden = true;
+      }
+    });
+    offline.addEventListener('change', async () => {
+      ctx.touched();
+      if (offline.checked) { logLine(log, 'Connection lost. Working offline.', 'warn'); return; }
+      logLine(log, 'Back online.', 'info');
+      while (queue.length) { await wait(500); logLine(log, `Synced: ${queue.shift()}`); }
+      ctx.status('Queued bookings synced.');
+    });
+  });
+</script>

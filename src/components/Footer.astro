@@ -1,20 +1,31 @@
 ---
 import Wordmark from './Wordmark.astro';
 import Icon from './Icon.astro';
+import Glyph from './art/Glyph.astro';
 import { getCatalog, categoryUrl, solutionUrl, industryUrl, enquiryUrl, COMPANY } from '../lib/site';
 const { categories, solutions, industries } = await getCatalog();
 const year = new Date().getFullYear();
 ---
-<footer class="bg-[#0d2a52] text-[#dbe7f6] mt-auto">
-  <div class="container-ns py-14 grid gap-10 lg:grid-cols-[1.3fr_1fr_1fr_1fr_1fr]">
+<footer class="ft mt-auto">
+  <div class="container-ns ft-top">
     <div>
-      <a href="/" aria-label={`${COMPANY.name} home`} class="inline-block rounded-md"><Wordmark inverse /></a>
-      <p class="mt-4 text-[0.9375rem] leading-relaxed max-w-sm">Websites, custom software, AI workflows and reporting for businesses and individual clients. We work with you directly from discovery to handover.</p>
-      <div class="mt-5 flex flex-wrap gap-3">
-        <a href={enquiryUrl({ audience: 'business' })} class="footer-pill"><Icon name="building" size={18} />For businesses</a>
-        <a href={enquiryUrl({ audience: 'individual' })} class="footer-pill"><Icon name="user" size={18} />For individuals</a>
+      <p class="kicker no-line">Northstar Digital Ecosystem</p>
+      <p class="ft-big">Experience what we build.</p>
+      <p class="mt-4 max-w-xl text-[#b8cae4]">Websites, custom software, AI workflows and reporting for businesses and individual clients, connected from first enquiry to final report.</p>
+      <div class="mt-7 flex flex-wrap gap-3">
+        <a href={enquiryUrl({ audience: 'business' })} class="btn btn-light"><Icon name="building" size={18} />For businesses</a>
+        <a href={enquiryUrl({ audience: 'individual' })} class="btn btn-line"><Icon name="user" size={18} />For individuals</a>
       </div>
-      {COMPANY.email && <a href={`mailto:${COMPANY.email}`} class="mt-4 inline-flex items-center gap-2 font-semibold text-white"><Icon name="mail" size={18} />{COMPANY.email}</a>}
+      {COMPANY.email && <a href={`mailto:${COMPANY.email}`} class="mt-5 inline-flex items-center gap-2 font-semibold text-white"><Icon name="mail" size={18} />{COMPANY.email}</a>}
+    </div>
+    <ul class="ft-groups" aria-label="Service groups">
+      {categories.map((c, i) => <li style={`--i:${i}`}><a href={categoryUrl(c.id)}><Glyph kind={c.id} size={34} /><span>{c.data.title}</span></a></li>)}
+    </ul>
+  </div>
+  <div class="container-ns ft-cols">
+    <div class="ft-brand">
+      <a href="/" aria-label={`${COMPANY.name} home`} class="inline-block rounded-md"><Wordmark inverse /></a>
+      <p class="mt-4 text-[0.9375rem] leading-relaxed text-[#b8cae4] max-w-xs">We work with you directly from discovery to handover. Accounts, code and documentation end up in your name.</p>
     </div>
     <nav aria-labelledby="f-services">
       <h2 id="f-services" class="footer-h">Services</h2>
@@ -48,20 +59,31 @@ const year = new Date().getFullYear();
       </ul>
     </nav>
   </div>
-  <div class="border-t border-white/15">
-    <div class="container-ns py-5 flex flex-col sm:flex-row gap-2 justify-between text-sm text-[#b9cbe3]">
+  <div class="ft-base">
+    <div class="container-ns py-5 flex flex-col sm:flex-row gap-2 justify-between text-sm text-[#9db2d0] mono">
       <p>© {year} {COMPANY.name}. All rights reserved.</p>
-      <p>Diagrams and sample figures on this site are illustrative unless stated otherwise.</p>
+      <p>Diagrams, demos and sample figures on this site are illustrative unless stated otherwise.</p>
     </div>
   </div>
 </footer>
 
 <style>
-  .footer-h { color: #fff; font-size: .8125rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; margin-bottom: .875rem; }
-  .footer-list li { margin-bottom: .4rem; }
-  .footer-list a { color: #dbe7f6; text-decoration: none; font-size: .9375rem; }
-  .footer-list a:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
-  .footer-pill { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: .5rem 1rem; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.35); color: #fff; font-weight: 700; font-size: .9375rem; text-decoration: none; }
-  .footer-pill:hover { background: rgba(255,255,255,.1); }
-  footer :global(:focus-visible) { outline-color: #8fc0ff; }
+  .ft { position: relative; isolation: isolate; background: radial-gradient(60% 80% at 100% 0%, rgba(32,125,233,.28), transparent 60%), var(--color-ink-950); color: #dbe7f6; overflow: hidden; }
+  .ft::before { content: ""; position: absolute; inset: 0; z-index: -1; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34.64' height='20'%3E%3Cpath d='M0 10 17.32 0 34.64 10 17.32 20Z' fill='none' stroke='%237fb2ff' stroke-opacity='.08' stroke-width='.8'/%3E%3C/svg%3E"); mask-image: linear-gradient(#000, transparent 70%); }
+  .ft .kicker { color: #8ec5ff; }
+  .ft-top { display: grid; gap: 3rem; padding-block: 4.5rem 3.5rem; border-bottom: 1px solid var(--line-dark); }
+  @media (min-width: 1024px) { .ft-top { grid-template-columns: 1.4fr 1fr; align-items: center; } }
+  .ft-big { margin-top: .75rem; font-size: clamp(2.4rem, 1.4rem + 4vw, 5rem); line-height: .98; letter-spacing: -.045em; font-weight: 800; color: #fff; }
+  .ft-groups { display: grid; gap: .5rem; }
+  .ft-groups a { display: flex; align-items: center; gap: .9rem; padding: .7rem .9rem; border: 1px solid var(--line-dark); border-radius: .6rem; color: #fff; font-weight: 700; text-decoration: none; background: rgba(255,255,255,.02); transition: background-color .3s, border-color .3s, transform .4s var(--ease); }
+  .ft-groups a:hover { background: rgba(255,255,255,.06); border-color: rgba(140,190,255,.5); transform: translateX(6px); }
+  .ft-cols { display: grid; gap: 2.5rem; padding-block: 3.5rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ft-brand { grid-column: 1 / -1; }
+  @media (min-width: 1024px) { .ft-cols { grid-template-columns: 1.3fr repeat(4, 1fr); } .ft-brand { grid-column: auto; } }
+  .ft-base { border-top: 1px solid var(--line-dark); }
+  :global(.footer-h) { color: #fff; font-family: var(--font-mono); font-size: .72rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 1rem; }
+  :global(.footer-list li) { margin-bottom: .45rem; }
+  :global(.footer-list a) { color: #c9d8ee; text-decoration: none; font-size: .9375rem; }
+  :global(.footer-list a:hover) { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+  .ft :global(:focus-visible) { outline-color: #8fc0ff; }
 </style>

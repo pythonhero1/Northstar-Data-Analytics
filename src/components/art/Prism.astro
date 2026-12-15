@@ -1,0 +1,16 @@
+---
+import { prism, TONES, type Tone } from '../../lib/iso';
+interface Props { x: number; y: number; z?: number; w: number; d: number; h: number; tone?: Tone; scene: string; shadow?: boolean; class?: string; stroke?: string }
+const { x, y, z = 0, w, d, h, tone = 'white', scene, shadow = true, class: cls, stroke } = Astro.props;
+const p = prism({ x, y, z, w, d, h });
+const [t, l, r] = TONES[tone];
+const edge = stroke ?? (tone === 'ink' || tone === 'deep' ? 'rgba(140,190,255,.35)' : 'rgba(255,255,255,.7)');
+---
+<g class={cls}>
+  {shadow && <polygon points={p.shadow} fill="rgba(13,42,90,.30)" filter={`url(#${scene}-soft)`} />}
+  <polygon points={p.left} fill={l} />
+  <polygon points={p.right} fill={r} />
+  <polygon points={p.top} fill={t} stroke={edge} stroke-width="1" />
+  <polygon points={p.top} fill={`url(#${scene}-sheen)`} opacity=".7" />
+  <slot />
+</g>

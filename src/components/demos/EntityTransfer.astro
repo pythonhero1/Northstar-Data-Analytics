@@ -1,0 +1,85 @@
+---
+import Demo from './Demo.astro';
+const ents = [
+  { id: 'products', label: 'Products', n: 412, warn: '3 products have more than 100 variants and will be split on Shopify.', back: '' },
+  { id: 'customers', label: 'Customers', n: 1980, warn: '', back: 'Customer passwords cannot be copied. Customers receive an account invite.' },
+  { id: 'orders', label: 'Orders', n: 6320, warn: '', back: '' },
+  { id: 'reviews', label: 'Reviews', n: 845, warn: 'Reviews need a review app on Shopify (Judge.me or similar).', back: 'Reviews import as WooCommerce product reviews.' },
+  { id: 'coupons', label: 'Coupons', n: 27, warn: '2 coupons use rules Shopify cannot express. Recreated as automatic discounts.', back: '' },
+];
+---
+<Demo id="entity-transfer" title="Store transfer · sample catalogue" hint="Choose a direction and the data to move, then run a dry run. Warnings appear before anything changes." wide>
+  <div class="et" data-ents={JSON.stringify(ents)}>
+    <div class="et-ends">
+      <div class="et-end" data-end="a"><b data-a>WooCommerce</b><small>Source</small></div>
+      <button type="button" class="et-swap" data-swap aria-label="Swap transfer direction">⇄</button>
+      <div class="et-end" data-end="b"><b data-b>Shopify</b><small>Destination</small></div>
+    </div>
+    <ul class="et-rows">
+      {ents.map((e) => (
+        <li class="et-row" data-row={e.id}>
+          <label><input type="checkbox" checked data-pick={e.id} /> {e.label}</label>
+          <span class="mono et-n" data-n>0 / {e.n.toLocaleString('en-GB')}</span>
+          <span class="ui-meter"><span style="width:0%" data-m></span></span>
+          <span class="et-s" data-s>Waiting</span>
+        </li>
+      ))}
+    </ul>
+    <div class="flex flex-wrap gap-2 mt-3"><button type="button" class="ui-btn pri" data-run>Run dry run</button></div>
+    <ol class="ui-log h-[7rem] mt-3" data-log aria-label="Transfer log"><li><time>--:--</time><span class="info">Dry runs copy nothing. They report what would happen.</span></li></ol>
+  </div>
+</Demo>
+<style>
+  .et-ends { display: grid; grid-template-columns: 1fr auto 1fr; gap: .6rem; align-items: center; }
+  .et-end { padding: .7rem; border-radius: .5rem; text-align: center; border: 1px solid var(--color-line); background: #fff; }
+  .et-end b { display: block; color: var(--color-heading); } .et-end small { color: var(--color-muted); font-size: .7rem; }
+  .et-end[data-end="a"] { background: linear-gradient(135deg, #f6f0fd, #fff); }
+  .et-end[data-end="b"] { background: linear-gradient(135deg, #eef8ef, #fff); }
+  .et-swap { width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 1px solid var(--color-line-strong); background: #fff; font-size: 1.2rem; cursor: pointer; transition: transform .5s var(--spring); }
+  .et-swap.flip { transform: rotate(180deg); }
+  .et-rows { display: grid; gap: .35rem; margin-top: .8rem; }
+  .et-row { display: grid; grid-template-columns: 8rem 6.5rem 1fr 7rem; gap: .6rem; align-items: center; font-size: .8rem; padding: .35rem .5rem; border-radius: .4rem; background: #fafcff; border: 1px solid var(--color-line); }
+  @media (max-width: 640px) { .et-row { grid-template-columns: 1fr auto; } .et-row .ui-meter { grid-column: 1 / -1; } .et-s { grid-column: 1 / -1; } }
+  .et-row label { display: flex; gap: .35rem; align-items: center; font-weight: 700; color: var(--color-heading); }
+  .et-n { font-size: .72rem; }
+  .et-s { font-size: .72rem; font-weight: 700; color: var(--color-muted); }
+  .et-s.ok { color: var(--color-success); } .et-s.warn { color: #9a5b00; }
+</style>
+<script>
+  import { demo, $, $$, wait, fmt, logLine } from '../../scripts/demo-kit';
+  import { motionOK } from '../../scripts/motion';
+  type E = { id: string; label: string; n: number; warn: string; back: string };
+  demo('entity-transfer', (root, ctx) => {
+    const ents = JSON.parse($(root, '[data-ents]').dataset.ents!) as E[];
+    let toShopify = true;
+    const log = $(root, '[data-log]');
+    $(root, '[data-swap]').addEventListener('click', (e) => {
+      toShopify = !toShopify;
+      (e.currentTarget as HTMLElement).classList.toggle('flip');
+      $(root, '[data-a]').textContent = toShopify ? 'WooCommerce' : 'Shopify';
+      $(root, '[data-b]').textContent = toShopify ? 'Shopify' : 'WooCommerce';
+      ctx.status(`Direction: ${toShopify ? 'WooCommerce to Shopify' : 'Shopify to WooCommerce'}.`); ctx.touched();
+    });
+    const run = $<HTMLButtonElement>(root, '[data-run]');
+    run.addEventListener('click', async () => {
+      run.disabled = true; ctx.touched();
+      log.innerHTML = '';
+      logLine(log, `Dry run started: ${toShopify ? 'WooCommerce → Shopify' : 'Shopify → WooCommerce'}`, 'info');
+      let warns = 0;
+      for (const e of ents) {
+        const row = $(root, `[data-row="${e.id}"]`);
+        const s = $(row, '[data-s]'), m = $(row, '[data-m]'), nEl = $(row, '[data-n]');
+        if (!$<HTMLInputElement>(row, '[data-pick]').checked) { s.textContent = 'Skipped'; s.className = 'et-s'; continue; }
+        s.textContent = 'Checking…'; s.className = 'et-s';
+        const steps = motionOK() ? 12 : 1;
+        for (let i = 1; i <= steps; i++) { m.style.width = (i / steps) * 100 + '%'; nEl.textContent = `${fmt(Math.round((e.n * i) / steps))} / ${fmt(e.n)}`; await wait(45); }
+        const w = toShopify ? e.warn : e.back;
+        if (w) { warns++; s.textContent = 'Needs attention'; s.className = 'et-s warn'; logLine(log, `${e.label}: ${w}`, 'warn'); }
+        else { s.textContent = 'Ready'; s.className = 'et-s ok'; logLine(log, `${e.label}: ${fmt(e.n)} records map cleanly`); }
+      }
+      logLine(log, `Dry run finished with ${warns} item${warns === 1 ? '' : 's'} to resolve. Nothing was changed.`, 'info');
+      ctx.status(`Dry run complete. ${warns} warning${warns === 1 ? '' : 's'} to resolve before the live transfer.`);
+      run.disabled = false; run.textContent = 'Run again';
+    });
+  });
+</script>

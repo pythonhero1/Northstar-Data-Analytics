@@ -1,0 +1,75 @@
+---
+import Demo from './Demo.astro';
+---
+<Demo id="attribution" title="Marketing analytics · Attribution and funnel" hint="Switch attribution models to see how credit moves between channels. Pick a channel to filter the funnel." wide>
+  <div class="at">
+    <div>
+      <div class="ui-tabs" role="group" aria-label="Attribution model">
+        <button type="button" class="ui-tab" aria-pressed="true" data-m="last">Last touch</button>
+        <button type="button" class="ui-tab" aria-pressed="false" data-m="first">First touch</button>
+        <button type="button" class="ui-tab" aria-pressed="false" data-m="linear">Linear</button>
+      </div>
+      <ul class="at-ch" data-ch role="list"></ul>
+      <p class="text-xs text-[var(--color-muted)] mt-2" data-note></p>
+    </div>
+    <div>
+      <p class="ui-label">Funnel · <span data-fl>all channels</span></p>
+      <ol class="at-fun" data-fun></ol>
+    </div>
+  </div>
+</Demo>
+<style>
+  .at { display: grid; gap: 1.2rem; }
+  @media (min-width: 820px) { .at { grid-template-columns: 1.1fr 1fr; } }
+  .at-ch { display: grid; gap: .4rem; margin-top: .8rem; }
+  .at-ch :global(button) { display: grid; grid-template-columns: 6.5rem 1fr 3.5rem; gap: .6rem; align-items: center; width: 100%; padding: .35rem .4rem; border: 1px solid transparent; border-radius: .4rem; background: none; cursor: pointer; font-size: .8rem; color: var(--color-heading); text-align: left; }
+  .at-ch :global(button:hover), .at-ch :global(button[aria-pressed="true"]) { border-color: var(--color-line-strong); background: #fafcff; }
+  .at-ch :global(.trk) { height: 1rem; border-radius: .25rem; background: #eef3fa; overflow: hidden; }
+  .at-ch :global(.fill) { display: block; height: 100%; background: var(--c); transition: width .7s var(--spring); }
+  .at-ch :global(.pc) { font: 700 .75rem var(--font-mono); text-align: right; }
+  .at-fun { display: grid; gap: .3rem; margin-top: .5rem; }
+  .at-fun :global(li) { position: relative; margin-inline: auto; padding: .55rem .7rem; border-radius: .35rem; background: linear-gradient(90deg, #175bb5, #5ab0ff); color: #fff; font-size: .78rem; display: flex; justify-content: space-between; gap: .5rem; transition: width .6s var(--spring); min-width: 9rem; }
+  .at-fun :global(b) { font-family: var(--font-mono); }
+  .at-fun :global(small) { position: absolute; right: -4.2rem; top: 50%; translate: 0 -50%; color: var(--color-muted); font: .68rem var(--font-mono); }
+  @media (max-width: 500px) { .at-fun :global(small) { display: none; } }
+</style>
+<script>
+  import { demo, $, $$, fmt } from '../../scripts/demo-kit';
+  const CH = [
+    { id: 'search', l: 'Organic search', c: '#207de9', w: { last: 34, first: 41, linear: 36 }, f: [5200, 1240, 310, 92] },
+    { id: 'paid', l: 'Paid social', c: '#7c5cd6', w: { last: 18, first: 29, linear: 24 }, f: [6100, 980, 190, 41] },
+    { id: 'email', l: 'Email', c: '#1a9b5f', w: { last: 31, first: 8, linear: 20 }, f: [1900, 820, 270, 88] },
+    { id: 'referral', l: 'Referral', c: '#c77700', w: { last: 17, first: 22, linear: 20 }, f: [1100, 420, 130, 39] },
+  ];
+  const NOTE = { last: 'Last touch credits the final click. Email looks strong because it closes sales.', first: 'First touch credits discovery. Paid social and search introduce most buyers.', linear: 'Linear splits credit evenly across every touch in the journey.' };
+  const STAGES = ['Visits', 'Leads', 'Qualified', 'Customers'];
+  demo('attribution', (root, ctx) => {
+    let model: 'last' | 'first' | 'linear' = 'last'; let ch: string | null = null;
+    const render = () => {
+      const ul = $(root, '[data-ch]'); ul.innerHTML = '';
+      CH.forEach((c) => {
+        const li = document.createElement('li'); li.setAttribute('role', 'listitem');
+        const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', String(ch === c.id));
+        b.innerHTML = `<span></span><span class="trk"><span class="fill" style="--c:${c.c};width:0%"></span></span><span class="pc">${c.w[model]}%</span>`;
+        b.children[0].textContent = c.l; b.setAttribute('aria-label', `${c.l}: ${c.w[model]}% of revenue credit. Filter funnel`);
+        b.addEventListener('click', () => { ch = ch === c.id ? null : c.id; render(); ctx.status(ch ? `Funnel filtered to ${c.l}.` : 'Funnel shows all channels.'); ctx.touched(); });
+        li.append(b); ul.append(li);
+        requestAnimationFrame(() => ((b.querySelector('.fill') as HTMLElement).style.width = c.w[model] * 2 + '%'));
+      });
+      $(root, '[data-note]').textContent = NOTE[model];
+      const f = ch ? CH.find((c) => c.id === ch)!.f : STAGES.map((_, i) => CH.reduce((a, c) => a + c.f[i], 0));
+      $(root, '[data-fl]').textContent = ch ? CH.find((c) => c.id === ch)!.l : 'all channels';
+      const fun = $(root, '[data-fun]'); fun.innerHTML = '';
+      f.forEach((v, i) => {
+        const li = document.createElement('li'); li.style.width = `${100 - i * 18}%`;
+        li.innerHTML = `<span>${STAGES[i]}</span><b>${fmt(v)}</b>${i ? `<small>${((v / f[i - 1]) * 100).toFixed(0)}%</small>` : ''}`;
+        fun.append(li);
+      });
+    };
+    $$<HTMLButtonElement>(root, '[data-m]').forEach((b, _, all) => b.addEventListener('click', () => {
+      model = b.dataset.m as typeof model; all.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); render();
+      ctx.status(`${b.textContent} model applied.`); ctx.touched();
+    }));
+    render();
+  });
+</script>

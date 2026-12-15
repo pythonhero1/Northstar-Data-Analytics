@@ -1,0 +1,89 @@
+---
+import Demo from './Demo.astro';
+const fields = [
+  { k: 'supplier', label: 'Supplier', v: 'Brightwater Supplies Ltd', c: 99 },
+  { k: 'number', label: 'Invoice no.', v: 'BW-20931', c: 98 },
+  { k: 'date', label: 'Invoice date', v: '04/11/2026', c: 96 },
+  { k: 'vat', label: 'VAT', v: '£41.60', c: 97 },
+  { k: 'total', label: 'Total', v: '£249.60', c: 99 },
+  { k: 'po', label: 'PO number', v: 'PO-44I8', c: 61 },
+];
+---
+<Demo id="doc-extract" title="Document AI · Supplier invoice" hint="Extract the fields, check the low-confidence one, correct it and approve. Approved rows go to the accounts queue." wide>
+  <div class="dx" data-fields={JSON.stringify(fields)}>
+    <div class="dx-doc" aria-label="Sample invoice">
+      <div class="dx-paper">
+        <div class="flex justify-between"><b class="dx-sup" data-box="supplier">Brightwater Supplies Ltd</b><span class="dx-inv">INVOICE</span></div>
+        <p class="dx-small">Unit 4, Quay Park · VAT GB 000 0000 00</p>
+        <div class="dx-meta"><span>No. <i data-box="number">BW-20931</i></span><span>Date <i data-box="date">04/11/2026</i></span><span>PO <i data-box="po" class="dx-smudge">PO-44I8</i></span></div>
+        <table class="dx-lines"><tbody><tr><td>Cleaning supplies (box)</td><td>4</td><td>£38.00</td></tr><tr><td>Hand towels (case)</td><td>2</td><td>£28.00</td></tr></tbody></table>
+        <div class="dx-tot"><span>VAT 20% <i data-box="vat">£41.60</i></span><b>Total <i data-box="total">£249.60</i></b></div>
+      </div>
+      <div class="dx-scan" data-scan hidden></div>
+    </div>
+    <div class="dx-panel">
+      <button type="button" class="ui-btn pri" data-run>Extract fields</button>
+      <dl class="dx-fields" data-out></dl>
+      <button type="button" class="ui-btn ok mt-2" data-approve hidden>Approve and send to accounts</button>
+      <table class="ui-table mt-3" hidden data-q><caption class="ui-label text-left">Accounts queue</caption><thead><tr><th scope="col">Supplier</th><th scope="col">Invoice</th><th scope="col">Total</th></tr></thead><tbody data-qrows></tbody></table>
+    </div>
+  </div>
+</Demo>
+<style>
+  .dx { display: grid; gap: 1rem; }
+  @media (min-width: 820px) { .dx { grid-template-columns: 1fr 1fr; } }
+  .dx-doc { position: relative; padding: .8rem; border-radius: .5rem; background: #e9edf3; overflow: hidden; }
+  .dx-paper { background: #fffdf8; padding: 1rem; border-radius: 2px; box-shadow: 0 10px 24px -14px rgba(0,0,0,.45); font-size: .75rem; color: #333; transform: rotate(-.6deg); font-family: Georgia, serif; }
+  .dx-sup { font-size: .95rem; } .dx-inv { letter-spacing: .2em; font-weight: 700; color: #6b7a8c; }
+  .dx-small { color: #888; font-size: .65rem; }
+  .dx-meta { display: flex; flex-wrap: wrap; gap: .8rem; margin: .7rem 0; } .dx-meta i, .dx-tot i { font-style: normal; }
+  .dx-smudge { filter: blur(.4px); opacity: .75; }
+  .dx-lines { width: 100%; border-top: 1px solid #ddd; } .dx-lines td { padding: .25rem 0; border-bottom: 1px dotted #ddd; } .dx-lines td:not(:first-child) { text-align: right; }
+  .dx-tot { display: flex; justify-content: space-between; margin-top: .6rem; }
+  :global([data-box].box) { outline: 2px solid rgba(32,125,233,.7); outline-offset: 2px; background: rgba(32,125,233,.08); border-radius: 2px; }
+  :global([data-box].box-low) { outline-color: #e59a1c; background: rgba(229,154,28,.12); }
+  .dx-scan { position: absolute; left: 0; right: 0; height: 30%; top: 0; background: linear-gradient(transparent, rgba(32,125,233,.25), transparent); animation: dx-scan 1.1s var(--ease) 1; }
+  @keyframes dx-scan { from { transform: translateY(-100%); } to { transform: translateY(350%); } }
+  .dx-fields { display: grid; gap: .3rem; margin-top: .7rem; }
+  .dx-fields :global(div) { display: grid; grid-template-columns: 6.5rem 1fr 3.2rem; gap: .5rem; align-items: center; font-size: .78rem; animation: ui-in .3s var(--ease); }
+  .dx-fields :global(dt) { font-weight: 700; color: var(--color-muted); }
+  .dx-fields :global(.cf) { font: 700 .68rem var(--font-mono); text-align: right; color: var(--color-success); }
+  .dx-fields :global(.low .cf) { color: #b26b00; }
+  .dx-fields :global(.low input) { border-color: #e59a1c; background: #fffaf0; }
+</style>
+<script>
+  import { demo, $, wait, flash } from '../../scripts/demo-kit';
+  type F = { k: string; label: string; v: string; c: number };
+  demo('doc-extract', (root, ctx) => {
+    const fields = JSON.parse($(root, '[data-fields]').dataset.fields!) as F[];
+    const out = $(root, '[data-out]');
+    const run = $<HTMLButtonElement>(root, '[data-run]');
+    const appr = $<HTMLButtonElement>(root, '[data-approve]');
+    run.addEventListener('click', async () => {
+      run.disabled = true; ctx.touched(); out.innerHTML = '';
+      $(root, '[data-scan]').hidden = false; await wait(1100); $(root, '[data-scan]').hidden = true;
+      for (const f of fields) {
+        const low = f.c < 80;
+        root.querySelector(`[data-box="${f.k}"]`)?.classList.add('box', ...(low ? ['box-low'] : []));
+        const d = document.createElement('div'); if (low) d.className = 'low';
+        d.innerHTML = `<dt></dt><dd><input class="ui-input" /></dd><span class="cf"></span>`;
+        d.querySelector('dt')!.textContent = f.label;
+        const inp = d.querySelector('input')!; inp.value = f.v; inp.setAttribute('aria-label', f.label);
+        d.querySelector('.cf')!.textContent = f.c + '%';
+        if (low) inp.addEventListener('input', () => { if (/^PO-\d{4}$/.test(inp.value.trim())) { d.className = ''; d.querySelector('.cf')!.textContent = 'fixed'; root.querySelector(`[data-box="${f.k}"]`)?.classList.remove('box-low'); ctx.status('Correction saved. It will be used to improve future extractions.'); } });
+        out.append(d); await wait(150);
+      }
+      appr.hidden = false;
+      ctx.status('PO number is low confidence (I or 1?). Check it against the document and correct it to PO-4418.');
+    });
+    appr.addEventListener('click', () => {
+      const low = out.querySelector('.low');
+      if (low) { ctx.status('Resolve the flagged field before approving. Nothing reaches accounts unchecked.'); (low.querySelector('input') as HTMLInputElement).focus(); return; }
+      const v = (i: number) => (out.querySelectorAll('input')[i] as HTMLInputElement).value;
+      const tr = document.createElement('tr'); tr.innerHTML = '<td></td><td></td><td class="mono"></td>';
+      tr.cells[0].textContent = v(0); tr.cells[1].textContent = v(1); tr.cells[2].textContent = v(4);
+      const q = $(root, '[data-q]'); q.hidden = false; $(root, '[data-qrows]').prepend(tr); flash(tr);
+      appr.hidden = true; ctx.status('Approved and queued for payment with a link to the original document.');
+    });
+  });
+</script>

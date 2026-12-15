@@ -1,6 +1,7 @@
 ---
 import Icon from './Icon.astro';
 import Wordmark from './Wordmark.astro';
+import Glyph from './art/Glyph.astro';
 import { getCatalog, serviceUrl, categoryUrl, solutionUrl, industryUrl, articleUrl, enquiryUrl, COMPANY } from '../lib/site';
 
 const { categories, servicesIn, solutions, industries, articles } = await getCatalog();
@@ -25,28 +26,31 @@ const ungrouped = solutions.filter((s) => !grouped.has(s.id));
 if (ungrouped.length) solutionGroups[solutionGroups.length - 1].items.push(...ungrouped);
 
 const resourceLinks = [{ label: 'All resources', href: '/resources' }, ...articles.map((a) => ({ label: a.data.title, href: articleUrl(a.id) }))];
+const demoLinks = [
+  { label: 'Workflow builder', href: '/services/ai-automation/n8n-workflow-automation', kind: 'ai-automation' },
+  { label: 'Storefront and cart', href: '/services/web-ecommerce/shopify-development', kind: 'web-ecommerce' },
+  { label: 'Analytics dashboard', href: '/services/data-analytics/business-intelligence-dashboards', kind: 'data-analytics' },
+];
 const companyLinks = [
   { label: 'About Northstar', href: '/company' },
   { label: 'How We Work', href: '/company/how-we-work' },
   { label: 'Discuss Your Project', href: '/contact' },
 ];
 ---
-<header class="site-header sticky top-0 z-50 bg-white" data-site-header>
+<header class="site-header sticky top-0 z-50" data-site-header>
   <span class="scroll-bar" aria-hidden="true"></span>
-  <div class="hidden md:block bg-[var(--color-panel)] border-b border-[var(--color-line)] text-sm">
-    <div class="container-ns flex items-center justify-between gap-4 py-1.5">
-      <p class="text-[var(--color-ink)]">Working directly with businesses and individual clients, from discovery to handover.</p>
+  <div class="util hidden md:block">
+    <div class="container-ns flex items-center justify-between gap-4">
+      <p><span class="util-dot" aria-hidden="true"></span>Experience what we build: every service page includes a working demo with sample data.</p>
       <div class="flex items-center gap-5">
-        {COMPANY.email && (
-          <a href={`mailto:${COMPANY.email}`} class="inline-flex items-center gap-1.5 font-semibold text-[var(--color-ink)] hover:text-[var(--color-brand-strong)]"><Icon name="mail" size={16} />{COMPANY.email}</a>
-        )}
-        <a href={enquiryUrl({ audience: 'individual' })} class="font-semibold text-[var(--color-ink)] hover:text-[var(--color-brand-strong)]">Projects for individuals</a>
-        <a href="/company/how-we-work" class="font-semibold text-[var(--color-ink)] hover:text-[var(--color-brand-strong)]">How we work</a>
+        {COMPANY.email && <a href={`mailto:${COMPANY.email}`} class="inline-flex items-center gap-1.5"><Icon name="mail" size={14} />{COMPANY.email}</a>}
+        <a href={enquiryUrl({ audience: 'individual' })}>Projects for individuals</a>
+        <a href="/company/how-we-work">How we work</a>
       </div>
     </div>
   </div>
 
-  <div class="border-b border-[var(--color-line)]">
+  <div class="bar">
     <div class="container-ns flex items-center justify-between gap-4 h-[4.25rem]">
       <a href="/" class="shrink-0 rounded-md" aria-label={`${COMPANY.name} home`}><Wordmark /></a>
 
@@ -55,30 +59,34 @@ const companyLinks = [
           <li data-menu-item>
             <button type="button" class="nav-trigger" aria-expanded="false" aria-controls="menu-services" data-menu-trigger data-active={isActive('/services') ? 'true' : undefined}>Services <Icon name="chevron" size={16} class="chev" /></button>
             <div id="menu-services" class="mega-panel" hidden data-menu-panel>
-              <div class="container-ns grid grid-cols-[1fr_17rem] gap-8 py-7">
+              <div class="container-ns grid grid-cols-[1fr_19rem] gap-8 py-8">
                 <div>
-                  <div class="grid grid-cols-3 gap-x-8 gap-y-7">
+                  <div class="grid grid-cols-3 gap-x-8 gap-y-8">
                     {serviceGroups.map(({ cat, shown, total }) => (
                       <section aria-labelledby={`mm-${cat.id}`}>
-                        <a href={categoryUrl(cat.id)} id={`mm-${cat.id}`} class="mega-heading">
-                          <span class="icon-tile !w-9 !h-9 !rounded-lg"><Icon name={cat.data.icon} size={20} /></span>
-                          <span>{cat.data.navTitle}</span>
-                        </a>
-                        <ul class="mt-2.5 space-y-0.5">
+                        <a href={categoryUrl(cat.id)} id={`mm-${cat.id}`} class="mega-heading"><Glyph kind={cat.id} size={28} /><span>{cat.data.navTitle}</span></a>
+                        <ul class="mt-2.5 space-y-0.5 pl-[2.35rem]">
                           {shown.map((s) => <li><a class="mega-link" href={serviceUrl(s)}>{s.data.title}</a></li>)}
-                          <li><a class="mega-link font-semibold !text-[var(--color-brand-strong)]" href={categoryUrl(cat.id)}>All {total} {cat.data.navTitle} services</a></li>
+                          <li><a class="mega-link mega-all" href={categoryUrl(cat.id)}>All {total} {cat.data.navTitle} services</a></li>
                         </ul>
                       </section>
                     ))}
+                    <section class="mega-note">
+                      <p class="kicker no-line">Every service</p>
+                      <p class="mt-2 text-sm">Each service page has a working demo you can try, built with sample data.</p>
+                      <a href="/services" class="link-arrow mt-3 text-sm">Explore All Services <Icon name="arrow" size={16} /></a>
+                    </section>
                   </div>
-                  <a href="/services" class="mt-6 inline-flex items-center gap-2 font-bold text-[var(--color-brand-strong)] hover:underline underline-offset-4">Explore All Services <Icon name="arrow" size={18} /></a>
                 </div>
-                <aside class="rounded-[var(--radius-panel)] bg-[var(--color-pale)] p-5" aria-label="Start a project">
-                  <p class="font-bold text-[var(--color-heading)] text-lg leading-snug">Start a project with Northstar</p>
-                  <p class="mt-1.5 text-sm text-[var(--color-ink)]">Tell us what you want to achieve. We reply with next steps and a scoping call.</p>
-                  <div class="mt-4 grid gap-2.5">
-                    <a href={enquiryUrl({ audience: 'business' })} class="mega-cta"><Icon name="building" size={20} /><span><strong>For a business</strong><small>Teams, firms and organizations</small></span></a>
-                    <a href={enquiryUrl({ audience: 'individual' })} class="mega-cta"><Icon name="user" size={20} /><span><strong>For myself</strong><small>Professionals, creators and personal projects</small></span></a>
+                <aside class="mega-feature" aria-label="Start a project">
+                  <p class="kicker no-line">Try a live demo</p>
+                  <ul class="mt-3 grid gap-1.5">
+                    {demoLinks.map((d) => <li><a href={d.href} class="mega-demo"><Glyph kind={d.kind} size={22} /><span>{d.label}</span><Icon name="arrow" size={16} class="ml-auto" /></a></li>)}
+                  </ul>
+                  <p class="mt-5 font-bold text-white leading-snug">Start a project with Northstar</p>
+                  <div class="mt-3 grid gap-2">
+                    <a href={enquiryUrl({ audience: 'business' })} class="mega-cta"><Icon name="building" size={18} /><span><strong>For a business</strong><small>Teams, firms and organizations</small></span></a>
+                    <a href={enquiryUrl({ audience: 'individual' })} class="mega-cta"><Icon name="user" size={18} /><span><strong>For myself</strong><small>Professionals, creators and personal projects</small></span></a>
                   </div>
                 </aside>
               </div>
@@ -87,20 +95,19 @@ const companyLinks = [
           <li data-menu-item>
             <button type="button" class="nav-trigger" aria-expanded="false" aria-controls="menu-solutions" data-menu-trigger data-active={isActive('/solutions') ? 'true' : undefined}>Solutions <Icon name="chevron" size={16} class="chev" /></button>
             <div id="menu-solutions" class="mega-panel" hidden data-menu-panel>
-              <div class="container-ns grid grid-cols-[1fr_1fr_1fr_15rem] gap-8 py-7">
-                {solutionGroups.map((g) => (
+              <div class="container-ns grid grid-cols-[1fr_1fr_1fr_17rem] gap-8 py-8">
+                {solutionGroups.map((g, gi) => (
                   <section>
-                    <p class="text-xs font-bold uppercase tracking-wider text-[var(--color-muted)]">{g.label}</p>
-                    <ul class="mt-3 space-y-1">
-                      {g.items.map((s) => (
-                        <li><a class="mega-row" href={solutionUrl(s.id)}><Icon name={s.data.icon} size={20} class="text-[var(--color-brand-strong)]" /><span>{s.data.title}</span></a></li>
-                      ))}
+                    <p class="kicker no-line">0{gi + 1} · {g.label}</p>
+                    <ul class="mt-3 space-y-0.5">
+                      {g.items.map((s) => <li><a class="mega-row" href={solutionUrl(s.id)}><Icon name={s.data.icon} size={18} class="text-[var(--color-brand-strong)]" /><span>{s.data.title}</span></a></li>)}
                     </ul>
                   </section>
                 ))}
-                <div class="border-l border-[var(--color-line)] pl-6">
-                  <p class="text-sm text-[var(--color-ink)]">Solutions describe a business problem and the end-to-end workflow that fixes it.</p>
-                  <a href="/solutions" class="mt-3 inline-flex items-center gap-2 font-bold text-[var(--color-brand-strong)] hover:underline underline-offset-4">All solutions <Icon name="arrow" size={18} /></a>
+                <div class="mega-feature !p-5">
+                  <p class="text-sm text-[#c9d8ee]">Every solution page lets you run the workflow step by step, from first input to final report.</p>
+                  <a href="/solutions" class="link-arrow mt-3 !text-white">All solutions <Icon name="arrow" size={16} /></a>
+                  <a href="/#configurator" class="link-arrow mt-2 !text-[#9fd0ff]">Configure your system <Icon name="arrow" size={16} /></a>
                 </div>
               </div>
             </div>
@@ -108,16 +115,16 @@ const companyLinks = [
           <li data-menu-item>
             <button type="button" class="nav-trigger" aria-expanded="false" aria-controls="menu-industries" data-menu-trigger data-active={isActive('/industries') ? 'true' : undefined}>Industries <Icon name="chevron" size={16} class="chev" /></button>
             <div id="menu-industries" class="mega-panel" hidden data-menu-panel>
-              <div class="container-ns grid grid-cols-[1fr_15rem] gap-8 py-7">
+              <div class="container-ns grid grid-cols-[1fr_17rem] gap-8 py-8">
                 <ul class="grid grid-cols-3 gap-x-6 gap-y-2">
                   {industries.map((i) => (
-                    <li><a class="mega-row !items-start" href={industryUrl(i.id)}><Icon name={i.data.icon} size={20} class="mt-0.5 text-[var(--color-brand-strong)]" /><span><span class="block">{i.data.title}</span><small class="block font-normal text-[var(--color-muted)] text-[0.8125rem] leading-snug mt-0.5">{i.data.summary.split(' for ')[0]}</small></span></a></li>
+                    <li><a class="mega-row !items-start" href={industryUrl(i.id)}><Icon name={i.data.icon} size={18} class="mt-0.5 text-[var(--color-brand-strong)]" /><span><span class="block">{i.data.title}</span><small class="block font-normal text-[var(--color-muted)] text-[0.8125rem] leading-snug mt-0.5">{i.data.summary.split(' for ')[0]}</small></span></a></li>
                   ))}
                 </ul>
                 <div class="border-l border-[var(--color-line)] pl-6">
                   <p class="text-sm text-[var(--color-ink)]">Not a business? Personal and professional projects follow the same direct process.</p>
-                  <a href={enquiryUrl({ audience: 'individual' })} class="mt-3 inline-flex items-center gap-2 font-bold text-[var(--color-brand-strong)] hover:underline underline-offset-4">Projects for individuals <Icon name="arrow" size={18} /></a>
-                  <a href="/industries" class="mt-2 inline-flex items-center gap-2 font-bold text-[var(--color-brand-strong)] hover:underline underline-offset-4">All industries <Icon name="arrow" size={18} /></a>
+                  <a href={enquiryUrl({ audience: 'individual' })} class="link-arrow mt-3">Projects for individuals <Icon name="arrow" size={16} /></a>
+                  <a href="/industries" class="link-arrow mt-2">All industries <Icon name="arrow" size={16} /></a>
                 </div>
               </div>
             </div>
@@ -139,84 +146,107 @@ const companyLinks = [
       </nav>
 
       <div class="flex items-center gap-2">
-        <a href="/contact" class="btn btn-primary hidden sm:inline-flex !min-h-[2.75rem] !px-5 text-[0.9375rem]">Discuss Your Project</a>
-        <button type="button" class="lg:hidden inline-flex items-center gap-2 rounded-full border-2 border-[var(--color-line-strong)] px-3.5 min-h-[2.75rem] font-bold text-[var(--color-heading)]" aria-expanded="false" aria-controls="mobile-menu" data-mobile-toggle>
+        <a href="/contact" class="btn btn-primary hidden sm:inline-flex !min-h-[2.6rem] !px-4 text-[0.9375rem] whitespace-nowrap">Discuss Your Project</a>
+        <button type="button" class="m-toggle lg:hidden" aria-expanded="false" aria-controls="mobile-menu" data-mobile-toggle>
           <Icon name="menu" size={20} class="icon-open" /><Icon name="close" size={20} class="icon-close hidden" /><span data-mobile-label>Menu</span>
         </button>
       </div>
     </div>
   </div>
 
-  <nav id="mobile-menu" aria-label="Main" class="lg:hidden hidden border-b border-[var(--color-line)] bg-white max-h-[calc(100dvh-4.25rem)] overflow-y-auto" data-mobile-menu>
-    <div class="container-ns py-4">
-      <a href="/contact" class="btn btn-primary w-full sm:hidden mb-4">Discuss Your Project</a>
-      <ul class="divide-y divide-[var(--color-line)]">
+  <nav id="mobile-menu" aria-label="Main" class="m-sheet lg:hidden hidden" data-mobile-menu>
+    <div class="container-ns py-5">
+      <a href="/contact" class="btn btn-primary w-full sm:hidden mb-5">Discuss Your Project</a>
+      <ul class="m-list">
         <li>
-          <button type="button" class="m-trigger" aria-expanded="false" aria-controls="m-services" data-m-trigger>Services <Icon name="chevron" size={20} class="chev" /></button>
+          <button type="button" class="m-trigger" aria-expanded="false" aria-controls="m-services" data-m-trigger><span><span class="index-n">01</span> Services</span><Icon name="chevron" size={20} class="chev" /></button>
           <div id="m-services" hidden class="pb-4">
             <a href="/services" class="m-link font-bold">Explore All Services</a>
             {serviceGroups.map(({ cat }) => (
               <div class="mt-3">
-                <a href={categoryUrl(cat.id)} class="m-link font-bold !text-[var(--color-heading)] flex items-center gap-2"><Icon name={cat.data.icon} size={18} class="text-[var(--color-brand-strong)]" />{cat.data.navTitle}</a>
-                <ul class="pl-7">{servicesIn(cat.id).map((s) => <li><a class="m-link" href={serviceUrl(s)}>{s.data.title}</a></li>)}</ul>
+                <a href={categoryUrl(cat.id)} class="m-link font-bold !text-[var(--color-heading)] flex items-center gap-2"><Glyph kind={cat.id} size={22} />{cat.data.navTitle}</a>
+                <ul class="pl-8">{servicesIn(cat.id).map((s) => <li><a class="m-link" href={serviceUrl(s)}>{s.data.title}</a></li>)}</ul>
               </div>
             ))}
           </div>
         </li>
         <li>
-          <button type="button" class="m-trigger" aria-expanded="false" aria-controls="m-solutions" data-m-trigger>Solutions <Icon name="chevron" size={20} class="chev" /></button>
+          <button type="button" class="m-trigger" aria-expanded="false" aria-controls="m-solutions" data-m-trigger><span><span class="index-n">02</span> Solutions</span><Icon name="chevron" size={20} class="chev" /></button>
           <ul id="m-solutions" hidden class="pb-4">
             <li><a class="m-link font-bold" href="/solutions">All solutions</a></li>
             {solutions.map((s) => <li><a class="m-link" href={solutionUrl(s.id)}>{s.data.title}</a></li>)}
           </ul>
         </li>
         <li>
-          <button type="button" class="m-trigger" aria-expanded="false" aria-controls="m-industries" data-m-trigger>Industries <Icon name="chevron" size={20} class="chev" /></button>
+          <button type="button" class="m-trigger" aria-expanded="false" aria-controls="m-industries" data-m-trigger><span><span class="index-n">03</span> Industries</span><Icon name="chevron" size={20} class="chev" /></button>
           <ul id="m-industries" hidden class="pb-4">
             <li><a class="m-link font-bold" href="/industries">All industries</a></li>
             {industries.map((s) => <li><a class="m-link" href={industryUrl(s.id)}>{s.data.title}</a></li>)}
             <li><a class="m-link" href={enquiryUrl({ audience: 'individual' })}>Projects for individuals</a></li>
           </ul>
         </li>
-        <li><a href="/case-studies" class="m-trigger">Case Studies</a></li>
+        <li><a href="/case-studies" class="m-trigger"><span><span class="index-n">04</span> Case Studies</span></a></li>
         <li>
-          <button type="button" class="m-trigger" aria-expanded="false" aria-controls="m-resources" data-m-trigger>Resources <Icon name="chevron" size={20} class="chev" /></button>
+          <button type="button" class="m-trigger" aria-expanded="false" aria-controls="m-resources" data-m-trigger><span><span class="index-n">05</span> Resources</span><Icon name="chevron" size={20} class="chev" /></button>
           <ul id="m-resources" hidden class="pb-4">{resourceLinks.map((l) => <li><a class="m-link" href={l.href}>{l.label}</a></li>)}</ul>
         </li>
         <li>
-          <button type="button" class="m-trigger" aria-expanded="false" aria-controls="m-company" data-m-trigger>Company <Icon name="chevron" size={20} class="chev" /></button>
+          <button type="button" class="m-trigger" aria-expanded="false" aria-controls="m-company" data-m-trigger><span><span class="index-n">06</span> Company</span><Icon name="chevron" size={20} class="chev" /></button>
           <ul id="m-company" hidden class="pb-4">{companyLinks.map((l) => <li><a class="m-link" href={l.href}>{l.label}</a></li>)}</ul>
         </li>
       </ul>
+      <div class="m-demo mt-6">
+        <p class="kicker no-line">Try a live demo</p>
+        <ul class="mt-2 grid gap-1">{demoLinks.map((d) => <li><a href={d.href} class="m-link flex items-center gap-2"><Glyph kind={d.kind} size={20} />{d.label}</a></li>)}</ul>
+      </div>
       {COMPANY.email && <a href={`mailto:${COMPANY.email}`} class="mt-4 inline-flex items-center gap-2 font-semibold"><Icon name="mail" size={18} />{COMPANY.email}</a>}
     </div>
   </nav>
 </header>
 
 <style>
-  .nav-trigger { display: inline-flex; align-items: center; gap: .25rem; min-height: 2.75rem; padding: .5rem .7rem; border-radius: .5rem; font-weight: 700; font-size: .9375rem; color: var(--color-heading); text-decoration: none; background: none; border: 0; cursor: pointer; position: relative; }
+  .util { background: var(--color-ink-950); color: #b8cae4; font-size: .78rem; font-family: var(--font-mono); }
+  .util .container-ns { min-height: 2.1rem; }
+  .util a { color: #dbe7f6; text-decoration: none; } .util a:hover { color: #fff; text-decoration: underline; }
+  .util-dot { display: inline-block; width: 6px; height: 6px; margin-right: .6rem; border-radius: 50%; background: #5fe0a8; box-shadow: 0 0 0 3px rgba(95,224,168,.2); vertical-align: middle; }
+  .bar { background: rgba(255,255,255,.86); backdrop-filter: saturate(1.6) blur(14px); -webkit-backdrop-filter: saturate(1.6) blur(14px); border-bottom: 1px solid var(--color-line); }
+  .nav-trigger { display: inline-flex; align-items: center; gap: .25rem; min-height: 2.75rem; padding: .5rem .7rem; border-radius: .4rem; font-weight: 600; font-size: .9375rem; color: var(--color-heading); text-decoration: none; background: none; border: 0; cursor: pointer; position: relative; white-space: nowrap; }
   .nav-trigger:hover, .nav-trigger[aria-expanded="true"] { color: var(--color-brand-strong); background: var(--color-pale); }
-  .nav-trigger[data-active="true"]::after, .nav-trigger[aria-current="page"]::after { content: ""; position: absolute; left: .7rem; right: .7rem; bottom: .2rem; height: 2px; background: var(--color-brand); border-radius: 2px; }
-  .nav-trigger :global(.chev) { transition: transform .15s; }
+  .nav-trigger[data-active="true"]::after, .nav-trigger[aria-current="page"]::after { content: ""; position: absolute; left: .7rem; right: .7rem; bottom: .2rem; height: 2px; background: var(--color-brand); }
+  .nav-trigger :global(.chev) { transition: transform .2s; }
   .nav-trigger[aria-expanded="true"] :global(.chev) { transform: rotate(180deg); }
-  .mega-panel { position: absolute; left: 0; right: 0; top: 100%; background: var(--color-panel); border-top: 1px solid var(--color-line); border-bottom: 1px solid var(--color-line); box-shadow: 0 24px 40px -24px rgba(15, 63, 130, .35); }
-  .small-panel { position: absolute; left: 0; top: calc(100% + 2px); min-width: 17rem; background: #fff; border: 1px solid var(--color-line); border-radius: .875rem; padding: .5rem; box-shadow: 0 18px 36px -20px rgba(15, 63, 130, .4); }
-  .mega-heading { display: flex; align-items: center; gap: .625rem; font-weight: 800; color: var(--color-heading); text-decoration: none; }
-  .mega-heading:hover span:last-child { color: var(--color-brand-strong); text-decoration: underline; text-underline-offset: 4px; }
-  .mega-link { display: block; padding: .375rem .5rem; margin-inline: -.5rem; border-radius: .375rem; color: var(--color-ink); text-decoration: none; font-size: .9375rem; font-weight: 500; }
-  .mega-link:hover { background: #fff; color: var(--color-brand-strong); }
+  .mega-panel { position: absolute; left: 0; right: 0; top: 100%; background: #fff; border-bottom: 1px solid var(--color-line); box-shadow: 0 40px 60px -40px rgba(13,42,90,.45); background-image: radial-gradient(rgba(23,91,181,.09) 1px, transparent 1.2px); background-size: 22px 22px; }
+  .small-panel { position: absolute; left: 0; top: calc(100% + 4px); min-width: 18rem; background: #fff; border: 1px solid var(--color-line); border-radius: .6rem; padding: .4rem; box-shadow: 0 24px 40px -24px rgba(13,42,90,.5); }
+  .mega-heading { display: flex; align-items: center; gap: .6rem; font-weight: 800; color: var(--color-heading); text-decoration: none; }
+  .mega-heading:hover span { color: var(--color-brand-strong); }
+  .mega-heading :global(svg) { transition: transform .35s var(--spring); }
+  .mega-heading:hover :global(svg) { transform: translateY(-3px) rotate(-4deg); }
+  .mega-link { display: block; padding: .3rem .5rem; margin-inline: -.5rem; border-radius: .3rem; color: var(--color-ink); text-decoration: none; font-size: .9rem; font-weight: 500; }
+  .mega-link:hover { background: var(--color-pale); color: var(--color-brand-strong); }
+  .mega-all { font-weight: 700; color: var(--color-brand-strong); }
   .small-panel .mega-link { margin: 0; padding: .55rem .75rem; }
-  .small-panel .mega-link:hover { background: var(--color-pale); }
-  .mega-row { display: flex; align-items: center; gap: .625rem; padding: .5rem; margin-inline: -.5rem; border-radius: .5rem; color: var(--color-heading); font-weight: 600; font-size: .9375rem; text-decoration: none; }
-  .mega-row:hover { background: #fff; color: var(--color-brand-strong); }
-  .mega-cta { display: flex; gap: .75rem; align-items: center; padding: .75rem .875rem; border-radius: .75rem; background: #fff; border: 1px solid var(--color-line); color: var(--color-brand-strong); text-decoration: none; }
-  .mega-cta:hover { border-color: var(--color-brand); }
-  .mega-cta strong { display: block; color: var(--color-heading); font-size: .9375rem; }
-  .mega-cta small { display: block; color: var(--color-muted); font-size: .8125rem; line-height: 1.35; }
-  .m-trigger { display: flex; width: 100%; align-items: center; justify-content: space-between; min-height: 3.25rem; font-weight: 700; font-size: 1.0625rem; color: var(--color-heading); background: none; border: 0; text-decoration: none; cursor: pointer; }
+  .mega-note { padding: 1rem; border: 1px dashed var(--color-line-strong); border-radius: .6rem; background: rgba(255,255,255,.8); }
+  .mega-row { display: flex; align-items: center; gap: .6rem; padding: .45rem .5rem; margin-inline: -.5rem; border-radius: .4rem; color: var(--color-heading); font-weight: 600; font-size: .9375rem; text-decoration: none; }
+  .mega-row:hover { background: var(--color-pale); color: var(--color-brand-strong); }
+  .mega-feature { border-radius: .75rem; padding: 1.25rem; background: radial-gradient(80% 60% at 100% 0%, rgba(32,125,233,.45), transparent 60%), var(--color-ink-950); color: #c9d8ee; }
+  .mega-feature .kicker { color: #8ec5ff; }
+  .mega-demo { display: flex; align-items: center; gap: .6rem; padding: .5rem .6rem; border-radius: .45rem; color: #fff; font-weight: 600; font-size: .9rem; text-decoration: none; border: 1px solid rgba(140,180,240,.18); }
+  .mega-demo:hover { background: rgba(255,255,255,.07); border-color: rgba(140,190,255,.5); }
+  .mega-cta { display: flex; gap: .7rem; align-items: center; padding: .6rem .75rem; border-radius: .5rem; background: #fff; color: var(--color-brand-strong); text-decoration: none; }
+  .mega-cta:hover { background: #e7f0fd; }
+  .mega-cta strong { display: block; color: var(--color-heading); font-size: .9rem; }
+  .mega-cta small { display: block; color: var(--color-muted); font-size: .78rem; line-height: 1.35; }
+  .mega-feature :global(:focus-visible) { outline-color: #8fc0ff; }
+  .m-toggle { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: 0 .9rem; border-radius: .5rem; border: 1.5px solid var(--color-line-strong); background: #fff; font-weight: 700; color: var(--color-heading); cursor: pointer; }
+  @media (min-width: 64rem) { .m-toggle { display: none; } }
+  .m-sheet { background: #fff; border-bottom: 1px solid var(--color-line); max-height: calc(100dvh - 4.25rem); overflow-y: auto; }
+  .m-list > li { border-bottom: 1px solid var(--color-line); }
+  .m-trigger { display: flex; width: 100%; align-items: center; justify-content: space-between; min-height: 3.5rem; font-weight: 700; font-size: 1.125rem; color: var(--color-heading); background: none; border: 0; text-decoration: none; cursor: pointer; letter-spacing: -.01em; }
+  .m-trigger .index-n { margin-right: .5rem; }
   .m-trigger[aria-expanded="true"] :global(.chev) { transform: rotate(180deg); }
-  .m-link { display: block; padding: .5rem 0; color: var(--color-ink); text-decoration: none; }
+  .m-link { display: block; padding: .45rem 0; color: var(--color-ink); text-decoration: none; }
   .m-link:hover { color: var(--color-brand-strong); }
+  .m-demo { padding: 1rem; border-radius: .6rem; background: var(--color-panel); border: 1px solid var(--color-line); }
 </style>
 
 <script>

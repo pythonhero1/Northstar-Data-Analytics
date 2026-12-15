@@ -1,25 +1,19 @@
 ---
-import Icon from './Icon.astro';
-interface Props { faqs: { q: string; a: string }[]; heading?: string; id?: string; withSchema?: boolean }
-const { faqs, heading = 'Frequently asked questions', id = 'faq', withSchema = true } = Astro.props;
+interface Props { faqs: { q: string; a: string }[]; heading?: string; id?: string; withSchema?: boolean; lede?: string }
+const { faqs, heading = 'Frequently asked questions', id = 'faq', withSchema = true, lede } = Astro.props;
 const ld = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
 ---
-<section aria-labelledby={id} class="max-w-3xl">
-  <h2 id={id}>{heading}</h2>
-  <div class="mt-6 divide-y divide-[var(--color-line)] border-y border-[var(--color-line)]">
-    {faqs.map((f) => (
-      <details class="faq group">
-        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-semibold text-[var(--color-heading)] text-[1.0625rem]">
-          <span>{f.q}</span>
-          <Icon name="chevron" size={20} class="text-[var(--color-brand-strong)] transition-transform group-open:rotate-180" />
-        </summary>
-        <p class="pb-5 pr-8 text-[var(--color-ink)]">{f.a}</p>
+<section aria-labelledby={id} class="faq-wrap min-w-0">
+  <p class="kicker">Questions</p>
+  <h2 id={id} class="mt-3">{heading}</h2>
+  {lede && <p class="mt-2 text-[var(--color-muted)]">{lede}</p>}
+  <div class="faq-ns mt-6">
+    {faqs.map((f, i) => (
+      <details>
+        <summary><span class="index-n">{String(i + 1).padStart(2, '0')}</span><span>{f.q}</span><span class="pm" aria-hidden="true"></span></summary>
+        <p>{f.a}</p>
       </details>
     ))}
   </div>
   {withSchema && <script type="application/ld+json" set:html={JSON.stringify(ld)} />}
 </section>
-<style>
-  .faq summary::-webkit-details-marker { display: none; }
-  .faq summary:focus-visible { outline-offset: 4px; }
-</style>

@@ -1,0 +1,163 @@
+---
+/**
+ * An industry environment: four zones, one per workflow, each with its own structure.
+ * Zones are selectable; the inspector explains the workflow, a constraint and a measure.
+ */
+import Scene from './Scene.astro';
+import Prism from './Prism.astro';
+import Face from './Face.astro';
+import Flow from './Flow.astro';
+import { pct } from '../../lib/iso';
+interface Props { id: string; title: string; workflows: { title: string; body: string }[]; constraints: string[]; measures: string[] }
+const { id, title, workflows, constraints, measures } = Astro.props;
+const SC = `env-${id}`;
+const PROPS: Record<string, string[]> = {
+  'ecommerce-retail': ['store', 'warehouse', 'shelves', 'kiosk'],
+  'saas-technology': ['tower', 'funnel', 'portal', 'chart'],
+  'professional-services': ['office', 'vault', 'portal', 'board'],
+  'real-estate-property': ['houses', 'board', 'screen', 'vault'],
+  'education-training': ['campus', 'screen', 'board', 'vault'],
+  'industrial-field-services': ['board', 'van', 'site', 'chart'],
+};
+const kinds = PROPS[id] ?? ['office', 'screen', 'board', 'chart'];
+const zones = workflows.slice(0, 4).map((w, k) => ({ ...w, k, kind: kinds[k], x: (k % 2) * 160, y: Math.floor(k / 2) * 160 }));
+// Painter's order: back to front.
+const order = [...zones].sort((a, b) => a.x + a.y - (b.x + b.y));
+const vb: [number, number, number, number] = [-290, -110, 580, 470];
+const H: Record<string, number> = { store: 60, warehouse: 50, shelves: 56, kiosk: 64, tower: 130, funnel: 70, portal: 80, chart: 70, office: 76, vault: 50, board: 74, houses: 54, screen: 78, campus: 80, van: 40, site: 90 };
+---
+<div class="env" data-env={JSON.stringify(zones.map((z) => ({ title: z.title, body: z.body, c: constraints[z.k % constraints.length], m: measures[z.k % measures.length] })))}>
+  <div class="env-stage">
+    <Scene vb={vb} id={SC} label={`${title} environment with four workflow zones. Illustrative.`}>
+      <Prism scene={SC} x={-20} y={-20} w={300} d={300} h={10} tone="white" />
+      <Flow scene={SC} id="e1" path={[[60, 60, 10], [60, 140, 10], [220, 140, 10], [220, 220, 10]]} packets={2} dur={4.4} />
+      <Flow scene={SC} id="e2" path={[[220, 60, 10], [220, 140, 10], [60, 140, 10], [60, 220, 10]]} packets={2} dur={5} color="#7c5cd6" />
+      {order.map((z) => {
+        const { x, y } = z; const Z = 10;
+        return (
+          <g class="env-zone" data-zone={z.k}>
+            <Prism scene={SC} x={x} y={y} z={Z} w={120} d={120} h={4} tone="slate" shadow={false} class="env-pad" />
+            {z.kind === 'store' && <g>
+              <Prism scene={SC} x={x + 20} y={y + 30} z={14} w={80} d={60} h={40} tone="white" />
+              <Face on="left" x={x + 20} y={y + 90} z={54}><rect x="0" y="0" width="80" height="9" fill="#e5458e" /><rect x="10" y="16" width="26" height="22" fill="#cfe1f8" /><rect x="46" y="16" width="20" height="24" fill="#175bb5" opacity=".7" /></Face>
+              <Prism scene={SC} x={x + 20} y={y + 30} z={54} w={80} d={60} h={5} tone="amber" shadow={false} />
+            </g>}
+            {z.kind === 'warehouse' && <g>
+              <Prism scene={SC} x={x + 10} y={y + 20} z={14} w={100} d={70} h={34} tone="slate" />
+              <Face on="left" x={x + 10} y={y + 90} z={48}><rect x="12" y="10" width="30" height="24" fill="#0c2147" opacity=".55" /><rect x="52" y="10" width="30" height="24" fill="#0c2147" opacity=".55" /></Face>
+              {[0, 1, 2].map((b) => <Prism scene={SC} x={x + 20 + b * 26} y={y + 96} z={14} w={18} d={16} h={14} tone="amber" shadow={false} />)}
+            </g>}
+            {z.kind === 'shelves' && <g>{[0, 1, 2].map((r) => <g>
+              <Prism scene={SC} x={x + 14 + r * 34} y={y + 20} z={14} w={14} d={80} h={46} tone="deep" shadow={r === 0} />
+              {[0, 1, 2].map((b) => <Prism scene={SC} x={x + 14 + r * 34 + 2} y={y + 26 + b * 24} z={30 + (b % 2) * 14} w={10} d={14} h={10} tone={b === 1 ? 'amber' : 'white'} shadow={false} />)}
+            </g>)}</g>}
+            {z.kind === 'kiosk' && <g>
+              <Prism scene={SC} x={x + 46} y={y + 46} z={14} w={28} d={28} h={22} tone="deep" />
+              <Prism scene={SC} x={x + 40} y={y + 40} z={36} w={40} d={8} h={36} tone="glass" shadow={false} />
+              <Face on="left" x={x + 40} y={y + 48} z={72}><rect x="6" y="6" width="26" height="9" rx="4" fill="#207de9" /><rect x="10" y="19" width="26" height="9" rx="4" fill="#fff" stroke="#9cbbe3" /></Face>
+            </g>}
+            {z.kind === 'tower' && <g>
+              <Prism scene={SC} x={x + 30} y={y + 30} z={14} w={60} d={60} h={112} tone="glass" />
+              <Face on="left" x={x + 30} y={y + 90} z={126}>{[0, 1, 2, 3, 4, 5].map((r) => <rect x="6" y={8 + r * 17} width="48" height="8" rx="1" fill="#175bb5" opacity={r % 2 ? .25 : .5} />)}</Face>
+              <Face on="right" x={x + 90} y={y + 90} z={126}>{[0, 1, 2, 3, 4, 5].map((r) => <rect x="6" y={8 + r * 17} width="48" height="8" rx="1" fill="#5ab0ff" opacity={r % 3 ? .35 : .7} />)}</Face>
+            </g>}
+            {z.kind === 'funnel' && <g>{[0, 1, 2, 3].map((t) => <Prism scene={SC} x={x + 14 + t * 10} y={y + 14 + t * 10} z={14 + t * 16} w={92 - t * 20} d={92 - t * 20} h={12} tone={t === 3 ? 'teal' : t % 2 ? 'blue' : 'deep'} shadow={t === 0} />)}</g>}
+            {z.kind === 'portal' && <g>{[0, 1, 2].map((t) => <g class="iso-float" style={`animation-delay:${t * .4}s`}>
+              <Prism scene={SC} x={x + 20} y={y + 20} z={22 + t * 22} w={80} d={70} h={4} tone="glass" shadow={t === 0} />
+              <Face on="top" x={x + 20} y={y + 20} z={26 + t * 22}><rect x="8" y="8" width={30 + t * 10} height="6" rx="2" fill="#175bb5" /><rect x="8" y="20" width="60" height="4" rx="2" fill="#bcd0ea" /><rect x="8" y="30" width="44" height="4" rx="2" fill="#bcd0ea" /></Face>
+            </g>)}</g>}
+            {z.kind === 'chart' && <g>{[24, 40, 32, 56, 46].map((h, b) => <Prism scene={SC} x={x + 14 + b * 19} y={y + 50} z={14} w={13} d={13} h={h} tone={b === 3 ? 'teal' : 'blue'} shadow={b === 0} />)}</g>}
+            {z.kind === 'office' && <g>
+              <Prism scene={SC} x={x + 15} y={y + 20} z={14} w={90} d={80} h={56} tone="white" />
+              <Face on="left" x={x + 15} y={y + 100} z={70}>{[0, 1, 2, 3, 4].map((c) => <rect x={8 + c * 17} y="10" width="7" height="42" fill="#c4d6ee" />)}</Face>
+              <Prism scene={SC} x={x + 11} y={y + 16} z={70} w={98} d={88} h={5} tone="deep" shadow={false} />
+            </g>}
+            {z.kind === 'vault' && <g>{[0, 1, 2, 3, 4].map((t) => <Prism scene={SC} x={x + 30 + (t % 2) * 4} y={y + 34} z={14 + t * 8} w={60} d={46} h={6} tone={t === 4 ? 'blue' : 'white'} shadow={t === 0} />)}</g>}
+            {z.kind === 'board' && <g>
+              <Prism scene={SC} x={x + 10} y={y + 56} z={14} w={100} d={10} h={60} tone="white" />
+              <Face on="left" x={x + 10} y={y + 66} z={74}>{[0, 1, 2].map((c) => <g>{[0, 1, 2].slice(0, 3 - c).map((r) => <rect x={8 + c * 32} y={8 + r * 15} width="26" height="11" rx="2" fill={['#207de9', '#ffb547', '#1a9b5f'][c]} opacity=".8" />)}</g>)}</Face>
+            </g>}
+            {z.kind === 'houses' && <g>{[0, 1, 2].map((h) => <g>
+              <Prism scene={SC} x={x + 10 + h * 36} y={y + 34} z={14} w={28} d={50} h={26} tone={h === 1 ? 'teal' : 'white'} shadow={h === 0} />
+              <Prism scene={SC} x={x + 12 + h * 36} y={y + 36} z={40} w={24} d={46} h={12} tone="deep" shadow={false} />
+            </g>)}</g>}
+            {z.kind === 'screen' && <g>
+              <Prism scene={SC} x={x + 54} y={y + 60} z={14} w={12} d={12} h={20} tone="deep" />
+              <Prism scene={SC} x={x + 14} y={y + 56} z={34} w={92} d={6} h={50} tone="ink" shadow={false} />
+              <Face on="left" x={x + 14} y={y + 62} z={84}><rect x="6" y="6" width="80" height="8" rx="2" fill="#207de9" /><rect x="6" y="18" width="38" height="24" rx="2" fill="#13306a" /><rect x="48" y="18" width="38" height="11" rx="2" fill="#1a9b5f" opacity=".8" /><rect x="48" y="31" width="38" height="11" rx="2" fill="#7c5cd6" opacity=".8" /></Face>
+            </g>}
+            {z.kind === 'campus' && <g>
+              <Prism scene={SC} x={x + 10} y={y + 30} z={14} w={100} d={60} h={40} tone="white" />
+              <Face on="left" x={x + 10} y={y + 90} z={54}>{[0, 1, 2, 3].map((c) => <rect x={10 + c * 24} y="10" width="12" height="20" rx="6" fill="#7c5cd6" opacity=".45" />)}</Face>
+              <Prism scene={SC} x={x + 42} y={y + 42} z={54} w={36} d={36} h={26} tone="violet" shadow={false} />
+            </g>}
+            {z.kind === 'van' && <g>{[0, 1].map((v) => <g>
+              <Prism scene={SC} x={x + 14 + v * 50} y={y + 26 + v * 20} z={14} w={34} d={66} h={24} tone="white" shadow />
+              <Prism scene={SC} x={x + 14 + v * 50} y={y + 26 + v * 20 + 50} z={14} w={34} d={16} h={30} tone="blue" shadow={false} />
+              <Face on="right" x={x + 48 + v * 50} y={y + 92 + v * 20} z={38}><rect x="10" y="8" width="40" height="6" fill="#ffb547" /></Face>
+            </g>)}</g>}
+            {z.kind === 'site' && <g>
+              <Prism scene={SC} x={x + 20} y={y + 60} z={14} w={60} d={40} h={20} tone="amber" />
+              <Prism scene={SC} x={x + 84} y={y + 20} z={14} w={10} d={10} h={80} tone="deep" />
+              <Prism scene={SC} x={x + 30} y={y + 20} z={94} w={64} d={8} h={6} tone="deep" shadow={false} />
+              <Prism scene={SC} x={x + 34} y={y + 24} z={60} w={10} d={10} h={10} tone="white" shadow={false} />
+            </g>}
+          </g>
+        );
+      })}
+    </Scene>
+    <ul class="env-pins">
+      {zones.map((z) => { const p = pct(vb, z.x + 60, z.y + 60, 10 + (H[z.kind] ?? 60) + 20); return (
+        <li style={`left:${p.left};top:${p.top}`}><button type="button" class="env-pin" data-pin={z.k} aria-pressed={z.k === 0 ? 'true' : 'false'}><span class="mono">{String(z.k + 1).padStart(2, '0')}</span>{z.title}</button></li>
+      ); })}
+    </ul>
+  </div>
+  <aside class="env-panel" aria-live="polite">
+    <p class="mono env-k">Zone <span data-zk>01</span> · workflow</p>
+    <h3 class="env-t" data-zt>{zones[0]?.title}</h3>
+    <p class="mt-2" data-zb>{zones[0]?.body}</p>
+    <dl class="env-dl">
+      <div><dt>We plan for</dt><dd data-zc>{constraints[0]}</dd></div>
+      <div><dt>We measure</dt><dd data-zm>{measures[0]}</dd></div>
+    </dl>
+  </aside>
+</div>
+<style>
+  .env { display: grid; gap: 1rem; align-items: center; }
+  @media (min-width: 1000px) { .env { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); } }
+  .env-stage { position: relative; padding-top: 2.5rem; }
+  .env :global(.env-zone) { transition: transform .5s var(--spring), opacity .35s, filter .35s; }
+  :global(.js) .env.is-live :global(.env-zone:not(.is-on)) { opacity: .62; }
+  .env :global(.env-zone.is-on) { transform: translateY(-8px); filter: drop-shadow(0 16px 20px rgba(23,91,181,.3)); }
+  .env-pins { position: absolute; inset: 0; pointer-events: none; }
+  .env-pins li { position: absolute; transform: translate(-50%, -100%); }
+  .env-pin { pointer-events: auto; display: inline-flex; gap: .4rem; align-items: center; padding: .3rem .6rem; border-radius: .4rem; border: 1px solid var(--color-line); background: rgba(255,255,255,.95); color: var(--color-heading); font-size: .75rem; font-weight: 700; white-space: nowrap; cursor: pointer; box-shadow: 0 10px 20px -14px rgba(13,42,90,.6); transition: transform .3s var(--spring), background-color .2s; }
+  .env-pin .mono { font-size: .64rem; color: var(--color-brand-strong); }
+  .env-pin[aria-pressed="true"] { background: #0c2147; color: #fff; border-color: #0c2147; transform: translateY(-3px); }
+  .env-pin[aria-pressed="true"] .mono { color: #8ec5ff; }
+  .env-panel { padding: 1.4rem; border-radius: var(--radius-panel); background: #fff; border: 1px solid var(--color-line); box-shadow: 0 30px 50px -40px rgba(13,42,90,.6); }
+  .env-k { font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--color-brand-strong); }
+  .env-t { margin-top: .4rem; font-size: 1.5rem; }
+  .env-dl { display: grid; gap: .5rem; margin-top: 1rem; }
+  .env-dl div { padding: .65rem .8rem; border-radius: .45rem; background: #f6f9fe; }
+  .env-dl dt { font: 600 .64rem var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--color-muted); }
+  .env-dl dd { color: var(--color-heading); font-weight: 600; margin-top: .15rem; }
+  @media (max-width: 640px) { .env-pin { font-size: .58rem; padding: .15rem .35rem; white-space: normal; max-width: 7rem; } }
+</style>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-env]').forEach((root) => {
+    const zones = JSON.parse(root.dataset.env!) as { title: string; body: string; c: string; m: string }[];
+    const pins = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-pin]'));
+    const q = (s: string) => root.querySelector<HTMLElement>(s)!;
+    const pick = (k: number) => {
+      pins.forEach((p) => p.setAttribute('aria-pressed', String(Number(p.dataset.pin) === k)));
+      root.querySelectorAll('[data-zone]').forEach((g) => g.classList.toggle('is-on', Number((g as SVGGElement).dataset.zone) === k));
+      const z = zones[k]; q('[data-zk]').textContent = String(k + 1).padStart(2, '0');
+      q('[data-zt]').textContent = z.title; q('[data-zb]').textContent = z.body; q('[data-zc]').textContent = z.c; q('[data-zm]').textContent = z.m;
+    };
+    root.classList.add('is-live');
+    pins.forEach((p) => p.addEventListener('click', () => pick(Number(p.dataset.pin))));
+    root.querySelectorAll<SVGGElement>('[data-zone]').forEach((g) => g.addEventListener('click', () => pick(Number(g.dataset.zone))));
+    pick(0);
+  });
+</script>

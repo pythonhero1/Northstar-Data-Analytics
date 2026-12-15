@@ -1,17 +1,17 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
-import HeroBackdrop from '../components/HeroBackdrop.astro';
-import SplitHeading from '../components/SplitHeading.astro';
-import Marquee from '../components/Marquee.astro';
-import Stats from '../components/Stats.astro';
 import Timeline from '../components/Timeline.astro';
-import SystemBuilder from '../components/SystemBuilder.astro';
+import Configurator from '../components/Configurator.astro';
 import ServiceExplorer from '../components/home/ServiceExplorer.astro';
-import HeroMotion from '../components/home/HeroMotion.astro';
+import Ecosystem from '../components/home/Ecosystem.astro';
 import OutcomeFramework from '../components/home/OutcomeFramework.astro';
+import StoryScroll from '../components/home/StoryScroll.astro';
+import SolutionTrack from '../components/home/SolutionTrack.astro';
+import IndustryMap from '../components/home/IndustryMap.astro';
+import Glyph from '../components/art/Glyph.astro';
 import EnquiryBand from '../components/EnquiryBand.astro';
-import { getCatalog, solutionUrl, industryUrl, articleUrl, enquiryUrl, GOALS } from '../lib/site';
+import { getCatalog, articleUrl, enquiryUrl, GOALS } from '../lib/site';
 import { DELIVERY_STEPS } from '../lib/process';
 
 const { solutions, industries, articles } = await getCatalog();
@@ -20,195 +20,165 @@ const { solutions, industries, articles } = await getCatalog();
   title="Websites, software, AI and analytics for businesses and individuals"
   description="Northstar Data Analytics builds websites, online stores, custom software, AI workflows and dashboards for businesses and individual clients, and connects them from first enquiry to reporting."
 >
-  <!-- Hero -->
-  <section class="has-bd bg-[linear-gradient(180deg,#eef5fe_0%,#f9fbff_70%,#ffffff_100%)]">
-    <HeroBackdrop />
-    <div class="container-ns grid gap-10 lg:grid-cols-[1.05fr_1fr] items-center py-12 md:py-16">
-      <div class="hero-in min-w-0">
-        <p class="eyebrow">Websites · Software · Automation · Analytics</p>
-        <SplitHeading class="mt-3 !text-[length:var(--text-display)] !leading-[1.06]" text="Digital systems that help your business grow and run better" />
-        <p class="mt-4 font-bold text-[1.1875rem] text-[var(--color-heading)]">We build <span class="sr-only">lead-generation websites, online stores, client portals, automated workflows and live dashboards.</span><span class="rot" data-rotator={JSON.stringify(['lead-generation websites', 'online stores', 'client portals', 'automated workflows', 'live dashboards'])} aria-hidden="true">lead-generation websites</span></p>
-        <p class="lede mt-5">Northstar builds websites and online stores, custom software, AI-assisted workflows and reporting, then connects them so an enquiry flows from your website to your team and into the numbers you track.</p>
-
-        <form action="/contact" method="get" class="mt-7 rounded-[var(--radius-panel)] bg-white border border-[var(--color-line)] p-4 sm:p-5 shadow-[0_24px_50px_-36px_rgba(15,63,130,.6)]" aria-labelledby="goal-h">
-          <h2 id="goal-h" class="!text-base !font-bold">What do you want to achieve?</h2>
-          <div class="mt-3 flex flex-col sm:flex-row gap-3">
-            <label for="hero-goal" class="sr-only">Project goal</label>
-            <select id="hero-goal" name="goal" class="flex-1 min-h-[2.875rem] rounded-[.625rem] border-[1.5px] border-[var(--color-line-strong)] bg-white px-3 font-medium text-[var(--color-heading)]">
-              {GOALS.map((g) => <option value={g.id}>{g.label}</option>)}
-            </select>
-            <button type="submit" class="btn btn-primary">Start my enquiry <Icon name="arrow" size={18} /></button>
+  <!-- Hero: the Northstar Digital Ecosystem -->
+  <section class="eco-hero pat-iso relative overflow-hidden" aria-labelledby="hero-h">
+    <div class="container-ns pt-10 md:pt-14 pb-12">
+      <div class="hero-in grid gap-6 lg:gap-12 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] items-end">
+        <div class="min-w-0">
+          <p class="kicker">Experience what we build</p>
+          <h1 id="hero-h" class="mt-4 !text-[length:var(--text-display)] !leading-[1.03] tracking-[-0.025em]">Digital systems that help your business grow and run better</h1>
+        </div>
+        <div class="min-w-0">
+          <p class="lede">Websites, online stores, custom software, AI workflows and dashboards, built to work together. Run a scenario below and watch information move through a connected business.</p>
+          <form action="/contact" method="get" class="hero-goal mt-5" aria-labelledby="goal-h">
+            <h2 id="goal-h" class="mono text-[.7rem] tracking-[.14em] uppercase !text-[var(--color-muted)] !font-semibold">What do you want to achieve?</h2>
+            <div class="mt-2 flex flex-col sm:flex-row gap-2">
+              <label for="hero-goal" class="sr-only">Project goal</label>
+              <select id="hero-goal" name="goal" class="ui-select flex-1 !min-h-[3rem]">
+                {GOALS.map((g) => <option value={g.id}>{g.label}</option>)}
+              </select>
+              <button type="submit" class="btn btn-primary">Start my enquiry <Icon name="arrow" size={18} /></button>
+            </div>
+          </form>
+          <div class="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+            <a href="#framework" class="link-arrow">See how our services connect <Icon name="arrow" size={16} /></a>
+            <a href="#configurator" class="link-arrow">Configure your system <Icon name="arrow" size={16} /></a>
           </div>
-          <p class="mt-2.5 text-sm text-[var(--color-muted)]">Takes about two minutes. You can change anything on the next step.</p>
-        </form>
-        <a href="#framework" class="btn btn-ghost mt-3">See how our services connect <Icon name="arrow" size={18} /></a>
+        </div>
       </div>
-      <div class="hero-art min-w-0"><HeroMotion /></div>
+      <div class="mt-8 lg:mt-4"><Ecosystem /></div>
     </div>
   </section>
 
-  <Marquee />
-
-  <!-- Audience entry points -->
-  <section aria-labelledby="aud-h" class="pt-12 pb-4">
-    <div class="container-ns">
-      <h2 id="aud-h" class="sr-only">Who we work with</h2>
-      <div class="grid gap-4 md:grid-cols-2">
-        <article class="aud-card">
-          <span class="icon-tile"><Icon name="building" /></span>
-          <div>
-            <h3>For Businesses</h3>
-            <p class="mt-1.5">Companies, firms and organizations that need more enquiries, connected systems, less manual work or clearer reporting.</p>
-            <ul class="mt-3 flex flex-wrap gap-2 text-sm"><li class="chip">Lead-generation website</li><li class="chip">Client portal</li><li class="chip">Invoice automation</li><li class="chip">Sales dashboard</li></ul>
-            <a href={enquiryUrl({ audience: 'business' })} class="btn btn-primary mt-5">Start a business project <Icon name="arrow" size={18} /></a>
-          </div>
-        </article>
-        <article class="aud-card">
-          <span class="icon-tile"><Icon name="user" /></span>
-          <div>
-            <h3>For Individuals</h3>
-            <p class="mt-1.5">Independent professionals, creators and people commissioning a personal or professional project. No company name needed.</p>
-            <ul class="mt-3 flex flex-wrap gap-2 text-sm"><li class="chip">Portfolio or personal site</li><li class="chip">Creator's store</li><li class="chip">Custom tool</li><li class="chip">Income dashboard</li></ul>
-            <a href={enquiryUrl({ audience: 'individual' })} class="btn btn-secondary mt-5">Start a personal project <Icon name="arrow" size={18} /></a>
-          </div>
-        </article>
-      </div>
+  <!-- Intent split -->
+  <section class="intent" aria-labelledby="aud-h">
+    <h2 id="aud-h" class="sr-only">Who we work with</h2>
+    <div class="intent-grid">
+      <article class="intent-p intent-biz">
+        <div class="container-half">
+          <p class="kicker">For businesses</p>
+          <h3 class="mt-3 h-lg">Companies that need more enquiries, connected systems or clearer numbers</h3>
+          <ul class="intent-eg mono"><li>Lead-generation website</li><li>Client portal</li><li>Invoice automation</li><li>Sales dashboard</li></ul>
+          <a href={enquiryUrl({ audience: 'business' })} class="btn btn-primary mt-6">Start a business project <Icon name="arrow" size={18} /></a>
+        </div>
+      </article>
+      <article class="intent-p intent-ind ink">
+        <div class="container-half">
+          <p class="kicker">For individuals</p>
+          <h3 class="mt-3 h-lg">Professionals and creators commissioning a personal project</h3>
+          <ul class="intent-eg mono"><li>Portfolio or personal site</li><li>Creator's store</li><li>Custom tool</li><li>Income dashboard</li></ul>
+          <a href={enquiryUrl({ audience: 'individual' })} class="btn btn-light mt-6">Start a personal project <Icon name="arrow" size={18} /></a>
+          <p class="mt-3 text-sm">No company name needed. Same direct process.</p>
+        </div>
+      </article>
     </div>
   </section>
-
-  <section class="py-12" aria-label="Northstar at a glance"><div class="container-ns"><Stats /></div></section>
 
   <OutcomeFramework />
 
-  <!-- Service groups -->
-  <section class="section" aria-labelledby="groups-h">
+  <StoryScroll />
+
+  <!-- Capability explorer -->
+  <section class="sec" aria-labelledby="groups-h">
     <div class="container-ns">
-      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+      <div class="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
         <div class="max-w-2xl">
-          <p class="eyebrow">Services</p>
-          <h2 id="groups-h" class="mt-2">Five service groups, one delivery team</h2>
-          <p class="lede mt-3">Commission one service or combine several. The same team scopes, builds and hands over the work.</p>
+          <p class="kicker">Capabilities</p>
+          <h2 id="groups-h" class="mt-3 h-xl">Five service groups, one delivery team</h2>
+          <p class="lede mt-4">Every service page includes a working demo. Commission one service or combine several; the same team scopes, builds and hands over the work.</p>
         </div>
-        <a href="/services" class="btn btn-secondary self-start md:self-auto">Explore All Services</a>
+        <a href="/services" class="btn btn-line self-start lg:self-auto">Explore All Services</a>
       </div>
       <ServiceExplorer />
-      <div class="mt-6 card flex flex-col md:flex-row md:items-center gap-4 bg-[var(--color-pale)] border-transparent">
-        <span class="icon-tile !bg-white"><Icon name="compass" /></span>
-        <div class="flex-1"><h3>Not sure where to start?</h3><p class="mt-1 text-[0.9375rem]">Describe the problem in your own words. We will suggest the right mix of services during a scoping call.</p></div>
-        <a href={enquiryUrl({ goal: 'not-sure' })} class="btn btn-primary">Help me decide</a>
-      </div>
+      <a href={enquiryUrl({ goal: 'not-sure' })} class="unsure">
+        <Glyph kind="not-sure" size={44} />
+        <span><strong>Not sure where to start?</strong><span>Describe the problem in your own words. We suggest the right mix of services on a scoping call.</span></span>
+        <span class="link-arrow">Help me decide <Icon name="arrow" size={16} /></span>
+      </a>
     </div>
   </section>
 
-  <!-- System builder -->
-  <section class="section section-pale" aria-labelledby="sb-h">
+  <!-- Configurator -->
+  <section class="sec bg-paper pat-dots" aria-labelledby="cfg-h">
     <div class="container-ns">
-      <p class="eyebrow">Try it</p>
-      <h2 id="sb-h" class="mt-2">Build your system</h2>
-      <p class="lede mt-3">Switch parts on and off to see what they can do together.</p>
-      <SystemBuilder />
+      <div class="max-w-3xl">
+        <p class="kicker">System configurator</p>
+        <h2 id="cfg-h" class="mt-3 h-xl">Configure your system and send us the brief</h2>
+        <p class="lede mt-4">Pick your industry, objectives, services, platforms and how much should run automatically. The architecture and the brief update as you go.</p>
+      </div>
+      <div class="mt-10"><Configurator industries={industries.map((i) => ({ id: i.id, title: i.data.title }))} /></div>
     </div>
   </section>
 
-  <!-- Solutions and industries -->
-  <section class="section section-panel" aria-labelledby="sol-h">
-    <div class="container-ns grid gap-12 lg:grid-cols-[1.4fr_1fr]">
-      <div class="min-w-0">
-        <p class="eyebrow">Solutions</p>
-        <h2 id="sol-h" class="mt-2">Business problems we solve end to end</h2>
-        <div class="mt-5" data-carousel>
-          <ul class="carousel" aria-label="Solutions">
-            {solutions.map((s) => (
-              <li class="card card-link flex flex-col">
-                <span class="icon-tile"><Icon name={s.data.icon} /></span>
-                <h3 class="mt-4 !text-[1.125rem]"><a class="stretched" href={solutionUrl(s.id)}>{s.data.title}</a></h3>
-                <p class="mt-2 text-[0.9375rem]">{s.data.summary}</p>
-              </li>
-            ))}
-          </ul>
-          <div class="car-nav">
-            <button type="button" class="car-btn" data-prev aria-label="Previous solutions"><Icon name="prev" size={20} /></button>
-            <button type="button" class="car-btn" data-next-slide aria-label="Next solutions"><Icon name="next" size={20} /></button>
-            <span class="car-bar" data-carousel-bar aria-hidden="true"></span>
-          </div>
-        </div>
-        <a href="/solutions" class="btn btn-ghost mt-4">All {solutions.length} solutions <Icon name="arrow" size={18} /></a>
-      </div>
+  <SolutionTrack solutions={solutions} />
+
+  <!-- Industries -->
+  <section class="sec bg-paper" aria-labelledby="ind-h">
+    <div class="container-ns grid gap-8 lg:grid-cols-[minmax(0,.8fr)_minmax(0,1.4fr)] items-center">
       <div>
-        <p class="eyebrow">Industries</p>
-        <h2 class="mt-2 !text-[1.625rem]">Sector workflows we know</h2>
-        <p class="mt-3">Each industry page covers recognizable workflows, common integrations and the measures that matter.</p>
-        <ul class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          {industries.map((i) => (
-            <li><a href={industryUrl(i.id)} class="ind-link"><Icon name={i.data.icon} size={20} />{i.data.title}</a></li>
-          ))}
-        </ul>
-        <div class="mt-6 rounded-[var(--radius-card)] border border-dashed border-[var(--color-line-strong)] p-4 text-[0.9375rem]">
-          <strong class="text-[var(--color-heading)]">Working on a personal project?</strong> Portfolios, personal sites, creator stores and custom tools follow the same direct process. <a href={enquiryUrl({ audience: 'individual' })} class="font-bold">Start a personal project</a>.
-        </div>
+        <p class="kicker">Industries</p>
+        <h2 id="ind-h" class="mt-3 h-xl">Sector workflows we know</h2>
+        <p class="lede mt-4">Each industry page opens its own environment: the systems that sector runs on, the workflows that slow it down and the measures that matter.</p>
+        <a href="/industries" class="btn btn-line mt-6">All industries</a>
       </div>
+      <IndustryMap industries={industries} />
     </div>
   </section>
 
-  <!-- Case studies placeholder + illustrative workflow -->
-  <section class="section" aria-labelledby="cs-h">
-    <div class="container-ns grid gap-8 lg:grid-cols-2 items-stretch">
-      <div class="rounded-[var(--radius-panel)] bg-[linear-gradient(135deg,#0f3f82,#175bb5)] text-white p-8 flex flex-col">
-        <p class="text-xs font-bold uppercase tracking-[.1em] text-[#cfe0f7]">Case studies</p>
-        <h2 id="cs-h" class="mt-2 !text-white">Case studies coming soon</h2>
-        <p class="mt-3 text-[#e3eefc]">We are preparing write-ups of delivered projects with our clients' approval. Each will cover the starting point, constraints, the work and verified outcomes.</p>
-        <a href="/case-studies" class="btn mt-auto self-start bg-white !text-[var(--color-brand-strong)] hover:bg-[#eef5fe] mt-6">Visit the case study library</a>
+  <!-- Proof, honestly -->
+  <section class="sec-tight" aria-labelledby="cs-h">
+    <div class="container-ns proof">
+      <div class="proof-cs ink">
+        <p class="kicker">Case studies</p>
+        <h2 id="cs-h" class="mt-3 h-lg">Case studies coming soon</h2>
+        <p class="mt-3">We publish write-ups only with our clients' approval. Each will cover the starting point, constraints, the work and verified outcomes.</p>
+        <a href="/case-studies" class="btn btn-light mt-6 self-start">Visit the case study library</a>
       </div>
-      <div class="card !p-7">
-        <div class="flex items-center justify-between gap-3">
-          <p class="eyebrow">How a project runs</p>
-          <span class="illustrative">Illustrative example</span>
-        </div>
-        <h3 class="mt-2 !text-[1.375rem]">Example: connecting a website to a CRM</h3>
-        <ol class="mt-4 grid gap-3">
+      <div class="proof-ex">
+        <div class="flex items-center justify-between gap-3"><p class="kicker">How a project runs</p><span class="tag">Illustrative example</span></div>
+        <h3 class="mt-3 !text-[1.5rem]">Example: connecting a website to a CRM</h3>
+        <ol class="proof-steps">
           {[
-            ['Discovery call', 'Agree goals, current tools and what a qualified enquiry looks like.'],
-            ['Written scope', 'Forms, fields, routing rules, reports and what is out of scope.'],
-            ['Build and test', 'Forms connected to the CRM with test enquiries for each route.'],
-            ['Handover', 'Admin access, a short guide and a review after the first month.'],
-          ].map(([t, d], i) => (
-            <li class="flex gap-3"><span class="fw-num">{i + 1}</span><span><strong class="text-[var(--color-heading)]">{t}.</strong> {d}</span></li>
+            ['Discovery call', 'Agree goals, current tools and what a qualified enquiry looks like.', 'Week 1'],
+            ['Written scope', 'Forms, fields, routing rules, reports and what is out of scope.', 'Week 1'],
+            ['Build and test', 'Forms connected to the CRM with test enquiries for each route.', 'Weeks 2–4'],
+            ['Handover', 'Admin access, a short guide and a review after the first month.', 'Week 5'],
+          ].map(([t, d, w], i) => (
+            <li><span class="index-n">{String(i + 1).padStart(2, '0')}</span><div><strong>{t}</strong><p>{d}</p></div><span class="mono proof-w">{w}</span></li>
           ))}
         </ol>
-        <a href="/company/how-we-work" class="btn btn-ghost mt-4 self-start">How we work <Icon name="arrow" size={18} /></a>
+        <a href="/company/how-we-work" class="link-arrow mt-4">How we work <Icon name="arrow" size={16} /></a>
       </div>
     </div>
   </section>
 
   <!-- Delivery approach -->
-  <section class="section night" aria-labelledby="appr-h">
+  <section class="sec ink" aria-labelledby="appr-h">
     <div class="container-ns">
       <div class="max-w-2xl">
-        <p class="eyebrow">Delivery approach</p>
-        <h2 id="appr-h" class="mt-2">Direct, scoped and handed over properly</h2>
-        <p class="lede mt-3">You work with the people building your project, from the first call to handover. Accounts, code and documentation end up in your name.</p>
+        <p class="kicker">Delivery approach</p>
+        <h2 id="appr-h" class="mt-3 h-xl">Direct, scoped and handed over properly</h2>
+        <p class="lede mt-4">You work with the people building your project, from the first call to handover. Accounts, code and documentation end up in your name.</p>
       </div>
       <Timeline horizontal dark steps={DELIVERY_STEPS.map((x) => ({ title: x.title, body: x.short }))} />
-      <a href="/company/how-we-work" class="btn btn-primary mt-8">See how we work</a>
+      <a href="/company/how-we-work" class="btn btn-light mt-8">See how we work</a>
     </div>
   </section>
 
-  <!-- Resources -->
-  <section class="section" aria-labelledby="res-h">
+  <!-- Resources: editorial -->
+  <section class="sec" aria-labelledby="res-h">
     <div class="container-ns">
-      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
-        <div>
-          <p class="eyebrow">Resources</p>
-          <h2 id="res-h" class="mt-2">Practical guides for planning a project</h2>
-        </div>
-        <a href="/resources" class="btn btn-secondary self-start md:self-auto">All resources</a>
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div><p class="kicker">Resources</p><h2 id="res-h" class="mt-3 h-xl">Practical guides for planning a project</h2></div>
+        <a href="/resources" class="btn btn-line">All resources</a>
       </div>
-      <div class="mt-8 grid gap-4 md:grid-cols-3">
-        {articles.slice(0, 3).map((a) => (
-          <article class="card card-link flex flex-col">
-            <p class="text-xs font-bold uppercase tracking-wider text-[var(--color-brand-strong)]">{a.data.topic} · {a.data.readingMinutes} min read</p>
-            <h3 class="mt-2"><a class="stretched" href={articleUrl(a.id)}>{a.data.title}</a></h3>
-            <p class="mt-2 text-[0.9375rem]">{a.data.description}</p>
+      <div class="ed mt-10">
+        {articles.slice(0, 3).map((a, i) => (
+          <article class:list={['ed-item', i === 0 && 'ed-lead']}>
+            <p class="mono ed-meta">{a.data.topic} · {a.data.readingMinutes} min read</p>
+            <h3 class="ed-t"><a href={articleUrl(a.id)} class="ed-a">{a.data.title}</a></h3>
+            <p class="ed-d">{a.data.description}</p>
+            <span class="link-arrow text-sm mt-auto" aria-hidden="true">Read the guide <Icon name="arrow" size={16} /></span>
           </article>
         ))}
       </div>
@@ -219,10 +189,39 @@ const { solutions, industries, articles } = await getCatalog();
 </BaseLayout>
 
 <style>
-  .aud-card { display: grid; grid-template-columns: auto 1fr; gap: 1rem; background: #fff; border: 1px solid var(--color-line); border-radius: var(--radius-panel); padding: 1.5rem; box-shadow: 0 20px 40px -36px rgba(15,63,130,.6); }
-  .rot { display: inline-block; padding: .05em .5em; border-radius: .5em; background: #d7e8fc; color: var(--color-brand-deep); }
-  .ind-link { display: flex; align-items: center; gap: .625rem; min-height: 3rem; padding: .625rem .875rem; border-radius: .75rem; background: #fff; border: 1px solid var(--color-line); font-weight: 700; color: var(--color-heading); text-decoration: none; }
-  .ind-link :global(svg) { color: var(--color-brand-strong); }
-  .ind-link:hover { border-color: var(--color-brand); color: var(--color-brand-strong); }
-  .fw-num { display: inline-grid; place-items: center; width: 1.875rem; height: 1.875rem; border-radius: 50%; background: var(--color-pale); color: var(--color-brand-strong); font-weight: 800; font-size: .875rem; flex-shrink: 0; }
+  .eco-hero { background-color: #f7faff; }
+  .hero-goal .ui-select { font-size: .95rem; }
+  .intent-grid { display: grid; }
+  @media (min-width: 900px) { .intent-grid { grid-template-columns: 1fr 1fr; } }
+  .intent-p { padding: clamp(2.5rem, 2rem + 3vw, 4.5rem) 1.25rem; }
+  .container-half { max-width: 36rem; margin-inline: auto; }
+  @media (min-width: 900px) { .intent-biz .container-half { margin-right: 3rem; } .intent-ind .container-half { margin-left: 3rem; } }
+  .intent-biz { background: #eaf2fd; }
+  .intent-eg { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: 1.2rem; font-size: .72rem; }
+  .intent-eg li { padding: .25rem .5rem; border-radius: .3rem; border: 1px solid rgba(23,91,181,.25); background: rgba(255,255,255,.7); }
+  .intent-ind .intent-eg li { border-color: rgba(140,180,240,.3); background: rgba(255,255,255,.05); color: #dbe7f6; }
+  .unsure { display: grid; grid-template-columns: auto 1fr auto; gap: 1rem; align-items: center; margin-top: 1.5rem; padding: 1.1rem 1.3rem; border-radius: var(--radius-panel); border: 1px dashed var(--color-line-strong); text-decoration: none; color: var(--color-ink); transition: border-color .2s, background-color .2s; }
+  .unsure:hover { border-color: var(--color-brand); background: #f7faff; }
+  .unsure strong { display: block; color: var(--color-heading); }
+  .unsure > span:nth-child(2) > span { font-size: .9375rem; }
+  @media (max-width: 640px) { .unsure { grid-template-columns: auto 1fr; } .unsure .link-arrow { grid-column: 1 / -1; } }
+  .proof { display: grid; gap: 1rem; }
+  @media (min-width: 960px) { .proof { grid-template-columns: 1fr 1.3fr; } }
+  .proof-cs { display: flex; flex-direction: column; padding: 2rem; border-radius: var(--radius-panel); overflow: hidden; }
+  .proof-ex { padding: 2rem; border-radius: var(--radius-panel); border: 1px solid var(--color-line); background: #fff; display: flex; flex-direction: column; }
+  .proof-steps { display: grid; margin-top: 1rem; }
+  .proof-steps li { display: grid; grid-template-columns: 2.2rem 1fr auto; gap: .8rem; padding: .8rem 0; border-top: 1px solid var(--color-line); }
+  .proof-steps strong { color: var(--color-heading); } .proof-steps p { font-size: .9rem; margin-top: .1rem; }
+  .proof-w { font-size: .7rem; color: var(--color-muted); white-space: nowrap; }
+  .ed { display: grid; gap: 1rem; }
+  @media (min-width: 900px) { .ed { grid-template-columns: 1.4fr 1fr; grid-template-rows: auto auto; } .ed-lead { grid-row: span 2; } }
+  .ed-item { position: relative; display: flex; flex-direction: column; gap: .6rem; padding: 1.5rem; border-top: 2px solid var(--color-heading); transition: background-color .25s; }
+  .ed-item:hover { background: #f7faff; }
+  .ed-lead { padding: 2rem; background: linear-gradient(160deg, #eaf2fd, #fff); border-top-color: var(--color-brand-strong); min-height: 20rem; }
+  .ed-meta { font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--color-brand-strong); }
+  .ed-t { font-size: 1.3rem; line-height: 1.2; letter-spacing: -.015em; }
+  .ed-lead .ed-t { font-size: clamp(1.7rem, 1.3rem + 1.4vw, 2.4rem); }
+  .ed-a { color: var(--color-heading); text-decoration: none; }
+  .ed-a::after { content: ""; position: absolute; inset: 0; }
+  .ed-d { font-size: .9375rem; }
 </style>

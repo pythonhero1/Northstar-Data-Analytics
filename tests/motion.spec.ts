@@ -40,8 +40,8 @@ test('no JavaScript: all content shown, no dead controls', async ({ browser }) =
   await expect(page.locator('.sx-panel:visible')).toHaveCount(5);
   await expect(page.locator('[data-sx-list]')).toBeHidden();
   await expect(page.locator('.float-ctl:visible')).toHaveCount(0);
-  await expect(page.locator('.car-nav')).toBeHidden();
-  expect(await page.locator('[data-count]').first().innerText()).toBe('5');
+  await expect(page.locator('[data-eco-run]')).toBeHidden();
+  await expect(page.locator('[data-track-vp] .st-card')).toHaveCount(9);
   await ctx.close();
 });
 
@@ -58,15 +58,6 @@ test('pause control stops motion, reveals content and is remembered', async ({ p
   await expect(page.locator('html')).not.toHaveAttribute('data-motion', 'off');
 });
 
-test('hero scenarios change the story', async ({ page }) => {
-  await page.goto('/');
-  const hm = page.locator('[data-hero-motion]');
-  await hm.getByRole('button', { name: 'Client portal' }).click();
-  await page.waitForTimeout(4600);
-  await expect(hm.getByText('Assigned to Software · task created')).toBeVisible();
-  await expect(hm.getByText('New: Referral → Qualified')).toBeVisible();
-});
-
 test('service explorer: click and arrow keys', async ({ page }) => {
   await page.goto('/');
   const x = page.locator('[data-explorer]');
@@ -78,18 +69,7 @@ test('service explorer: click and arrow keys', async ({ page }) => {
   await expect(x.locator('#sx-p-cloud-support')).toBeVisible();
 });
 
-test('system builder: connections follow the chosen parts', async ({ page }) => {
-  await page.goto('/');
-  const b = page.locator('[data-builder]');
-  await expect(b.locator('[data-line]:visible')).toHaveCount(3);
-  await b.locator('[data-node="automation"]').click();
-  await expect(b.locator('[data-line]:visible')).toHaveCount(6);
-  for (const id of ['automation', 'crm', 'dashboard']) await b.locator(`[data-node="${id}"]`).click();
-  await expect(b.locator('[data-sb-empty]')).toBeVisible();
-  await expect(b.locator('[data-sb-cta]')).toHaveAttribute('href', /goal=web-ecommerce/);
-});
-
-test('service search, filter chips, carousel and workflow player', async ({ page }) => {
+test('service search, filter chips and solution track', async ({ page }) => {
   await page.goto('/services');
   await page.fill('#s-search', 'invoice');
   expect(await page.locator('[data-filter-item]:visible').count()).toBeGreaterThan(0);
@@ -104,14 +84,10 @@ test('service search, filter chips, carousel and workflow player', async ({ page
   await expect(page.locator('.fchip[aria-pressed="true"]')).toHaveCount(1);
 
   await page.goto('/');
-  const c = page.locator('[data-carousel]');
-  await c.locator('[data-next-slide]').click();
-  await expect.poll(() => c.locator('.carousel').evaluate((e) => e.scrollLeft)).toBeGreaterThan(100);
-
-  await page.goto('/solutions/invoice-processing');
-  await page.locator('[data-wf-run]').click();
-  await expect(page.locator('[data-wf-step].is-now')).toHaveCount(1, { timeout: 3000 });
-  await expect(page.locator('[data-wf-label]')).toHaveText('Run again', { timeout: 15000 });
+  const t = page.locator('[data-track]');
+  await t.scrollIntoViewIfNeeded();
+  await t.locator('[data-track-next]').click();
+  await expect(t.locator('[data-track-n]')).not.toHaveText('01');
 });
 
 test('article contents highlight the current section', async ({ page }) => {

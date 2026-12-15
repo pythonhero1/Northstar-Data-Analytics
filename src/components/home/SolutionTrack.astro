@@ -1,0 +1,109 @@
+---
+/**
+ * Solutions as a horizontal track. Native scroll-snap everywhere; on wide screens with
+ * motion allowed, GSAP pins the section and scroll moves the track sideways.
+ */
+import Icon from '../Icon.astro';
+import { solutionUrl, type Solution } from '../../lib/site';
+interface Props { solutions: Solution[] }
+const { solutions } = Astro.props;
+---
+<section class="st" aria-labelledby="st-h" data-track>
+  <div class="st-pin">
+    <div class="container-ns st-head">
+      <div>
+        <p class="kicker">Solutions</p>
+        <h2 id="st-h" class="mt-3 h-xl">Business problems, solved end to end</h2>
+      </div>
+      <div class="st-nav">
+        <span class="st-prog mono" aria-hidden="true"><span data-track-n>01</span> / {String(solutions.length).padStart(2, '0')}</span>
+        <button type="button" class="st-btn" data-track-prev aria-label="Previous solutions"><Icon name="prev" size={20} /></button>
+        <button type="button" class="st-btn" data-track-next aria-label="Next solutions"><Icon name="next" size={20} /></button>
+        <a href="/solutions" class="btn btn-line">All solutions</a>
+      </div>
+    </div>
+    <div class="st-viewport" data-track-vp>
+      <ol class="st-rail" data-track-rail>
+        {solutions.map((s, i) => (
+          <li class="st-card">
+            <div class="st-top">
+              <span class="index-n">{String(i + 1).padStart(2, '0')}</span>
+              <span class="st-steps mono">{s.data.workflow.length} steps · {s.data.workflow.filter((w) => w.human).length} human check{s.data.workflow.filter((w) => w.human).length === 1 ? '' : 's'}</span>
+            </div>
+            <h3 class="st-t"><a href={solutionUrl(s.id)} class="st-link">{s.data.title}</a></h3>
+            <p class="st-b">{s.data.summary}</p>
+            <ol class="st-flow" aria-label={`${s.data.title} workflow`}>
+              {s.data.workflow.map((w) => <li class:list={[w.human && 'is-human']}>{w.label}</li>)}
+            </ol>
+            <span class="st-more" aria-hidden="true">Watch the workflow run <Icon name="arrow" size={16} /></span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+<style>
+  .st { position: relative; padding-block: clamp(4rem, 3rem + 4vw, 6.5rem); overflow: hidden; background: #fff; }
+  .st-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1.2rem; }
+  .st-nav { display: flex; align-items: center; gap: .5rem; }
+  .st-prog { font-size: .8rem; color: var(--color-muted); margin-right: .4rem; }
+  .st-btn { width: 2.75rem; height: 2.75rem; display: grid; place-items: center; border-radius: .5rem; border: 1px solid var(--color-line-strong); background: #fff; color: var(--color-heading); cursor: pointer; transition: border-color .2s, transform .2s; }
+  .st-btn:hover { border-color: var(--color-brand); transform: translateY(-2px); }
+  .st-viewport { margin-top: 2.2rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-inline: max(1.25rem, calc((100vw - var(--container, 80rem)) / 2 + 1.5rem)); scroll-padding-inline: max(1.25rem, calc((100vw - var(--container, 80rem)) / 2 + 1.5rem)); }
+  .st-viewport::-webkit-scrollbar { display: none; }
+  .st.is-pinned .st-viewport { overflow: visible; }
+  .st-rail { display: flex; gap: 1rem; width: max-content; padding-bottom: .5rem; }
+  .st-card { position: relative; scroll-snap-align: start; width: min(84vw, 25rem); min-height: 22rem; display: flex; flex-direction: column; padding: 1.5rem; border-radius: var(--radius-panel); border: 1px solid var(--color-line); background: linear-gradient(170deg, #fff 60%, #f3f8ff); transition: border-color .25s, transform .4s var(--spring), box-shadow .3s; }
+  .st-card:nth-child(3n+2) { background: linear-gradient(170deg, #0c2147, #13306a); border-color: #13306a; color: #c9d8ee; }
+  .st-card:nth-child(3n+2) .st-t a { color: #fff; } .st-card:nth-child(3n+2) .index-n { color: #8ec5ff; }
+  .st-card:nth-child(3n+2) .st-flow li { background: rgba(255,255,255,.06); border-color: rgba(140,180,240,.25); color: #dbe7f6; }
+  .st-card:hover, .st-card:focus-within { transform: translateY(-6px); box-shadow: 0 30px 50px -36px rgba(13,42,90,.7); border-color: #9cc3f3; }
+  .st-top { display: flex; justify-content: space-between; align-items: baseline; }
+  .st-steps { font-size: .68rem; color: var(--color-muted); }
+  .st-card:nth-child(3n+2) .st-steps { color: #8aa6cc; }
+  .st-t { margin-top: 1.4rem; font-size: 1.45rem; line-height: 1.15; letter-spacing: -.02em; }
+  .st-link { color: var(--color-heading); text-decoration: none; }
+  .st-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+  .st-b { margin-top: .6rem; font-size: .9375rem; }
+  .st-flow { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: auto; padding-top: 1.2rem; counter-reset: f; }
+  .st-flow li { counter-increment: f; display: inline-flex; gap: .3rem; align-items: center; padding: .2rem .45rem; border-radius: .3rem; border: 1px solid var(--color-line); background: #fff; font: 600 .7rem var(--font-mono); color: var(--color-heading); }
+  .st-flow li::before { content: counter(f); color: var(--color-brand-strong); }
+  .st-flow li.is-human { border-color: #f3c86b; background: #fff8e8; color: #7a4600; }
+  .st-flow li.is-human::after { content: "person"; font-size: .58rem; text-transform: uppercase; opacity: .8; }
+  .st-more { display: inline-flex; align-items: center; gap: .3rem; margin-top: 1rem; font-weight: 700; font-size: .85rem; color: var(--color-brand-strong); }
+  .st-card:nth-child(3n+2) .st-more { color: #9fd0ff; }
+</style>
+<script>
+  import { scrollFx } from '../../scripts/gsap';
+  document.querySelectorAll<HTMLElement>('[data-track]').forEach((root) => {
+    const vp = root.querySelector<HTMLElement>('[data-track-vp]')!;
+    const rail = root.querySelector<HTMLElement>('[data-track-rail]')!;
+    const cards = Array.from(rail.children) as HTMLElement[];
+    const n = root.querySelector<HTMLElement>('[data-track-n]')!;
+    let pinned: { st: ScrollTrigger; max: number } | null = null;
+    const step = () => cards[0].getBoundingClientRect().width + 16;
+    const current = () => pinned ? Math.round((pinned.st.progress * pinned.max) / step()) : Math.round(vp.scrollLeft / step());
+    const show = () => (n.textContent = String(Math.min(cards.length, current() + 1)).padStart(2, '0'));
+    const move = (dir: number) => {
+      if (pinned) {
+        const target = Math.max(0, Math.min(cards.length - 1, current() + dir)) * step();
+        const { start, end } = pinned.st;
+        window.scrollTo({ top: start + (end - start) * Math.min(1, target / pinned.max), behavior: 'smooth' });
+      } else vp.scrollBy({ left: dir * step(), behavior: 'smooth' });
+    };
+    root.querySelector('[data-track-prev]')!.addEventListener('click', () => move(-1));
+    root.querySelector('[data-track-next]')!.addEventListener('click', () => move(1));
+    vp.addEventListener('scroll', show, { passive: true });
+    scrollFx((gsap, ScrollTrigger) => {
+      const mm = gsap.matchMedia();
+      mm.add('(min-width: 1024px)', () => {
+        const max = () => Math.max(0, rail.scrollWidth - vp.clientWidth + parseFloat(getComputedStyle(vp).paddingLeft));
+        root.classList.add('is-pinned');
+        const tw = gsap.to(rail, { x: () => -max(), ease: 'none', scrollTrigger: { trigger: root, start: 'top top', end: () => '+=' + max(), pin: true, scrub: 0.6, invalidateOnRefresh: true, onUpdate: show } });
+        pinned = { st: tw.scrollTrigger!, max: max() };
+        ScrollTrigger.addEventListener('refresh', () => pinned && (pinned.max = max()));
+        return () => { root.classList.remove('is-pinned'); pinned = null; };
+      });
+    });
+  });
+</script>

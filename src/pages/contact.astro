@@ -1,7 +1,5 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import HeroBackdrop from '../components/HeroBackdrop.astro';
-import SplitHeading from '../components/SplitHeading.astro';
 import Icon from '../components/Icon.astro';
 import { getCatalog, GOALS, COMPANY, ENQUIRY_ENDPOINT } from '../lib/site';
 
@@ -12,13 +10,12 @@ const LIVE = Boolean(ENQUIRY_ENDPOINT) && import.meta.env.PUBLIC_DATA_HANDLING_A
 const config = { endpoint: LIVE ? ENQUIRY_ENDPOINT : '', serviceCategory, serviceIds: services.map((s) => s.id) };
 ---
 <BaseLayout title="Discuss Your Project" description="Tell Northstar Data Analytics about your website, software, automation or analytics project. For businesses and individuals; company name optional." crumbs={[{ label: 'Discuss Your Project', href: '/contact' }]}>
-  <section class="has-bd bg-[linear-gradient(180deg,#eef5fe_0%,#ffffff_100%)]">
-    <HeroBackdrop />
+  <section class="ct pat-iso">
     <div class="container-ns py-10 md:py-14 grid gap-10 lg:grid-cols-[1.5fr_1fr]">
       <div>
-        <p class="eyebrow">Discuss your project</p>
-        <SplitHeading class="mt-2" text="Tell us what you want to achieve" />
-        <p class="lede mt-3">Two short steps. Choose a goal, then share a few details. Businesses and individuals use the same form, and a company name is optional.</p>
+        <p class="kicker">Discuss your project</p>
+        <h1 class="mt-4 h-xl">Tell us what you want to achieve</h1>
+        <p class="mt-4 text-[1.0625rem] max-w-2xl">Two short steps. Choose a goal, then share a few details. Businesses and individuals use the same form, and a company name is optional.</p>
 
         {!LIVE && (
           <div class="mt-6 rounded-xl border-2 border-[#e7b45c] bg-[#fffaf0] p-4 flex gap-3" role="note" data-preview-banner>
@@ -137,7 +134,25 @@ const config = { endpoint: LIVE ? ENQUIRY_ENDPOINT : '', serviceCategory, servic
         <noscript><p class="mt-4 card">This form needs JavaScript to check your details. {COMPANY.email ? <>You can also email <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>.</> : 'Please enable JavaScript to continue.'}</p></noscript>
       </div>
 
-      <aside class="grid gap-4 content-start" aria-label="About your enquiry">
+      <aside class="ct-side" aria-label="About your enquiry">
+        <figure class="ct-ticket" data-ticket aria-labelledby="tk-h">
+          <div class="ct-tk-top">
+            <p id="tk-h" class="mono">Your enquiry · draft</p>
+            <span class="ct-tk-state mono" data-tk-state>Not started</span>
+          </div>
+          <dl class="ct-tk-rows">
+            <div><dt>For</dt><dd data-tk="audience">—</dd></div>
+            <div><dt>Goal</dt><dd data-tk="goal">—</dd></div>
+            <div><dt>Service</dt><dd data-tk="service">Not sure yet</dd></div>
+            <div><dt>Timeline</dt><dd data-tk="timeline">Not sure</dd></div>
+            <div><dt>Brief</dt><dd data-tk="message">—</dd></div>
+          </dl>
+          <div class="ct-tk-meter" aria-hidden="true"><span data-tk-meter></span></div>
+          <p class="ct-tk-foot mono" data-tk-foot>Fill in the form. This summary updates as you go.</p>
+          <div class="ct-route" aria-hidden="true">
+            <span class="is-on">You</span><i></i><span>Read</span><i></i><span>Reply</span><i></i><span>Call</span><i></i><span>Scope</span>
+          </div>
+        </figure>
         <div class="card">
           <h2 class="!text-[1.125rem]">What happens next</h2>
           <ol class="mt-3 grid gap-3 text-[0.9375rem]">
@@ -163,6 +178,30 @@ const config = { endpoint: LIVE ? ENQUIRY_ENDPOINT : '', serviceCategory, servic
 </BaseLayout>
 
 <style>
+  .ct { background-color: #f6f9fe; border-bottom: 1px solid var(--color-line); }
+  .ct-side { display: grid; gap: 1rem; align-content: start; }
+  @media (min-width: 64rem) { .ct-side { position: sticky; top: 6.5rem; align-self: start; } }
+  .ct-ticket { position: relative; padding: 1.2rem 1.2rem 1rem; border-radius: var(--radius-panel); background: #081630; color: #c9d8ee; box-shadow: 0 40px 60px -40px rgba(8,22,48,.8); overflow: hidden; }
+  .ct-ticket::after { content: ""; position: absolute; left: 0; right: 0; top: 3.2rem; border-top: 2px dashed rgba(140,180,240,.25); }
+  .ct-tk-top { display: flex; justify-content: space-between; align-items: center; padding-bottom: 1rem; }
+  .ct-tk-top p { font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; color: #8ec5ff; }
+  .ct-tk-state { font-size: .68rem; padding: .15rem .5rem; border-radius: .3rem; background: rgba(255,255,255,.08); color: #b8cae4; transition: background-color .3s, color .3s; }
+  .ct-tk-state[data-s="ready"] { background: #1a9b5f; color: #fff; }
+  .ct-tk-state[data-s="going"] { background: #f0b54a; color: #3b2400; }
+  .ct-tk-rows { margin-top: .8rem; display: grid; }
+  .ct-tk-rows div { display: grid; grid-template-columns: 5rem 1fr; gap: .6rem; padding: .5rem 0; border-bottom: 1px solid rgba(140,180,240,.14); font-size: .85rem; }
+  .ct-tk-rows dt { font: 600 .7rem var(--font-mono); text-transform: uppercase; color: #7f9cc4; padding-top: .15rem; }
+  .ct-tk-rows dd { color: #fff; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+  .ct-tk-rows dd.is-new { animation: tk-flash .7s ease-out; }
+  @keyframes tk-flash { from { color: #8ec5ff; transform: translateX(4px); } }
+  .ct-tk-meter { margin-top: 1rem; height: 5px; border-radius: 5px; background: rgba(255,255,255,.1); overflow: hidden; }
+  .ct-tk-meter span { display: block; height: 100%; width: var(--p, 0%); background: linear-gradient(90deg, #3a91f2, #36c9ab); transition: width .5s cubic-bezier(.16,1,.3,1); }
+  .ct-tk-foot { margin-top: .6rem; font-size: .7rem; color: #8aa6cc; }
+  .ct-route { margin-top: 1rem; display: flex; align-items: center; gap: .3rem; font: 600 .62rem var(--font-mono); text-transform: uppercase; color: #6f8bb3; }
+  .ct-route i { flex: 1; height: 1px; background: repeating-linear-gradient(90deg, #3d5f92 0 4px, transparent 4px 8px); }
+  .ct-route span.is-on { color: #36c9ab; }
+  @media (prefers-reduced-motion: reduce) { .ct-tk-rows dd.is-new { animation: none; } }
+  :global(html[data-motion="off"]) .ct-tk-rows dd.is-new { animation: none; }
   .steps { display: flex; gap: .5rem; }
   .steps li { display: flex; align-items: center; gap: .5rem; font-size: .875rem; font-weight: 700; color: var(--color-muted); padding: .375rem .75rem .375rem .375rem; border-radius: 999px; background: #fff; border: 1px solid var(--color-line); }
   .steps li span { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--color-pale); color: var(--color-brand-strong); font-size: .75rem; }
@@ -220,6 +259,10 @@ const config = { endpoint: LIVE ? ENQUIRY_ENDPOINT : '', serviceCategory, servic
     if (svc && cfg.serviceIds.includes(svc)) (form.elements.namedItem('service') as HTMLSelectElement).value = svc;
     setRadio('audience', params.get('audience'));
     setRadio('goal', params.get('goal') || (svc ? cfg.serviceCategory[svc] : null));
+    // A brief from the system configurator prefills the message; it stays fully editable.
+    const brief = params.get('brief');
+    const msg = form.elements.namedItem('message') as HTMLTextAreaElement;
+    if (brief && !msg.value) msg.value = brief.slice(0, 1500) + '\n\nAnything else we should know:\n';
 
     const orgLabel = form.querySelector<HTMLElement>('[data-org-label]')!;
     const orgHint = form.querySelector<HTMLElement>('[data-org-hint]')!;
@@ -351,5 +394,47 @@ const config = { endpoint: LIVE ? ENQUIRY_ENDPOINT : '', serviceCategory, servic
       }
     }
     form.addEventListener('submit', (e) => { e.preventDefault(); if (!submitBtn.disabled) submit(); });
+  }
+</script>
+<script>
+  // Live enquiry summary. Reads the form; never sends anything.
+  const form = document.querySelector<HTMLFormElement>('[data-enquiry-form]');
+  const tk = document.querySelector<HTMLElement>('[data-ticket]');
+  if (form && tk) {
+    const out = (k: string) => tk.querySelector<HTMLElement>(`[data-tk="${k}"]`)!;
+    const state = tk.querySelector<HTMLElement>('[data-tk-state]')!;
+    const meter = tk.querySelector<HTMLElement>('[data-tk-meter]')!;
+    const foot = tk.querySelector<HTMLElement>('[data-tk-foot]')!;
+    const route = Array.from(tk.querySelectorAll<HTMLElement>('.ct-route span'));
+    const labelOf = (name: string) => {
+      const r = form.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`);
+      return r ? (r.closest('label')?.querySelector('strong')?.textContent || r.value) : '';
+    };
+    const selText = (id: string) => { const s = form.querySelector<HTMLSelectElement>(id)!; return s.value ? s.selectedOptions[0].text : ''; };
+    const set = (k: string, v: string) => { const el = out(k); if (el.textContent !== v) { el.textContent = v; el.classList.remove('is-new'); void el.offsetWidth; el.classList.add('is-new'); } };
+    const sync = () => {
+      const aud = labelOf('audience'), goal = labelOf('goal');
+      const msg = (form.querySelector<HTMLTextAreaElement>('#f-message')!.value || '').trim();
+      const words = msg ? msg.split(/\s+/).length : 0;
+      const name = !!form.querySelector<HTMLInputElement>('#f-name')!.value.trim();
+      const email = /.+@.+\..+/.test(form.querySelector<HTMLInputElement>('#f-email')!.value);
+      const consent = form.querySelector<HTMLInputElement>('#consent')!.checked;
+      set('audience', aud || '—');
+      set('goal', goal || '—');
+      set('service', selText('#f-service') || 'Not sure yet');
+      set('timeline', selText('#f-timeline') || 'Not sure');
+      set('message', words ? `${words} word${words === 1 ? '' : 's'}` : '—');
+      const parts = [!!aud, !!goal, name, email, words >= 5, consent];
+      const done = parts.filter(Boolean).length;
+      meter.style.setProperty('--p', `${(done / parts.length) * 100}%`);
+      const s = done === parts.length ? 'ready' : done ? 'going' : '';
+      state.dataset.s = s;
+      state.textContent = s === 'ready' ? 'Ready to send' : s ? 'In progress' : 'Not started';
+      foot.textContent = s === 'ready' ? 'Everything we need for a first reply.' : `${parts.length - done} required item${parts.length - done === 1 ? '' : 's'} left.`;
+      route.forEach((r, i) => r.classList.toggle('is-on', i === 0 || (s === 'ready' && i === 1)));
+    };
+    form.addEventListener('input', sync);
+    form.addEventListener('change', sync);
+    setTimeout(sync, 0);
   }
 </script>
