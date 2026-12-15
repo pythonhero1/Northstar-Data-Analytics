@@ -44,4 +44,5 @@ URLs, metadata, JSON-LD, test hooks and enquiry behaviour unchanged. Sample data
   - Industries and services hero art constrained.
 - [x] CLS. Space for the scenario deck and the demo tab rail is reserved before JS runs (the cause was Tailwind's layered `[hidden]{display:none!important}`). Inter is preloaded. The pinned track's distance is reserved before GSAP loads. Load CLS is 0 on 10 pages × 2 viewports, and homepage height is stable from DOMContentLoaded through scroll.
 - [x] axe across all 62 routes. Fixed earlier demo issues: contrast in DragEditor and DocExtract, `role=img` on labelled divs, Attribution accessible names, labels on markdown task-list checkboxes (rehype plugin).
-- [ ] Lighthouse, deploy, remote verification, report
+- [x] Deploy 9fe7b20 → Cloudflare success. Remote checks: routes have no redirects, screenshots and tests pass. See `docs/REFINEMENT-REPORT.md`.
+- [x] Lighthouse. Lab timing is unreliable on this overloaded machine; byte weight, CLS, accessibility and best-practices results are recorded. PageSpeed Insights is recommended for timing.

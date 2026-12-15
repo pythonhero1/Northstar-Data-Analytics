@@ -13,7 +13,7 @@ const products = [
       {products.map((p) => (
         <article class="sf-card" data-p={p.id}>
           <div class="sf-img" style={`--t:${p.tone}`} aria-hidden="true"><span></span></div>
-          <h4>{p.name}</h4>
+          <p class="sf-name">{p.name}</p>
           <p class="mono text-sm">£{p.price}</p>
           <label class="ui-sr" for={`sf-v-${p.id}`}>{p.name} option</label>
           <select id={`sf-v-${p.id}`} class="ui-select mt-1" data-v>{p.variants.map((v) => <option>{v}</option>)}</select>
@@ -35,7 +35,7 @@ const products = [
   @media (min-width: 800px) { .sf { grid-template-columns: 1fr 16rem; } }
   .sf-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
   @media (min-width: 1100px) { .sf-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-  .sf-card h4 { font-size: .85rem; margin-top: .5rem; }
+  .sf-card .sf-name { font-size: .85rem; margin-top: .5rem; font-weight: 700; color: var(--color-heading); line-height: 1.25; }
   .sf-img { aspect-ratio: 1; border-radius: .45rem; background: linear-gradient(160deg, color-mix(in srgb, var(--t) 40%, #fff), var(--t)); display: grid; place-items: center; overflow: hidden; }
   .sf-img span { width: 45%; aspect-ratio: 1; border-radius: 30% 30% 12% 12%; background: color-mix(in srgb, var(--t) 70%, #000 10%); box-shadow: 0 18px 20px -12px rgba(0,0,0,.45); transition: transform .4s var(--spring); }
   .sf-card:hover .sf-img span { transform: translateY(-4px) rotate(-3deg); }

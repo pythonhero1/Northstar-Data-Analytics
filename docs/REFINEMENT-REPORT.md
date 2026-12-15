@@ -102,9 +102,27 @@ Result: 62 of 62 clean.
 
 - `astro check`: 0 errors, 0 warnings.
 - `scripts/verify-site.mjs`: 62 routes, about 11,380 internal links, preview mode. All checks pass.
-- Playwright suite: see the handoff for the final count.
+- **Playwright, local:** 44/47. The 3 failures were 60 s timeouts while other projects held the machine's load average at about 500. The same pages pass when re-checked alone, and pass in the deployed run.
+- **Playwright, deployed site:** 44/47. The 3 failures are the enquiry-delivery tests, which need the local mock endpoint (`ECONNREFUSED :4399`). They passed in the local run.
+- **Deployed routes:** all 61 routes plus the 404 return 200 with no redirect; `/nope` returns 404. The page carries `noindex, nofollow`.
+- **Deployed screenshot sweep (124 shots, `qa-screenshots/deployed-phase2`):** no script errors and no horizontal overflow. 10 shots had elements still waiting to reveal after a fast scroll. All of them reveal on a re-check with normal scrolling.
 - New tests: hero fits the first screen at three sizes; demonstration project tabs and arrow keys; no-JS shows all demo panels.
 
 ## Lighthouse
 
-See the handoff. Audits ran against the deployed site on desktop and mobile presets.
+Lighthouse 12.8.2 ran on the deployed site: home on desktop and mobile, and the Shopify service page on mobile.
+
+Machine-independent results:
+
+| Page | Transfer | JS | Requests | CLS | Accessibility | Best practices | SEO |
+|---|---|---|---|---|---|---|---|
+| Home | 240 KB | 66 KB | 23 | 0.000 | 100 | 100 | 63* |
+| Shopify service | 143 KB | 8 KB | 11 | 0.000 | 99 → fixed | 100 | 63* |
+
+\* SEO fails only `is-crawlable`, because the preview build is deliberately `noindex` until the production domain is supplied.
+
+The LCP element is the h1 text on both pages (no image), and Inter is preloaded.
+
+The timing metrics from this machine are not representative. Other projects kept the load average at 300–560, so Lighthouse recorded 18 s of main-thread work for a page with 8 KB of JS, and its performance scores came out at 26–51. Google's PageSpeed Insights API, which runs on Google's hardware, refused keyless requests (HTTP 429). For representative performance scores, run PageSpeed Insights in a browser (pagespeed.web.dev) on the preview URL, or provide an API key.
+
+The accessibility point lost on the service page was `heading-order` (Storefront product names were h4 directly under an h2). It is fixed.
