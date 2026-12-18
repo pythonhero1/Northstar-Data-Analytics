@@ -1,0 +1,42 @@
+---
+/**
+ * Two rows of service chips drifting in opposite directions (Rankingfy layout pattern).
+ * The first copy of each row is the accessible list; the duplicate that makes the loop
+ * seamless is hidden from assistive tech and keyboard. Static and wrapped without motion.
+ */
+import Glyph from '../art/Glyph.astro';
+import Icon from '../Icon.astro';
+import { getCatalog, serviceUrl } from '../../lib/site';
+const { services } = await getCatalog();
+const half = Math.ceil(services.length / 2);
+const rows = [services.slice(0, half), services.slice(half)];
+---
+<section class="smq" aria-label="All services">
+  {rows.map((row, r) => (
+    <div class:list={['smq-row', r === 1 && 'smq-rev']}>
+      <ul class="smq-track">
+        {row.map((s) => <li><a href={serviceUrl(s)} class="smq-chip"><Glyph kind={s.data.category.id} size={18} />{s.data.title}</a></li>)}
+      </ul>
+      <ul class="smq-track smq-dup" aria-hidden="true">
+        {row.map((s) => <li><a href={serviceUrl(s)} class="smq-chip" tabindex="-1"><Glyph kind={s.data.category.id} size={18} />{s.data.title}</a></li>)}
+      </ul>
+    </div>
+  ))}
+  <div class="container-ns"><a href="/services" class="smq-all">Browse all {services.length} services <Icon name="arrow" size={16} /></a></div>
+</section>
+
+<style>
+  .smq { padding-block: .5rem 1rem; overflow: hidden; }
+  .smq-row { display: flex; width: max-content; gap: .6rem; padding-block: .3rem; animation: smq 70s linear infinite; mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+  .smq-rev { animation-direction: reverse; animation-duration: 80s; }
+  .smq:hover .smq-row, .smq:focus-within .smq-row { animation-play-state: paused; }
+  .smq-track { display: flex; gap: .6rem; }
+  .smq-chip { display: inline-flex; align-items: center; gap: .5rem; padding: .45rem .95rem .45rem .55rem; border-radius: 999px; background: #fff; border: 1px solid rgba(25,37,58,.08); box-shadow: 0 8px 20px -16px rgba(25,37,58,.45); color: var(--ink-r); font-size: .88rem; font-weight: 600; text-decoration: none; white-space: nowrap; transition: background-color .2s, color .2s, border-color .2s; }
+  .smq-chip:hover { background: var(--sky); color: var(--color-brand-strong); border-color: rgba(23,91,181,.25); }
+  .smq-all { display: inline-flex; align-items: center; gap: .35rem; margin-top: .9rem; font-size: .88rem; font-weight: 700; color: var(--color-brand-strong); text-decoration: none; }
+  .smq-all:hover { text-decoration: underline; }
+  @keyframes smq { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .smq-row { width: auto; max-width: calc(var(--wrap) + 3rem); margin-inline: auto; padding-inline: 1.5rem; overflow-x: auto; scrollbar-width: thin; mask-image: none; animation: none; } .smq-dup { display: none; } }
+  :global(html[data-motion="off"]) .smq-row { width: auto; max-width: calc(var(--wrap) + 3rem); margin-inline: auto; padding-inline: 1.5rem; overflow-x: auto; scrollbar-width: thin; mask-image: none; animation: none; }
+  :global(html[data-motion="off"]) .smq-dup { display: none; }
+  </style>

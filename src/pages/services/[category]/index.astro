@@ -28,7 +28,7 @@ const others = categories.filter((c) => c.id !== cat.id);
   schema={[{ '@context': 'https://schema.org', '@type': 'ItemList', name: `${d.title} services`, itemListElement: services.map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: s.data.title })) }]}
 >
   <section class="cat-hero env-studio" aria-labelledby="cat-h">
-    <div class="container-ns grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] items-center pt-8 md:pt-12 pb-8 hero-in">
+    <div class="container-ns ph-grid wide-art hero-in">
       <div class="min-w-0">
         <p class="cat-k"><Glyph kind={cat.id} size={30} /><span class="kicker no-line">{d.outcome}</span></p>
         <h1 id="cat-h" class="mt-4 h-xl">{d.headline}</h1>
@@ -38,7 +38,7 @@ const others = categories.filter((c) => c.id !== cat.id);
           <a href={enquiryUrl({ goal: cat.id })} class="btn btn-line">Discuss a {d.navTitle} project</a>
         </div>
       </div>
-      <CategoryScene cat={cat.id} services={services.map((s) => ({ id: s.id, title: s.data.title, href: serviceUrl(s) }))} label={`${d.title}: ${services.length} services connected to one core. Illustrative.`} />
+      <div class="ph-art art-card"><CategoryScene cat={cat.id} services={services.map((s) => ({ id: s.id, title: s.data.title, href: serviceUrl(s) }))} label={`${d.title}: ${services.length} services connected to one core. Illustrative.`} /></div>
     </div>
   </section>
 

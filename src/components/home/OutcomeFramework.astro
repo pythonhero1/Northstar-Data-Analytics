@@ -32,15 +32,17 @@ const outcomes = [
   },
 ].map((o) => ({ ...o, services: servicesIn(o.id).slice(0, 4) }));
 ---
-<section id="framework" class="sec env-blueprint" aria-labelledby="framework-h">
+<section id="framework" class="sec" aria-labelledby="framework-h">
   <div class="container-ns">
-    <div class="max-w-3xl">
-      <p class="eyebrow">How it fits together</p>
-      <h2 id="framework-h" class="mt-2 h-xl">From your website to your operations</h2>
-      <p class="lede mt-3">Choose an outcome to see how Northstar's websites, software, automation and analytics connect. Each one is a starting point, and most projects touch more than one.</p>
+    <div class="sec-head split">
+      <div>
+        <p class="kicker">How it fits together</p>
+        <h2 id="framework-h" class="h-xl">From your website <span class="text-grad">to your operations</span></h2>
+      </div>
+      <p class="sh-aside">Choose an outcome to see how Northstar's websites, software, automation and analytics connect. Each one is a starting point, and most projects touch more than one.</p>
     </div>
 
-    <div class="fw mt-10" data-framework>
+    <div class="fw" data-framework>
       <div class="fw-map">
         <svg class="fw-svg" viewBox="0 0 600 460" preserveAspectRatio="none" aria-hidden="true" focusable="false">
           <defs>
@@ -126,10 +128,10 @@ const outcomes = [
 <style>
   .fw { display: grid; gap: 1.5rem; }
   @media (min-width: 1024px) { .fw { grid-template-columns: 1.15fr 1fr; align-items: stretch; } }
-  .fw-map { position: relative; }
+  .fw-map { position: relative; border-radius: 2rem; padding: 1.25rem; background: radial-gradient(80% 70% at 50% 30%, #fff, #eef4fc); border: 1px solid rgba(25,37,58,.07); box-shadow: 0 1px 0 #fff inset, 0 40px 80px -40px rgba(25,37,58,.35); }
   .fw-svg, .fw-hub { display: none; }
   .fw-nodes { display: grid; gap: .625rem; }
-  .fw-node { display: flex; width: 100%; align-items: center; gap: .875rem; padding: .875rem 1rem; border-radius: 1rem; border: 2px solid var(--color-line); background: #fff; cursor: pointer; text-align: left; transition: border-color .15s, box-shadow .15s, transform .15s; }
+  .fw-node { display: flex; width: 100%; align-items: center; gap: .875rem; padding: .875rem 1rem; border-radius: 1.25rem; border: 1px solid rgba(25,37,58,.1); background: #fff; box-shadow: 0 12px 26px -20px rgba(25,37,58,.5); cursor: pointer; text-align: left; transition: border-color .15s, box-shadow .15s, transform .15s; }
   .fw-node:hover, .fw-node.is-preview { border-color: #9cc3f3; }
   .fw-node[aria-pressed="true"] { border-color: var(--color-brand-strong); box-shadow: 0 14px 30px -20px rgba(23, 91, 181, .7); }
   .fw-ic { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: .75rem; background: var(--color-pale); color: var(--color-brand-strong); flex-shrink: 0; }
@@ -171,7 +173,7 @@ const outcomes = [
   @keyframes fw-swap { from { opacity: 0; transform: translateX(34px); } }
   @keyframes fw-pulse { 50% { transform: scale(1.1); } }
   @keyframes fw-ring { from { box-shadow: 0 0 0 0 rgba(255,255,255,.7); } to { box-shadow: 0 0 0 16px rgba(255,255,255,0); } }
-  .fw-panel { background: #fff; border: 1px solid var(--color-line); border-radius: var(--radius-panel); padding: 1.75rem; box-shadow: 0 30px 60px -45px rgba(15, 63, 130, .6); }
+  .fw-panel { background: #fff; border: 1px solid rgba(25,37,58,.08); border-radius: 2rem; padding: clamp(1.5rem, 1rem + 1vw, 2.25rem); box-shadow: 0 30px 60px -45px rgba(15, 63, 130, .6); }
   .fw-events { display: grid; gap: .625rem; }
   .fw-events li { display: flex; gap: .75rem; align-items: flex-start; padding: .625rem .75rem; border-radius: .75rem; background: var(--color-panel); border: 1px solid var(--color-line); animation: ns-in .45s ease-out both; animation-delay: var(--d); }
   .fw-step { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--color-pale); color: var(--color-brand-strong); font-weight: 800; font-size: .8125rem; flex-shrink: 0; }

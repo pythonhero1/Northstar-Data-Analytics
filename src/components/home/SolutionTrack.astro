@@ -13,7 +13,7 @@ const { solutions } = Astro.props;
     <div class="container-ns st-head">
       <div>
         <p class="kicker">Solutions</p>
-        <h2 id="st-h" class="mt-3 h-xl">Business problems, solved end to end</h2>
+        <h2 id="st-h" class="h-xl">Business problems, <span class="text-grad">solved end to end</span></h2>
       </div>
       <div class="st-nav">
         <span class="st-prog mono" aria-hidden="true"><span data-track-n>01</span> / {String(solutions.length).padStart(2, '0')}</span>
@@ -43,21 +43,21 @@ const { solutions } = Astro.props;
   </div>
 </section>
 <style>
-  .st { position: relative; padding-block: clamp(4rem, 3rem + 4vw, 6.5rem); overflow: hidden; background: #fff; }
+  .st { position: relative; padding-block: clamp(4rem, 3rem + 4vw, 6.5rem); overflow: hidden; background: transparent; }
   .st-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1.2rem; }
   .st-nav { display: flex; align-items: center; gap: .5rem; }
   .st-prog { font-size: .8rem; color: var(--color-muted); margin-right: .4rem; }
-  .st-btn { width: 2.75rem; height: 2.75rem; display: grid; place-items: center; border-radius: .5rem; border: 1px solid var(--color-line-strong); background: #fff; color: var(--color-heading); cursor: pointer; transition: border-color .2s, transform .2s; }
+  .st-btn { width: 2.75rem; height: 2.75rem; display: grid; place-items: center; border-radius: 999px; border: 1px solid rgba(25,37,58,.14); background: #fff; box-shadow: 0 8px 18px -12px rgba(25,37,58,.4); color: var(--color-heading); cursor: pointer; transition: border-color .2s, transform .2s; }
   .st-btn:hover { border-color: var(--color-brand); transform: translateY(-2px); }
   .st-viewport { margin-top: 2.2rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-inline: max(1.25rem, calc((100vw - var(--container, 80rem)) / 2 + 1.5rem)); scroll-padding-inline: max(1.25rem, calc((100vw - var(--container, 80rem)) / 2 + 1.5rem)); }
   .st-viewport::-webkit-scrollbar { display: none; }
   .st.is-pinned .st-viewport { overflow: visible; }
   .st-rail { display: flex; gap: 1rem; width: max-content; padding-bottom: .5rem; }
-  .st-card { position: relative; scroll-snap-align: start; width: min(84vw, 25rem); min-height: 22rem; display: flex; flex-direction: column; padding: 1.5rem; border-radius: var(--radius-panel); border: 1px solid var(--color-line); background: linear-gradient(170deg, #fff 60%, #f3f8ff); transition: border-color .25s, transform .4s var(--spring), box-shadow .3s; }
-  .st-card:nth-child(3n+2) { background: linear-gradient(170deg, #0c2147, #13306a); border-color: #13306a; color: #c9d8ee; }
+  .st-card { position: relative; scroll-snap-align: start; width: min(84vw, 25rem); min-height: 21rem; display: flex; flex-direction: column; padding: 1.75rem; border-radius: 2rem; border: 1px solid rgba(25,37,58,.08); background: #fff; box-shadow: 0 1px 0 #fff inset, 0 30px 60px -45px rgba(25,37,58,.5); transition: border-color .25s, transform .4s var(--spring), box-shadow .3s; }
+  .st-card:nth-child(3n+2) { background: radial-gradient(120% 90% at 100% 0%, #1b2f57 0%, #0a1324 60%); border-color: rgba(255,255,255,.08); color: #c9d8ee; }
   .st-card:nth-child(3n+2) .st-t a { color: #fff; } .st-card:nth-child(3n+2) .index-n { color: #8ec5ff; }
   .st-card:nth-child(3n+2) .st-flow li { background: rgba(255,255,255,.06); border-color: rgba(140,180,240,.25); color: #dbe7f6; }
-  .st-card:hover, .st-card:focus-within { transform: translateY(-6px); box-shadow: 0 30px 50px -36px rgba(13,42,90,.7); border-color: #9cc3f3; }
+  .st-card:hover, .st-card:focus-within { transform: translateY(-6px); box-shadow: 0 40px 70px -40px rgba(23,91,181,.45); border-color: rgba(23,91,181,.25); }
   .st-top { display: flex; justify-content: space-between; align-items: baseline; }
   .st-steps { font-size: .68rem; color: var(--color-muted); }
   .st-card:nth-child(3n+2) .st-steps { color: #8aa6cc; }
@@ -66,7 +66,7 @@ const { solutions } = Astro.props;
   .st-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
   .st-b { margin-top: .6rem; font-size: .9375rem; }
   .st-flow { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: auto; padding-top: 1.2rem; counter-reset: f; }
-  .st-flow li { counter-increment: f; display: inline-flex; gap: .3rem; align-items: center; padding: .2rem .45rem; border-radius: .3rem; border: 1px solid var(--color-line); background: #fff; font: 600 .7rem var(--font-mono); color: var(--color-heading); }
+  .st-flow li { counter-increment: f; display: inline-flex; gap: .3rem; align-items: center; padding: .25rem .6rem; border-radius: 999px; border: 1px solid var(--color-line); background: #fff; font: 600 .7rem var(--font-mono); color: var(--color-heading); }
   .st-flow li::before { content: counter(f); color: var(--color-brand-strong); }
   .st-flow li.is-human { border-color: #f3c86b; background: #fff8e8; color: #7a4600; }
   .st-flow li.is-human::after { content: "person"; font-size: .58rem; text-transform: uppercase; opacity: .8; }

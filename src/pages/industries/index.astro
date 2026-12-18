@@ -8,15 +8,14 @@ const { industries, pick, solutionMap } = await getCatalog();
 ---
 <BaseLayout title="Industries" description="Sector workflows, integrations and measures for e-commerce, SaaS, professional services, property, education and field services." crumbs={[{ label: 'Industries', href: '/industries' }]}>
   <section class="ix-hero env-studio" aria-labelledby="ix-h">
-    <div class="container-ns">
-      <div class="ix-head">
-        <div>
-          <p class="kicker">Industries · {industries.length} environments</p>
-          <h1 id="ix-h" class="mt-4 h-xl">Built around how your sector actually works</h1>
-        </div>
-        <p class="ix-lede">Industry pages describe recognizable workflows, common integrations and the measures teams in that sector care about. They are a starting point for discovery, not a template we force onto your business.</p>
+    <div class="container-ns ph-grid">
+      <div class="min-w-0">
+        <p class="kicker">Industries · {industries.length} environments</p>
+        <h1 id="ix-h" class="mt-4 h-xl">Built around how your sector <span class="text-grad">actually works</span></h1>
+        <p class="lede mt-4">Industry pages describe recognizable workflows, common integrations and the measures teams in that sector care about. They are a starting point for discovery, not a template we force onto your business.</p>
+        <div class="mt-7 flex flex-wrap gap-2"><a href="#ind-list" class="btn btn-primary">Compare sectors</a><a href="/contact" class="btn btn-line">Discuss Your Project</a></div>
       </div>
-      <div class="ix-map">
+      <div class="ph-art art-card ix-map">
         <IndustryMap industries={industries} />
       </div>
     </div>
@@ -83,10 +82,7 @@ const { industries, pick, solutionMap } = await getCatalog();
 </BaseLayout>
 <style>
   .ix-hero { padding-block: clamp(2.5rem, 2rem + 3vw, 4.5rem) 1rem; border-bottom: 1px solid var(--color-line); }
-  .ix-map { max-width: 62rem; margin: clamp(2rem, 1rem + 3vw, 3.5rem) auto 0; }
-  .ix-head { display: grid; gap: 1.2rem 3rem; align-items: end; }
-  @media (min-width: 64rem) { .ix-head { grid-template-columns: 1.2fr 1fr; } }
-  .ix-lede { font-size: 1.0625rem; }
+  
   .ix-cmp { margin-top: 2rem; }
   .ix-tabs:not([hidden]) { display: flex; gap: .25rem; overflow-x: auto; border-bottom: 2px solid var(--color-heading); scrollbar-width: thin; }
   @media (min-width: 64rem) { .ix-tabs:not([hidden]) { flex-wrap: wrap; overflow: visible; } }

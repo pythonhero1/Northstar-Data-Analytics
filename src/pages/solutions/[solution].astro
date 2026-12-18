@@ -25,7 +25,7 @@ const n2 = (i: number) => String(i + 1).padStart(2, '0');
 ---
 <BaseLayout title={d.title} description={d.summary} crumbs={[{ label: 'Solutions', href: '/solutions' }, { label: d.title, href: solutionUrl(sol.id) }]}>
   <section class="sol-hero pat-iso" aria-labelledby="sol-h">
-    <div class="container-ns grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] items-center pt-8 md:pt-12 pb-10 hero-in">
+    <div class="container-ns ph-grid wide-art hero-in">
       <div class="min-w-0">
         <p class="kicker">Solution {n2(idx)} · {d.title}</p>
         <h1 id="sol-h" class="mt-4 h-xl">{d.headline}</h1>
@@ -35,7 +35,7 @@ const n2 = (i: number) => String(i + 1).padStart(2, '0');
           <a href="#workflow" class="btn btn-line">Run the workflow</a>
         </div>
       </div>
-      <SolutionScene id={sol.id} inputs={d.inputs} outputs={d.outputs} steps={d.workflow} label={`${d.title}: inputs flow through ${d.workflow.length} workflow steps into outcomes. Illustrative.`} />
+      <div class="ph-art art-card"><SolutionScene id={sol.id} inputs={d.inputs} outputs={d.outputs} steps={d.workflow} label={`${d.title}: inputs flow through ${d.workflow.length} workflow steps into outcomes. Illustrative.`} /></div>
     </div>
   </section>
 

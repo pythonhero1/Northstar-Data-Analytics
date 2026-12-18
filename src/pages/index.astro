@@ -3,32 +3,37 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
 import Configurator from '../components/Configurator.astro';
 import Ecosystem from '../components/home/Ecosystem.astro';
+import ServiceMarquee from '../components/home/ServiceMarquee.astro';
+import ServiceBento from '../components/home/ServiceBento.astro';
 import OutcomeFramework from '../components/home/OutcomeFramework.astro';
 import StoryScroll from '../components/home/StoryScroll.astro';
 import SolutionTrack from '../components/home/SolutionTrack.astro';
 import IndustryMap from '../components/home/IndustryMap.astro';
 import DemoProjects from '../components/showcase/DemoProjects.astro';
 import EnquiryBand from '../components/EnquiryBand.astro';
-import { getCatalog, articleUrl, enquiryUrl, GOALS } from '../lib/site';
+import { getCatalog, articleUrl, industryUrl, enquiryUrl, GOALS } from '../lib/site';
 
-const { solutions, industries, articles } = await getCatalog();
+const { solutions, industries, articles, categories, services } = await getCatalog();
+const COVER: Record<string, [string, string]> = { Websites: ['#3a91f2', '#134d9b'], Automation: ['#8a5cf0', '#5240c2'], Analytics: ['#139a7d', '#0c7b64'], Software: ['#6b56e0', '#3d2fa0'], Support: ['#3b8fe0', '#2a6fc0'] };
 ---
 <BaseLayout
   title="Websites, software, AI and analytics for businesses and individuals"
   description="Northstar Data Analytics builds websites, online stores, custom software, AI workflows and dashboards for businesses and individual clients, and connects them from first enquiry to reporting."
 >
-  <!-- 1. Hero: headline, live ecosystem and calls to action in one view -->
-  <section class="hero env-studio" aria-labelledby="hero-h">
+  <!-- 1. Hero: copy and goal launcher left, the live ecosystem contained in a card right -->
+  <section class="hero" aria-labelledby="hero-h">
+    <div class="hero-glow" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="hero-grid container-ns">
       <div class="hero-copy hero-in">
         <p class="kicker">Experience what we build</p>
-        <h1 id="hero-h" class="display-hero mt-5">Digital systems that help your business grow and run better</h1>
-        <p class="lede mt-5">Websites, online stores, custom software, AI workflows and dashboards, built to work together. Run a scenario and watch information move through a connected business.</p>
+        <h1 id="hero-h" class="display-hero">Digital systems that help your business <span class="text-grad">grow and run better</span></h1>
+        <p class="lede mt-6">Websites, online stores, custom software, AI workflows and dashboards, built to work together. Run a scenario and watch information move through a connected business.</p>
         <form action="/contact" method="get" class="hero-goal" aria-labelledby="goal-h">
-          <h2 id="goal-h" class="hero-goal-h mono">What do you want to achieve?</h2>
+          <h2 id="goal-h" class="hero-goal-h">What do you want to achieve?</h2>
           <div class="hero-goal-row">
             <label for="hero-goal" class="sr-only">Project goal</label>
-            <select id="hero-goal" name="goal" class="ui-select">
+            <span class="hero-goal-ic" aria-hidden="true"><Icon name="target" size={18} /></span>
+            <select id="hero-goal" name="goal" class="hero-select">
               {GOALS.map((g) => <option value={g.id}>{g.label}</option>)}
             </select>
             <button type="submit" class="btn btn-primary">Start my enquiry <Icon name="arrow" size={18} /></button>
@@ -38,80 +43,122 @@ const { solutions, industries, articles } = await getCatalog();
           <li><a href="#configurator" class="link-arrow">Configure your system <Icon name="arrow" size={16} /></a></li>
           <li><a href={enquiryUrl({ audience: 'individual' })} class="link-arrow">Start a personal project <Icon name="arrow" size={16} /></a></li>
         </ul>
+        <p class="hero-note">Diagrams, demos and sample figures on this site are illustrative unless stated otherwise.</p>
       </div>
-      <div class="hero-scene"><Ecosystem /></div>
+      <div class="hero-scene">
+        <div class="hero-card glass"><Ecosystem /></div>
+        <span class="hero-float glass" aria-hidden="true"><span class="hero-float-dot"></span>{categories.length} service groups · {services.length} services</span>
+      </div>
     </div>
   </section>
 
-  <!-- 2. Choose an outcome -->
-  <OutcomeFramework />
+  <!-- 2. Every service, as a drifting chip rail -->
+  <ServiceMarquee />
 
-  <!-- 3. How the layers connect (dark sheet) -->
-  <div class="sheet horizon home-story"><span class="horizon-glow" aria-hidden="true"></span><StoryScroll /></div>
-
-  <!-- 4. Demonstration projects (replaces the "coming soon" block until approved case studies exist) -->
-  <section class="sec sheet sheet-light env-studio" aria-labelledby="dp-h">
+  <!-- 3. Service groups as a bento grid -->
+  <section class="sec !pt-12" aria-labelledby="bt-h">
     <div class="container-ns">
       <div class="sec-head split">
         <div>
-          <p class="kicker">Demonstration projects</p>
-          <h2 id="dp-h" class="h-xl">Try the kind of systems we build</h2>
+          <p class="kicker">What we build</p>
+          <h2 id="bt-h" class="h-xl">Five service groups. <span class="text-grad">One connected system.</span></h2>
         </div>
+        <div class="sh-aside">
+          <p>Five service groups cover how customers find you, how your systems share information, how routine work gets done and how you measure results. Choose one or combine several.</p>
+          <a href="/services" class="link-arrow mt-4">See all {services.length} services <Icon name="arrow" size={16} /></a>
+        </div>
+      </div>
+      <ServiceBento />
+    </div>
+  </section>
+
+  <!-- 4. Choose an outcome -->
+  <div class="surface-tint home-fw"><OutcomeFramework /></div>
+
+  <!-- 5. Follow one enquiry: sticky visual card beside numbered steps -->
+  <div class="home-story"><StoryScroll /></div>
+
+  <!-- 6. Demonstration projects -->
+  <section class="sec surface-tint" aria-labelledby="dp-h">
+    <div class="container-ns">
+      <div class="sec-head split">
         <div>
-          <p class="lede">Illustrative builds assembled from our working demos, not client work. Each one runs in the page with sample data. Approved case studies will appear in the <a href="/case-studies">case study library</a>.</p>
+          <p class="kicker">Try it</p>
+          <h2 id="dp-h" class="h-xl">Try the kind of systems <span class="text-grad">we build</span></h2>
         </div>
+        <p class="sh-aside">Illustrative builds assembled from our working demos, not client work. Each one runs in the page with sample data. Approved case studies will appear in the <a href="/case-studies">case study library</a>.</p>
       </div>
       <DemoProjects ids={['store', 'invoices', 'dashboard', 'portal']} dark={false} />
     </div>
   </section>
 
-  <!-- 5. Configurator -->
-  <section class="sec env-blueprint" aria-labelledby="cfg-h">
+  <!-- 7. Configurator -->
+  <section class="sec" aria-labelledby="cfg-h">
     <div class="container-ns">
       <div class="sec-head split">
         <div>
           <p class="kicker">System configurator</p>
-          <h2 id="cfg-h" class="h-xl">Configure your system and send us the brief</h2>
+          <h2 id="cfg-h" class="h-xl">Configure your system and <span class="text-grad">send us the brief</span></h2>
         </div>
-        <p class="lede">Pick your industry, objectives, services, platforms and how much should run automatically. The architecture and the brief update as you go.</p>
+        <p class="sh-aside">Pick your industry, objectives, services, platforms and how much should run automatically. The architecture and the brief update as you go.</p>
       </div>
       <Configurator industries={industries.map((i) => ({ id: i.id, title: i.data.title }))} />
     </div>
   </section>
 
-  <!-- 6. Solutions (night sheet) -->
-  <div class="sheet horizon env-night home-track"><span class="horizon-glow" aria-hidden="true"></span><SolutionTrack solutions={solutions} /></div>
+  <!-- 8. Solutions rail -->
+  <div class="surface-tint home-track"><SolutionTrack solutions={solutions} /></div>
 
-  <!-- 7. Industries (light sheet) -->
-  <section class="sec sheet sheet-light" aria-labelledby="ind-h">
-    <div class="container-ns grid gap-10 lg:grid-cols-[minmax(0,.75fr)_minmax(0,1.45fr)] items-center">
-      <div>
-        <p class="kicker">Industries</p>
-        <h2 id="ind-h" class="h-xl mt-4">Sector workflows we know</h2>
-        <p class="lede">Each industry page opens its own environment: the systems that sector runs on, the workflows that slow it down and the measures that matter.</p>
-        <a href="/industries" class="btn btn-line mt-7">All industries</a>
+  <!-- 9. Industries: contained map card beside the sector list -->
+  <section class="sec" aria-labelledby="ind-h">
+    <div class="container-ns">
+      <div class="sec-head split">
+        <div>
+          <p class="kicker">Industries</p>
+          <h2 id="ind-h" class="h-xl">Sector workflows <span class="text-grad">we know</span></h2>
+        </div>
+        <div class="sh-aside">
+          <p>Each industry page opens its own environment: the systems that sector runs on, the workflows that slow it down and the measures that matter.</p>
+          <a href="/industries" class="link-arrow mt-4">All industries <Icon name="arrow" size={16} /></a>
+        </div>
       </div>
-      <IndustryMap industries={industries} />
+      <div class="ind-grid">
+        <div class="art-card ind-map"><IndustryMap industries={industries} /></div>
+        <ul class="ind-list">
+          {industries.map((i) => (
+            <li><a href={industryUrl(i.id)} class="ind-row"><span class="ind-ic"><Icon name={i.data.icon} size={18} /></span><span class="ind-tx"><b>{i.data.title}</b><small>{i.data.summary.split(' for ')[0]}</small></span><Icon name="arrow" size={16} class="ind-go" /></a></li>
+          ))}
+        </ul>
+      </div>
     </div>
   </section>
 
-  <!-- 8. Resources -->
-  <section class="sec env-blueprint res" aria-labelledby="res-h">
+  <!-- 10. Guides -->
+  <section class="sec !pt-4" aria-labelledby="res-h">
     <div class="container-ns">
       <div class="sec-head split">
         <div><p class="kicker">Resources</p><h2 id="res-h" class="h-xl">Practical guides for planning a project</h2></div>
-        <div class="flex lg:justify-end"><a href="/resources" class="btn btn-line">All resources</a></div>
+        <div class="sh-aside"><a href="/resources" class="link-arrow">All resources <Icon name="arrow" size={16} /></a></div>
       </div>
-      <div class="ed">
-        {articles.slice(0, 3).map((a, i) => (
-          <article class:list={['ed-item', i === 0 && 'ed-lead']}>
-            <p class="mono ed-meta">{a.data.topic} · {a.data.readingMinutes} min read</p>
-            <h3 class="ed-t"><a href={articleUrl(a.id)} class="ed-a">{a.data.title}</a></h3>
-            <p class="ed-d">{a.data.description}</p>
-            <span class="link-arrow text-sm mt-auto" aria-hidden="true">Read the guide <Icon name="arrow" size={16} /></span>
-          </article>
-        ))}
-      </div>
+      <ul class="rg">
+        {articles.slice(0, 3).map((a, i) => {
+          const tone = COVER[a.data.topic] ?? COVER.Websites;
+          return (
+            <li class="rg-card spot" data-spot>
+              <div class="rg-cover" aria-hidden="true" style={`--a:${tone[0]};--b:${tone[1]}`}>
+                <span class="rg-topic">{a.data.topic}</span>
+                <svg viewBox="0 0 160 120">
+                  {[0, 1, 2].map((k) => <path d={`M80 ${30 + k * 16} l44 22 -44 22 -44 -22z`} fill={k === 2 ? 'var(--a)' : '#fff'} fill-opacity={k === 2 ? 1 : .55 - k * .15} stroke="var(--b)" stroke-width="1.2" />)}
+                </svg>
+                <span class="rg-n">{String(i + 1).padStart(2, '0')}</span>
+              </div>
+              <h3 class="rg-t"><a href={articleUrl(a.id)} class="rg-a">{a.data.title}</a></h3>
+              <p class="rg-d">{a.data.description}</p>
+              <p class="rg-m">{a.data.readingMinutes} min read</p>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   </section>
 
@@ -119,47 +166,64 @@ const { solutions, industries, articles } = await getCatalog();
 </BaseLayout>
 
 <style>
-  .hero { position: relative; overflow: hidden; padding-block: clamp(1.5rem, .5rem + 1.8vw, 2.5rem) clamp(2.5rem, 2rem + 2vw, 4rem); }
-  .hero::before { content: ""; position: absolute; inset: 0; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34.64' height='20'%3E%3Cpath d='M0 10 17.32 0 34.64 10 17.32 20Z' fill='none' stroke='%23175bb5' stroke-opacity='.06' stroke-width='.8'/%3E%3C/svg%3E"); mask-image: radial-gradient(70% 80% at 70% 45%, #000 30%, transparent 85%); pointer-events: none; }
-  .hero-grid { position: relative; display: grid; gap: 2rem; align-items: center; }
-  @media (min-width: 64rem) { .hero-grid { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(1.5rem, 1rem + 2vw, 3.5rem); } }
-  .hero-copy { max-width: 36rem; }
-  .hero-goal { margin-top: 1.8rem; padding: .9rem; border-radius: .9rem; background: rgba(255,255,255,.8); border: 1px solid var(--color-line); box-shadow: 0 24px 40px -32px rgba(13,42,90,.5); backdrop-filter: blur(8px); }
-  .hero-goal-h { font-size: .66rem !important; letter-spacing: .14em; text-transform: uppercase; color: var(--color-muted) !important; font-weight: 600 !important; }
-  .hero-goal-row { margin-top: .5rem; display: flex; flex-direction: column; gap: .5rem; }
-  @media (min-width: 40rem) { .hero-goal-row { flex-direction: row; } .hero-goal-row .ui-select { flex: 1; } }
-  .hero-goal .ui-select { min-height: 3rem; font-size: .95rem; }
-  .hero-links { margin-top: 1.1rem; display: flex; flex-wrap: wrap; gap: .5rem 1.6rem; font-size: .9rem; }
-  .hero-scene { min-width: 0; }
-  @media (min-width: 64rem) { .hero-scene { margin-right: calc(-1 * clamp(0rem, 3vw - 1rem, 3rem)); } }
-  .home-story { overflow: clip; background: var(--color-ink-950); }
-  .home-story :global(.story) { background: transparent; }
-  .home-track { overflow: clip; }
+  /* Hero */
+  .hero { position: relative; overflow: clip; padding-block: clamp(2rem, 1rem + 2.5vw, 3.75rem) clamp(2rem, 1.5rem + 2vw, 3.5rem); }
+  .hero-glow { position: absolute; inset: 0; pointer-events: none; }
+  .hero-glow i { position: absolute; border-radius: 999px; filter: blur(60px); opacity: .55; }
+  .hero-glow i:nth-child(1) { width: 36rem; height: 36rem; left: -12rem; top: -16rem; background: radial-gradient(circle, rgba(32,125,233,.45), transparent 65%); }
+  .hero-glow i:nth-child(2) { width: 30rem; height: 30rem; right: -8rem; top: -8rem; background: radial-gradient(circle, rgba(138,123,255,.35), transparent 65%); }
+  .hero-glow i:nth-child(3) { width: 28rem; height: 28rem; left: 40%; bottom: -18rem; background: radial-gradient(circle, rgba(97,227,186,.4), transparent 65%); }
+  .hero-grid { position: relative; display: grid; gap: 2.5rem; align-items: center; }
+  @media (min-width: 64rem) { .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 1rem + 3vw, 4rem); } }
+  .hero-copy .display-hero { margin-top: 1.4rem; }
+  .hero-goal { margin-top: 2rem; max-width: 36rem; }
+  .hero-goal-h { font-size: .72rem !important; letter-spacing: .09em; text-transform: uppercase; color: var(--ink-soft) !important; font-weight: 700 !important; margin-bottom: .55rem; }
+  .hero-goal-row { display: flex; flex-direction: column; gap: .5rem; padding: .5rem; border-radius: 1.5rem; background: #fff; border: 1px solid rgba(25,37,58,.08); box-shadow: 0 24px 50px -30px rgba(25,37,58,.45); }
+  .hero-goal-ic { display: none; }
+  .hero-select { min-width: 0; flex: 1; min-height: 3rem; padding: .6rem .9rem; border: 0; border-radius: 999px; background: transparent; font: inherit; font-size: 1rem; color: var(--ink-r); cursor: pointer; }
+  .hero-select:focus-visible { outline: 3px solid rgba(32,125,233,.45); outline-offset: 0; }
+  @media (min-width: 40rem) { .hero-goal-row { flex-direction: row; align-items: center; border-radius: 999px; } .hero-goal-ic { display: grid; place-items: center; padding-left: .7rem; color: var(--ink-soft); } }
+  .hero-links { margin-top: 1.25rem; display: flex; flex-wrap: wrap; gap: .5rem 1.6rem; font-size: .92rem; }
+  .hero-note { margin-top: 1.5rem; max-width: 28rem; padding-left: 1rem; border-left: 2px solid rgba(32,125,233,.35); font-size: .84rem; color: var(--ink-soft); }
+  .hero-scene { position: relative; min-width: 0; }
+  .hero-card { border-radius: 2rem; padding: clamp(.75rem, .4rem + .8vw, 1.1rem); }
+  .hero-float { position: absolute; top: -.9rem; left: 1.5rem; display: none; align-items: center; gap: .5rem; padding: .35rem .8rem; border-radius: 999px; font-size: .75rem; font-weight: 700; color: var(--ink-r); }
+  .hero-float-dot { width: .5rem; height: .5rem; border-radius: 999px; background: #7c6cf0; box-shadow: 0 0 0 4px rgba(124,108,240,.2); }
+  @media (min-width: 64rem) { .hero-float { display: inline-flex; } }
+  /* The ecosystem adapts to its card: two-by-two scenario buttons, compact console */
+  .hero-card :global(.eco-console) { margin: -.75rem .25rem 0; box-shadow: 0 30px 50px -36px rgba(5,13,29,.9); }
+  .hero-card :global(.eco-btns) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (min-width: 64rem) { .hero-card :global(.eco-btn) { white-space: nowrap; } }
+
+  /* Section containers for reused components */
+  .home-fw :global(#framework) { background: transparent; }
   .home-track :global(.st) { background: transparent; }
-  .home-track :global(.st-prog) { color: #9ab2d6; }
-  .home-track :global(.st-btn) { background: rgba(255,255,255,.06); border-color: rgba(140,180,240,.3); color: #fff; }
-  .home-track :global(.st) { padding-bottom: calc(clamp(4rem, 3rem + 4vw, 6.5rem) + var(--sheet)); }
-  .home-track :global(.st-card), .home-track :global(.st-card:nth-child(3n+2)) { background: linear-gradient(165deg, rgba(255,255,255,.085), rgba(255,255,255,.02) 55%); border-color: rgba(140,180,240,.2); color: #b9cbe5; box-shadow: 0 1px 0 rgba(255,255,255,.08) inset; backdrop-filter: blur(6px); }
-  .home-track :global(.st-card:nth-child(3n+2)) { background: linear-gradient(165deg, rgba(47,134,238,.32), rgba(20,60,130,.18) 60%); border-color: rgba(108,184,255,.4); }
-  .home-track :global(.st-card:hover), .home-track :global(.st-card:focus-within) { border-color: #6cb8ff; box-shadow: 0 30px 60px -30px rgba(32,125,233,.55); }
-  .home-track :global(.st-link) { color: #fff; }
-  .home-track :global(.st-card .index-n) { color: #8ec5ff; }
-  .home-track :global(.st-steps) { color: #8aa6cc !important; }
-  .home-track :global(.st-flow li) { background: rgba(255,255,255,.05); border-color: rgba(140,180,240,.25); color: #dbe7f6; }
-  .home-track :global(.st-flow li::before) { color: #8ec5ff; }
-  .home-track :global(.st-flow li.is-human) { background: rgba(255,196,110,.12); border-color: rgba(243,200,107,.5); color: #ffd28a; }
-  .home-track :global(.st-more) { color: #9fd0ff !important; }
-  .ed { display: grid; gap: 1rem; }
-  @media (min-width: 900px) { .ed { grid-template-columns: 1.4fr 1fr; grid-template-rows: auto auto; } .ed-lead { grid-row: span 2; } }
-  .ed-item { position: relative; display: flex; flex-direction: column; gap: .6rem; padding: 1.5rem; border-radius: 1rem; background: rgba(255,255,255,.75); border: 1px solid var(--color-line); transition: background-color .25s, transform .4s var(--spring), box-shadow .3s; }
-  .ed-item:hover { background: #fff; transform: translateY(-4px); box-shadow: 0 30px 50px -36px rgba(13,42,90,.5); }
-  .ed-lead { padding: 2.2rem; background: linear-gradient(160deg, #0c2147, #13306a); border-color: transparent; min-height: 20rem; }
-  .ed-lead:hover { background: linear-gradient(160deg, #0f2856, #173a7d); }
-  .ed-lead .ed-t, .ed-lead .ed-a { color: #fff; } .ed-lead .ed-d { color: #c9d8ee; } .ed-lead .ed-meta { color: #8ec5ff; } .ed-lead .link-arrow { color: #9fd0ff; }
-  .ed-meta { font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; color: var(--color-brand-strong); }
-  .ed-t { font-size: 1.3rem; line-height: 1.2; letter-spacing: -.015em; }
-  .ed-lead .ed-t { font-size: clamp(1.7rem, 1.3rem + 1.4vw, 2.4rem); }
-  .ed-a { color: var(--color-heading); text-decoration: none; }
-  .ed-a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
-  .ed-d { font-size: .9375rem; }
+
+  /* Industries */
+  .ind-grid { display: grid; gap: 1.25rem; align-items: stretch; }
+  @media (min-width: 64rem) { .ind-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
+  .ind-map { display: grid; place-items: center; }
+  .ind-map > :global(*) { width: min(100%, 36rem); }
+  .ind-list { display: grid; gap: .6rem; align-content: center; }
+  .ind-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .9rem; padding: .85rem 1rem; border-radius: 1.25rem; background: #fff; border: 1px solid rgba(25,37,58,.08); box-shadow: 0 16px 30px -28px rgba(25,37,58,.5); color: var(--ink-r); text-decoration: none; transition: border-color .2s, transform .3s var(--ease), box-shadow .3s; }
+  .ind-row:hover { border-color: rgba(23,91,181,.3); transform: translateX(4px); box-shadow: 0 24px 40px -30px rgba(23,91,181,.5); }
+  .ind-ic { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: .9rem; color: var(--color-brand-strong); background: linear-gradient(135deg, var(--sky), var(--mint-soft)); }
+  .ind-tx b { display: block; font-size: .98rem; }
+  .ind-tx small { display: block; color: var(--ink-soft); font-size: .82rem; line-height: 1.35; }
+  .ind-row :global(.ind-go) { color: var(--color-brand-strong); }
+
+  /* Guides */
+  .rg { display: grid; gap: 1.25rem; }
+  @media (min-width: 48rem) { .rg { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .rg-card { position: relative; overflow: hidden; display: flex; flex-direction: column; padding: .75rem .75rem 1.4rem; border-radius: 1.75rem; background: #fff; border: 1px solid rgba(25,37,58,.08); box-shadow: 0 30px 60px -45px rgba(25,37,58,.5); transition: transform .4s var(--ease), box-shadow .4s; }
+  .rg-card:hover { transform: translateY(-4px); box-shadow: 0 40px 70px -40px rgba(23,91,181,.45); }
+  .rg-cover { position: relative; display: grid; place-items: center; height: 10rem; border-radius: 1.25rem; background: radial-gradient(70% 70% at 50% 40%, #fff, #e8effb); background-image: radial-gradient(rgba(25,37,58,.12) 1px, transparent 1.2px), radial-gradient(70% 70% at 50% 40%, #fff, #e8effb); background-size: 18px 18px, auto; }
+  .rg-cover svg { width: 9rem; }
+  .rg-topic { position: absolute; top: .75rem; left: .75rem; padding: .2rem .6rem; border-radius: 999px; background: #fff; font-size: .68rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-r); box-shadow: 0 4px 12px -8px rgba(25,37,58,.4); }
+  .rg-n { position: absolute; right: .9rem; bottom: .4rem; font-size: 2.2rem; font-weight: 800; letter-spacing: -.04em; color: rgba(255,255,255,.9); -webkit-text-stroke: 1px rgba(25,37,58,.12); }
+  .rg-t { margin: 1.1rem .5rem 0; font-size: 1.15rem; line-height: 1.25; letter-spacing: -.015em; }
+  .rg-a { color: var(--ink-r); text-decoration: none; }
+  .rg-a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+  .rg-d { margin: .45rem .5rem 0; font-size: .9rem; color: var(--ink-soft); }
+  .rg-m { margin: auto .5rem 0; padding-top: .9rem; font-size: .78rem; font-weight: 700; color: var(--color-brand-strong); }
 </style>
