@@ -63,3 +63,16 @@ Owner: "remove the box on the svg you inherit from the rankingfy project".
 - Hero "Illustrative · sample data" tag moves out of the art below 64rem so it no longer covers node labels.
 - Left as is: content cards where art sits beside copy (service bento, resource cards, configurator panel). These are text cards, not frames around art; owner to confirm.
 - Verification: astro check 0 errors/0 warnings; build 96 pages; verify-site passed; sweep of 96 routes at 1440/390 found 0 axe violations, max CLS 0.020, no viewBox overflow; Playwright 50/50.
+
+## 2026-12-19 — Frameless service groups, new outcome map (owner request)
+
+Owner: "Remove the boxes on the service group cards too" and upgrade the homepage outcome map SVG to "a more dynamic and interactive svg".
+- ServiceBento: no card background, border, shadow or dark tile; hairline top rule per group; art lifts on hover. Cursor-spotlight script removed.
+- OutcomeFramework map rebuilt as an orbital "Northstar core" (same idea: four outcomes around a hub, walkthrough, detail panel):
+  - core orb with star emblem, rotating tick rings, pulse rings and a 4-segment ring that lights the active outcome;
+  - orbit lines with travelling moons, twinkling star field, pointer parallax on decorative layers;
+  - beams with glow, comet trail, packets and three step markers synced to a live step ticker (text read from the panel's steps; aria-hidden);
+  - nodes are frameless glass orbs plus labels; hover/focus previews the beam and ring segment.
+  - Motion off / reduced motion: no infinite animation, comet hidden, ticker shows all steps joined.
+  - Mobile keeps the stacked selector (map hidden below 1024px, as before).
+- Verification: astro check 0 errors/0 warnings; build 96 pages; verify-site passed; sweep of 96 routes found 0 axe violations, max CLS 0.020, no viewBox overflow; Playwright 50/50 (an earlier run stalled with no output and was rerun).

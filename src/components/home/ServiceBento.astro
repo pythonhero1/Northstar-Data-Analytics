@@ -1,7 +1,8 @@
 ---
 /**
  * Service groups as a bento grid (layout pattern from the owner's Rankingfy project).
- * Each tile carries its group's existing iso module, drawn small inside the card.
+ * Each tile carries its group's existing iso module. Tiles are frameless (owner, 2026-12-19):
+ * no card background, border or shadow; a hairline rule separates the groups.
  */
 import Scene from '../art/Scene.astro';
 import ModuleArt from '../art/ModuleArt.astro';
@@ -10,22 +11,22 @@ import { getCatalog, categoryUrl, serviceUrl } from '../../lib/site';
 
 const { categories, servicesIn } = await getCatalog();
 const TYPE: Record<string, string> = { 'web-ecommerce': 'website', 'custom-software': 'software', 'ai-automation': 'ai', 'data-analytics': 'analytics', 'cloud-support': 'cloud' };
-// Grid placement: one large tile, one dark accent tile, three supporting tiles.
-const LAYOUT: Record<string, string> = { 'web-ecommerce': 'bt-lg', 'ai-automation': 'bt-dark', 'custom-software': 'bt-md', 'data-analytics': 'bt-half', 'cloud-support': 'bt-half' };
+// Grid placement: one large tile and four supporting tiles.
+const LAYOUT: Record<string, string> = { 'web-ecommerce': 'bt-lg', 'ai-automation': 'bt-side', 'custom-software': 'bt-md', 'data-analytics': 'bt-half', 'cloud-support': 'bt-half' };
 const vb: [number, number, number, number] = [-128, -150, 256, 290];
 const tiles = categories.map((c, i) => ({ c, i, services: servicesIn(c.id), type: TYPE[c.id] ?? 'website', cls: LAYOUT[c.id] ?? 'bt-half' }));
 ---
 <div class="bt-grid">
   {tiles.map(({ c, i, services, type, cls }) => (
-    <article class:list={['bt', 'spot', cls]} data-spot>
+    <article class:list={['bt', cls]}>
       <div class="bt-copy">
         <span class="bt-n">{String(i + 1).padStart(2, '0')} · {c.data.outcome}</span>
         <h3 class="bt-t"><a href={categoryUrl(c.id)} class="bt-link">{c.data.title}</a></h3>
         <p class="bt-b">{c.data.benefit}</p>
       </div>
       <div class="bt-art" aria-hidden="true">
-        <Scene vb={vb} id={`bt-${c.id}`} grid={false} dark={cls === 'bt-dark'} label={`${c.data.title} module. Illustrative.`}>
-          <ellipse cx="0" cy="62" rx="118" ry="44" fill={cls === 'bt-dark' ? 'rgba(90,176,255,.16)' : 'rgba(32,125,233,.10)'} />
+        <Scene vb={vb} id={`bt-${c.id}`} grid={false} label={`${c.data.title} module. Illustrative.`}>
+          <ellipse cx="0" cy="62" rx="118" ry="44" fill="rgba(32,125,233,.10)" />
           <ModuleArt type={type} ox={0} oy={0} scene={`bt-${c.id}`} />
         </Scene>
       </div>
@@ -38,14 +39,15 @@ const tiles = categories.map((c, i) => ({ c, i, services: servicesIn(c.id), type
 </div>
 
 <style>
-  .bt-grid { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
+  .bt-grid { display: grid; gap: 1rem 2.5rem; grid-template-columns: minmax(0, 1fr); }
   @media (min-width: 768px) { .bt-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } .bt { grid-column: span 3; } .bt-lg { grid-column: span 6; } }
   @media (min-width: 1024px) {
-    .bt-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1.25rem; }
-    .bt-lg { grid-column: span 7; grid-row: span 2; } .bt-dark, .bt-md { grid-column: span 5; } .bt-half { grid-column: span 6; }
+    .bt-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1.5rem 3rem; }
+    .bt-lg { grid-column: span 7; grid-row: span 2; } .bt-side, .bt-md { grid-column: span 5; } .bt-half { grid-column: span 6; }
   }
-  .bt { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) clamp(7rem, 5rem + 6vw, 10rem); grid-template-areas: "copy art" "subs subs"; gap: 1rem 1.25rem; align-items: center; padding: clamp(1.4rem, 1rem + 1.2vw, 2rem); border-radius: 2rem; background: #fff; border: 1px solid rgba(25,37,58,.08); box-shadow: 0 1px 0 #fff inset, 0 30px 60px -45px rgba(25,37,58,.5); transition: box-shadow .4s, transform .4s var(--ease); }
-  .bt:hover { box-shadow: 0 1px 0 #fff inset, 0 40px 70px -40px rgba(23,91,181,.45); }
+  .bt { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) clamp(7rem, 5rem + 6vw, 10rem); grid-template-areas: "copy art" "subs subs"; gap: 1rem 1.25rem; align-items: center; padding: 1.5rem 0 .5rem; border-top: 1px solid rgba(25,37,58,.12); }
+  .bt-art :global(svg) { transition: transform .5s var(--ease); }
+  .bt:hover .bt-art :global(svg) { transform: translateY(-6px); }
   .bt-copy { grid-area: copy; }
   .bt-art { grid-area: art; position: relative; }
   .bt-subs { grid-area: subs; display: flex; flex-wrap: wrap; gap: .45rem; }
@@ -61,22 +63,6 @@ const tiles = categories.map((c, i) => ({ c, i, services: servicesIn(c.id), type
   .bt-sub { display: inline-flex; align-items: center; gap: .3rem; padding: .38rem .8rem; border-radius: 999px; font-size: .82rem; font-weight: 600; color: var(--ink-r); text-decoration: none; background: var(--canvas); border: 1px solid rgba(25,37,58,.08); transition: background-color .2s, color .2s, border-color .2s; }
   .bt-sub:hover { background: var(--sky); color: var(--color-brand-strong); border-color: rgba(23,91,181,.25); }
   .bt-more { color: var(--color-brand-strong); }
-  .bt-dark { background: radial-gradient(120% 90% at 100% 0%, #1b2f57 0%, #0a1324 60%); border-color: rgba(255,255,255,.08); }
-  .bt-dark::before { background: radial-gradient(22rem circle at var(--mx, 50%) var(--my, 50%), rgba(97,227,186,.18), transparent 60%); }
-  .bt-dark .bt-n { color: #8ee8c8; } .bt-dark .bt-t { color: #fff; } .bt-dark .bt-b { color: #b9c6dc; }
-  .bt-dark .bt-sub { background: rgba(255,255,255,.06); color: #fff; border-color: rgba(255,255,255,.14); }
-  .bt-dark .bt-sub:hover { background: rgba(97,227,186,.14); border-color: rgba(97,227,186,.4); color: #fff; }
-  .bt-dark .bt-link:focus-visible, .bt-dark .bt-sub:focus-visible { outline-color: #8ee8c8; }
   @media (max-width: 479px) { .bt:not(.bt-lg) { grid-template-columns: minmax(0, 1fr) 6rem; } }
 </style>
 
-<script>
-  // Cursor spotlight: the tile's ::before follows the pointer.
-  document.querySelectorAll<HTMLElement>('[data-spot]').forEach((el) => {
-    el.addEventListener('pointermove', (e) => {
-      const r = el.getBoundingClientRect();
-      el.style.setProperty('--mx', `${e.clientX - r.left}px`);
-      el.style.setProperty('--my', `${e.clientY - r.top}px`);
-    });
-  });
-</script>

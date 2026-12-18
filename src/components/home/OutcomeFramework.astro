@@ -31,6 +31,39 @@ const outcomes = [
     link: 'Explore Data Analytics', pos: 'n4',
   },
 ].map((o) => ({ ...o, services: servicesIn(o.id).slice(0, 4) }));
+
+// Map geometry (viewBox 640 x 520). The core sits at C; each outcome node anchors at ANCHOR.
+// Web & E-commerce flows into the core; the core flows out to the other three.
+const C: [number, number] = [320, 250];
+const ANCHOR: Record<string, [number, number]> = { n1: [96, 118], n2: [544, 104], n3: [552, 404], n4: [88, 414] };
+type Pt = [number, number];
+const bez = (p: Pt[], t: number): Pt => {
+  const u = 1 - t;
+  return [0, 1].map((k) => u * u * u * p[0][k] + 3 * u * u * t * p[1][k] + 3 * u * t * t * p[2][k] + t * t * t * p[3][k]) as Pt;
+};
+const CURVES: Record<string, Pt[]> = {
+  'web-ecommerce': [ANCHOR.n1, [170, 190], [240, 236], C],
+  'custom-software': [C, [400, 232], [474, 180], ANCHOR.n2],
+  'ai-automation': [C, [400, 270], [486, 330], ANCHOR.n3],
+  'data-analytics': [C, [240, 272], [156, 336], ANCHOR.n4],
+};
+const BEAMS = Object.entries(CURVES).map(([id, p]) => ({
+  id,
+  d: `M${p[0].join(' ')} C${p[1].join(' ')}, ${p[2].join(' ')}, ${p[3].join(' ')}`,
+  steps: [0.3, 0.55, 0.8].map((t) => bez(p, id === 'web-ecommerce' ? t : t * 0.86).map((v) => +v.toFixed(1))),
+}));
+// Four ring segments around the core, one facing each outcome.
+const ANGLE: Record<string, number> = { 'web-ecommerce': -140, 'custom-software': -35, 'ai-automation': 40, 'data-analytics': 140 };
+const arc = (a0: number, a1: number, r: number) => {
+  const p = (a: number) => [C[0] + r * Math.cos((a * Math.PI) / 180), C[1] + r * Math.sin((a * Math.PI) / 180)].map((v) => v.toFixed(1)).join(' ');
+  return `M${p(a0)} A${r} ${r} 0 0 1 ${p(a1)}`;
+};
+const SEGS = Object.entries(ANGLE).map(([id, a]) => ({ id, d: arc(a - 36, a + 36, 76) }));
+const ORBITS: Pt[] = [[150, 98], [232, 158], [300, 212]];
+// Deterministic star field.
+let seed = 7;
+const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+const STARS = Array.from({ length: 22 }, () => [+(20 + rnd() * 600).toFixed(1), +(16 + rnd() * 488).toFixed(1), +(0.8 + rnd() * 1.6).toFixed(2), +(rnd() * 4).toFixed(2)]);
 ---
 <section id="framework" class="sec" aria-labelledby="framework-h">
   <div class="container-ns">
@@ -43,46 +76,83 @@ const outcomes = [
     </div>
 
     <div class="fw" data-framework>
-      <div class="fw-map">
-        <svg class="fw-svg" viewBox="0 0 600 460" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-          <defs>
-            <linearGradient id="fwg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3eefc"/></linearGradient>
-          </defs>
-          <path d="M70 380 L190 80 L470 52 L548 300 L300 420 Z" fill="url(#fwg)" stroke="#d9e3ef" stroke-width="1.5"/>
-          <g fill="none" stroke-width="3" stroke-linecap="round">
-            <path data-path="web-ecommerce" class="fw-path" d="M150 110 C 210 140, 250 170, 300 220"/>
-            <path data-path="custom-software" class="fw-path" d="M470 95 C 420 140, 360 170, 300 220"/>
-            <path data-path="ai-automation" class="fw-path" d="M500 330 C 440 300, 360 270, 300 220"/>
-            <path data-path="data-analytics" class="fw-path" d="M120 360 C 180 320, 250 270, 300 220"/>
-          </g>
-          <g stroke="#b7c7da" stroke-dasharray="3 6" fill="none" stroke-width="1.5">
-            <path d="M150 110 L470 95 L500 330 L120 360 Z"/>
-          </g>
-          {[['web-ecommerce','M150 110 C 210 140, 250 170, 300 220'],['custom-software','M300 220 C 360 170, 420 140, 470 95'],['ai-automation','M300 220 C 360 270, 440 300, 500 330'],['data-analytics','M300 220 C 250 270, 180 320, 120 360']].map(([id, d]) => (
-            <g data-packet={id} class="packet fw-packet">{[0, 0.7, 1.4].map((b) => <path d="M0 0h.01" stroke="#175bb5" stroke-width="12" stroke-linecap="round" vector-effect="non-scaling-stroke"><animateMotion dur="2.1s" begin={`${b}s`} repeatCount="indefinite" path={d} /></path>)}</g>
-          ))}
-        </svg>
+      <div class="fw-map" data-fw-map>
+        <div class="fw-stage">
+          <svg class="fw-svg" viewBox="0 0 640 520" aria-hidden="true" focusable="false">
+            <defs>
+              <radialGradient id="fw-halo"><stop offset="0" stop-color="#3d8bf0" stop-opacity=".30"/><stop offset=".55" stop-color="#5ab0ff" stop-opacity=".10"/><stop offset="1" stop-color="#5ab0ff" stop-opacity="0"/></radialGradient>
+              <linearGradient id="fw-core" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b86ee"/><stop offset=".55" stop-color="#1a4fb0"/><stop offset="1" stop-color="#0a1c46"/></linearGradient>
+              <linearGradient id="fw-beam" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#61e3ba"/><stop offset=".5" stop-color="#3d8bf0"/><stop offset="1" stop-color="#175bb5"/></linearGradient>
+              <radialGradient id="fw-fade" cx=".5" cy=".48" r=".55"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+              <mask id="fw-mask"><rect width="640" height="520" fill="url(#fw-fade)"/></mask>
+              <pattern id="fw-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="11" cy="11" r="1.1" fill="#9db6d6"/></pattern>
+              <filter id="fw-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+            </defs>
 
-        <div class="fw-hub">
-          <button type="button" class="fw-play" data-walkthrough-open aria-haspopup="dialog" aria-controls="walkthrough">
-            <span class="fw-play-icon"><Icon name="play" size={22} /></span>
-            <span>Play walkthrough</span>
-          </button>
+            <g class="fw-par fw-par-1">
+              <rect width="640" height="520" fill="url(#fw-dots)" mask="url(#fw-mask)" opacity=".55"/>
+              {STARS.map(([x, y, r, d]) => <circle class="fw-star" cx={x} cy={y} r={r} style={`--d:${d}s`} />)}
+            </g>
+
+            <g class="fw-par fw-par-2">
+              {ORBITS.map(([rx, ry], i) => <ellipse class={`fw-orbit fw-orbit-${i}`} cx={C[0]} cy={C[1]} rx={rx} ry={ry} />)}
+              {ORBITS.map(([rx, ry], i) => (
+                <g class="packet fw-moon"><circle r={i === 2 ? 3.5 : 2.5} fill={i === 1 ? '#61e3ba' : '#5ab0ff'}><animateMotion dur={`${18 + i * 9}s`} begin={`${-i * 5}s`} repeatCount="indefinite" path={`M${C[0] - rx} ${C[1]} a${rx} ${ry} 0 1 0 ${rx * 2} 0 a${rx} ${ry} 0 1 0 ${-rx * 2} 0`} /></circle></g>
+              ))}
+            </g>
+
+            <g class="fw-beams">
+              {BEAMS.map((b) => (
+                <g data-beam={b.id}>
+                  <path class="fw-path" data-path={b.id} d={b.d} />
+                  <path class="fw-glow" d={b.d} filter="url(#fw-glow)" />
+                  <path class="fw-comet" d={b.d} pathLength="100" />
+                  {b.steps.map(([x, y], j) => <circle class="fw-dot" data-step={j} cx={x} cy={y} r="5" />)}
+                  <g data-packet={b.id} class="packet fw-packet">{[0, 0.7, 1.4].map((t) => <circle r="3.2" fill="#175bb5"><animateMotion dur="2.1s" begin={`${t}s`} repeatCount="indefinite" path={b.d} /></circle>)}</g>
+                </g>
+              ))}
+            </g>
+
+            <g class="fw-par fw-par-3">
+              <circle cx={C[0]} cy={C[1]} r="150" fill="url(#fw-halo)" />
+              <circle class="fw-pulse" cx={C[0]} cy={C[1]} r="58" />
+              <circle class="fw-pulse fw-pulse-2" cx={C[0]} cy={C[1]} r="58" />
+              <circle class="fw-ticks" cx={C[0]} cy={C[1]} r="96" />
+              <circle class="fw-ticks fw-ticks-2" cx={C[0]} cy={C[1]} r="106" />
+              {SEGS.map((sg) => <path class="fw-seg" data-seg={sg.id} d={sg.d} />)}
+              <circle cx={C[0]} cy={C[1]} r="58" fill="url(#fw-core)" stroke="rgba(255,255,255,.45)" stroke-width="1.5" />
+              <ellipse cx={C[0]} cy={C[1] - 26} rx="36" ry="15" fill="#fff" opacity=".16" />
+              <circle cx={C[0]} cy={C[1]} r="44" fill="none" stroke="rgba(255,255,255,.18)" stroke-dasharray="2 5" />
+              <g class="fw-star-core">
+                <path d={`M${C[0]} ${C[1] - 30} C${C[0] + 3} ${C[1] - 8} ${C[0] + 8} ${C[1] - 3} ${C[0] + 30} ${C[1]} C${C[0] + 8} ${C[1] + 3} ${C[0] + 3} ${C[1] + 8} ${C[0]} ${C[1] + 30} C${C[0] - 3} ${C[1] + 8} ${C[0] - 8} ${C[1] + 3} ${C[0] - 30} ${C[1]} C${C[0] - 8} ${C[1] - 3} ${C[0] - 3} ${C[1] - 8} ${C[0]} ${C[1] - 30}Z`} fill="#fff" />
+                <circle cx={C[0]} cy={C[1]} r="4" fill="#61e3ba" />
+              </g>
+            </g>
+          </svg>
+
+          <div class="fw-hub">
+            <button type="button" class="fw-play" data-walkthrough-open aria-haspopup="dialog" aria-controls="walkthrough">
+              <span class="fw-play-icon"><Icon name="play" size={18} /></span>
+              <span>Play walkthrough</span>
+            </button>
+          </div>
+
+          <p class="fw-ticker mono" aria-hidden="true"><span class="fw-tick-live"></span><span data-fw-ticker>{outcomes[0].events[0][0]} · {outcomes[0].events[0][1]}</span></p>
+
+          <ul class="fw-nodes" aria-label="Buyer outcomes">
+            {outcomes.map((o, i) => (
+              <li class:list={['fw-node-wrap', o.pos, { rev: o.pos === 'n2' || o.pos === 'n3' }]} style={`--x:${(ANCHOR[o.pos][0] / 6.4).toFixed(2)};--y:${(ANCHOR[o.pos][1] / 5.2).toFixed(2)}`}>
+                <button type="button" class="fw-node" data-outcome={o.id} aria-pressed={i === 0 ? 'true' : 'false'} aria-controls="fw-panel" id={`fw-btn-${o.id}`}>
+                  <span class="fw-orb"><Icon name={o.icon} size={22} /></span>
+                  <span class="fw-txt">
+                    <span class="fw-label">{o.label}</span>
+                    <span class="fw-title">{o.title}</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
         </div>
-
-        <ul class="fw-nodes" aria-label="Buyer outcomes">
-          {outcomes.map((o, i) => (
-            <li class={`fw-node-wrap ${o.pos}`}>
-              <button type="button" class="fw-node" data-outcome={o.id} aria-pressed={i === 0 ? 'true' : 'false'} aria-controls="fw-panel" id={`fw-btn-${o.id}`}>
-                <span class="fw-ic"><Icon name={o.icon} size={22} /></span>
-                <span class="text-left">
-                  <span class="fw-label">{o.label}</span>
-                  <span class="fw-title">{o.title}</span>
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
       </div>
 
       <div id="fw-panel" class="fw-panel" aria-live="polite">
@@ -127,52 +197,104 @@ const outcomes = [
 
 <style>
   .fw { display: grid; gap: 1.5rem; }
-  @media (min-width: 1024px) { .fw { grid-template-columns: 1.15fr 1fr; align-items: stretch; } }
+  @media (min-width: 1024px) { .fw { grid-template-columns: 1.15fr 1fr; align-items: center; } }
   .fw-map { position: relative; }
-  .fw-svg, .fw-hub { display: none; }
-  .fw-nodes { display: grid; gap: .625rem; }
-  .fw-node { display: flex; width: 100%; align-items: center; gap: .875rem; padding: .875rem 1rem; border-radius: 1.25rem; border: 1px solid rgba(25,37,58,.1); background: #fff; box-shadow: 0 12px 26px -20px rgba(25,37,58,.5); cursor: pointer; text-align: left; transition: border-color .15s, box-shadow .15s, transform .15s; }
-  .fw-node:hover, .fw-node.is-preview { border-color: #9cc3f3; }
-  .fw-node[aria-pressed="true"] { border-color: var(--color-brand-strong); box-shadow: 0 14px 30px -20px rgba(23, 91, 181, .7); }
-  .fw-ic { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: .75rem; background: var(--color-pale); color: var(--color-brand-strong); flex-shrink: 0; }
-  .fw-node[aria-pressed="true"] .fw-ic { background: var(--color-brand-strong); color: #fff; }
-  .fw-label { display: block; font-size: .75rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--color-brand-strong); }
-  .fw-title { display: block; font-weight: 700; color: var(--color-heading); line-height: 1.3; }
-  .fw-play { display: inline-flex; align-items: center; gap: .625rem; padding: .625rem 1.1rem .625rem .625rem; border-radius: 999px; background: var(--color-brand-strong); color: #fff; font-weight: 800; border: 0; cursor: pointer; box-shadow: 0 12px 26px -14px rgba(23, 91, 181, .9); }
-  .fw-play:hover { background: var(--color-brand-deep); }
-  .fw-play-icon { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: #fff; color: var(--color-brand-strong); }
+  .fw-svg, .fw-ticker { display: none; }
+
+  /* Nodes: a glass orb and a label, no card. */
+  .fw-nodes { display: grid; gap: .25rem; }
+  .fw-node { display: flex; width: 100%; align-items: center; gap: .9rem; padding: .7rem .25rem; border: 0; border-bottom: 1px solid rgba(25,37,58,.1); background: none; cursor: pointer; text-align: left; }
+  .fw-orb { position: relative; display: grid; place-items: center; width: 3.5rem; height: 3.5rem; flex-shrink: 0; border-radius: 50%; color: var(--color-brand-strong); background: radial-gradient(circle at 30% 25%, #fff 0%, #eef5ff 60%, #dce9fb 100%); border: 1px solid rgba(23,91,181,.18); box-shadow: 0 14px 28px -14px rgba(23,91,181,.55), inset 0 1px 0 #fff; transition: transform .35s var(--spring, cubic-bezier(.34,1.56,.64,1)), background .3s, color .3s, box-shadow .3s; }
+  .fw-orb::before { content: ""; position: absolute; inset: -7px; border-radius: 50%; border: 1px dashed rgba(23,91,181,.28); opacity: 0; transition: opacity .3s; }
+  .fw-orb::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0 70%, #61e3ba 85%, #3d8bf0 100%); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px)); mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px)); opacity: 0; transition: opacity .3s; }
+  .fw-node:hover .fw-orb, .fw-node.is-preview .fw-orb { transform: scale(1.08); }
+  .fw-node:hover .fw-orb::before, .fw-node.is-preview .fw-orb::before { opacity: 1; }
+  .fw-node[aria-pressed="true"] .fw-orb { color: #fff; background: radial-gradient(circle at 30% 25%, #5aa2f5 0%, #1f5fc4 55%, #0d2a66 100%); border-color: rgba(255,255,255,.5); box-shadow: 0 0 0 6px rgba(61,139,240,.14), 0 18px 34px -12px rgba(23,91,181,.8), inset 0 1px 0 rgba(255,255,255,.4); }
+  .fw-node[aria-pressed="true"] .fw-orb::after { opacity: 1; }
+  .fw-node:focus-visible { outline: none; }
+  .fw-node:focus-visible .fw-orb { outline: 3px solid var(--color-brand); outline-offset: 6px; }
+  .fw-label { display: block; font-size: .7rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--color-brand-strong); }
+  .fw-title { display: block; margin-top: .15rem; font-weight: 700; color: var(--color-heading); line-height: 1.25; }
+
+  .fw-play { display: inline-flex; align-items: center; gap: .55rem; padding: .45rem 1rem .45rem .45rem; border-radius: 999px; background: #0d1f42; color: #fff; font-size: .85rem; font-weight: 700; border: 1px solid rgba(255,255,255,.12); cursor: pointer; box-shadow: 0 14px 30px -14px rgba(8,22,48,.8); transition: background .2s, transform .2s; }
+  .fw-play:hover { background: var(--color-brand-strong); transform: translateY(-2px); }
+  .fw-play-icon { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: #fff; color: var(--color-brand-strong); }
   .fw-play-icon :global(svg) { margin-left: 2px; }
 
-  /* Mobile: stacked selector, play control above the panel. */
-  @media (max-width: 1023px) {
-    .fw-hub { display: flex; justify-content: center; margin-top: 1rem; }
-  }
-  /* Desktop: asymmetric map with positioned nodes. */
-  @media (min-width: 1024px) {
-    .fw-map { min-height: 30rem; }
-    .fw-svg { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
-    .fw-hub { display: grid; place-items: center; position: absolute; z-index: 2; left: 50%; top: 47.8%; transform: translate(-50%, -50%); }
-    .fw-play { flex-direction: column; padding: 1rem; border-radius: 1.25rem; font-size: .875rem; gap: .4rem; }
-    .fw-nodes { position: absolute; inset: 0; display: block; pointer-events: none; }
-    .fw-node-wrap { position: absolute; width: 15.5rem; pointer-events: auto; }
-    .fw-node-wrap.n1 { left: 0; top: 8%; }
-    .fw-node-wrap.n2 { right: 0; top: 4%; }
-    .fw-node-wrap.n3 { right: 2%; top: 64%; }
-    .fw-node-wrap.n4 { left: 2%; top: 70%; }
-  }
-  .fw-path { stroke: #c9d9ec; transition: stroke .2s; }
-  .fw-path.is-active { stroke: var(--color-brand); stroke-dasharray: 8 8; animation: ns-dash 1.2s linear infinite; }
-  .fw-path.is-preview:not(.is-active) { stroke: #9cc3f3; }
+  /* Mobile: stacked selector, play control below. */
+  @media (max-width: 1023px) { .fw-hub { display: flex; justify-content: center; margin-top: 1.25rem; } }
 
+  /* Desktop: orbital map; nodes are positioned over their SVG anchors. */
+  @media (min-width: 1024px) {
+    .fw-stage { position: relative; aspect-ratio: 640 / 520; --px: 0; --py: 0; }
+    .fw-svg { display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+    .fw-hub { position: absolute; z-index: 3; left: 50%; top: 61.5%; transform: translate(-50%, -50%); }
+    .fw-nodes { position: absolute; inset: 0; display: block; pointer-events: none; z-index: 2; }
+    .fw-node-wrap { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); transform: translate(-1.75rem, -50%); pointer-events: auto; }
+    .fw-node { width: auto; padding: 0; border: 0; gap: .8rem; }
+    .fw-txt { width: clamp(8.5rem, 13vw, 11rem); }
+    .fw-title { font-size: .98rem; }
+    .fw-node-wrap.rev { transform: translate(calc(-100% + 1.75rem), -50%); }
+    .rev .fw-node { flex-direction: row-reverse; text-align: right; }
+    .fw-ticker { display: inline-flex; align-items: center; gap: .55rem; position: absolute; z-index: 2; left: 50%; top: 92%; transform: translate(-50%, -50%); max-width: 72%; padding: .4rem .85rem; border-radius: 999px; font-size: .72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink-r); background: rgba(255,255,255,.85); border: 1px solid rgba(23,91,181,.14); box-shadow: 0 12px 26px -18px rgba(23,91,181,.6); backdrop-filter: blur(6px); }
+    .fw-tick-live { width: .45rem; height: .45rem; flex-shrink: 0; border-radius: 50%; background: #1aa37a; box-shadow: 0 0 0 3px rgba(26,163,122,.2); }
+    [data-fw-ticker] { overflow: hidden; text-overflow: ellipsis; }
+  }
+
+  /* SVG layers. */
+  .fw-star { fill: #7aa6dc; }
+  .fw-orbit { fill: none; stroke: #b9cde6; stroke-width: 1; stroke-dasharray: 2 7; }
+  .fw-orbit-1 { stroke: #a9c2e3; stroke-dasharray: 1 5; }
+  .fw-orbit-2 { stroke: #c9d8ec; stroke-dasharray: 10 12; }
+  .fw-path { fill: none; stroke: #c3d5ec; stroke-width: 1.6; transition: stroke .3s, stroke-width .3s; }
+  .fw-path.is-preview { stroke: #8db8ee; stroke-width: 2.2; }
+  .fw-path.is-active { stroke: #9cc3f3; stroke-width: 2.4; }
+  .fw-glow { fill: none; stroke: #3d8bf0; stroke-width: 10; opacity: 0; transition: opacity .4s; }
+  .fw-comet { fill: none; stroke: url(#fw-beam); stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: 22 78; opacity: 0; transition: opacity .4s; }
+  [data-beam].is-active .fw-glow { opacity: .22; }
+  [data-beam].is-active .fw-comet { opacity: 1; }
+  .fw-dot { fill: #fff; stroke: #9cc3f3; stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; transition: opacity .3s, fill .3s, stroke .3s, transform .3s; }
+  [data-beam].is-active .fw-dot { opacity: 1; }
+  [data-beam].is-active .fw-dot.is-on { fill: #175bb5; stroke: #fff; transform: scale(1.35); }
   .fw-packet { opacity: 0; transition: opacity .3s; }
   .fw-packet.is-active { opacity: 1; }
-  .fw-node:hover { transform: translateY(-4px) scale(1.02); }
-  .fw-node[aria-pressed="true"] .fw-ic { animation: fw-pulse 2s ease-in-out infinite; }
-  .fw-play-icon { animation: fw-ring 2.2s ease-out infinite; }
+  .fw-seg { fill: none; stroke: #cfdff3; stroke-width: 5; stroke-linecap: round; transition: stroke .35s, stroke-width .35s; }
+  .fw-seg.is-preview { stroke: #9cc3f3; }
+  .fw-seg.is-active { stroke: url(#fw-beam); stroke-width: 6; }
+  .fw-ticks { fill: none; stroke: #9fbfe6; stroke-width: 2; stroke-dasharray: 1 8; }
+  .fw-ticks-2 { stroke: #c7d8ee; stroke-width: 1; stroke-dasharray: 18 10; }
+  .fw-pulse { fill: none; stroke: #3d8bf0; stroke-width: 1.5; opacity: 0; transform-box: fill-box; transform-origin: center; }
+  .fw-par { transition: transform .8s cubic-bezier(.16,1,.3,1); }
+  .fw-par-1 { transform: translate(calc(var(--px) * -6px), calc(var(--py) * -6px)); }
+  .fw-par-2 { transform: translate(calc(var(--px) * 10px), calc(var(--py) * 8px)); }
+  .fw-par-3 { transform: translate(calc(var(--px) * 4px), calc(var(--py) * 4px)); }
+  .fw-star-core { transform-box: fill-box; transform-origin: center; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .fw-star { animation: fw-twinkle 3.2s ease-in-out var(--d) infinite; }
+    .fw-orbit-0 { animation: fw-orbit 30s linear infinite; }
+    .fw-orbit-1 { animation: fw-orbit 46s linear infinite reverse; }
+    .fw-orbit-2 { animation: fw-orbit 60s linear infinite; }
+    .fw-comet { animation: fw-comet 2.1s linear infinite; }
+    .fw-ticks { animation: fw-spin 40s linear infinite; transform-box: fill-box; transform-origin: center; }
+    .fw-ticks-2 { animation-duration: 60s; animation-direction: reverse; }
+    .fw-pulse { animation: fw-pulse 3.2s ease-out infinite; }
+    .fw-pulse-2 { animation-delay: 1.6s; }
+    .fw-star-core { animation: fw-breathe 4s ease-in-out infinite; }
+    .fw-node[aria-pressed="true"] .fw-orb::after { animation: fw-spin 2.4s linear infinite; }
+    .fw-node:hover .fw-orb::before, .fw-node.is-preview .fw-orb::before { animation: fw-spin 8s linear infinite; }
+    .fw-tick-live { animation: fw-live 1.6s ease-in-out infinite; }
+  }
+  html[data-motion="off"] .fw-comet { display: none; }
+  @keyframes fw-twinkle { 50% { opacity: .25; } }
+  @keyframes fw-orbit { to { stroke-dashoffset: -180; } }
+  @keyframes fw-comet { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+  @keyframes fw-spin { to { transform: rotate(360deg); } }
+  @keyframes fw-pulse { 0% { opacity: .55; transform: scale(1); } 100% { opacity: 0; transform: scale(2.1); } }
+  @keyframes fw-breathe { 50% { transform: scale(.86); } }
+  @keyframes fw-live { 50% { box-shadow: 0 0 0 6px rgba(26,163,122,0); } }
   .fw-detail:not([hidden]) { animation: fw-swap .5s cubic-bezier(.16,1,.3,1); }
   @keyframes fw-swap { from { opacity: 0; transform: translateX(34px); } }
-  @keyframes fw-pulse { 50% { transform: scale(1.1); } }
-  @keyframes fw-ring { from { box-shadow: 0 0 0 0 rgba(255,255,255,.7); } to { box-shadow: 0 0 0 16px rgba(255,255,255,0); } }
   .fw-panel { background: #fff; border: 1px solid rgba(25,37,58,.08); border-radius: 2rem; padding: clamp(1.5rem, 1rem + 1vw, 2.25rem); box-shadow: 0 30px 60px -45px rgba(15, 63, 130, .6); }
   .fw-events { display: grid; gap: .625rem; }
   .fw-events li { display: flex; gap: .75rem; align-items: flex-start; padding: .625rem .75rem; border-radius: .75rem; background: var(--color-panel); border: 1px solid var(--color-line); animation: ns-in .45s ease-out both; animation-delay: var(--d); }
@@ -181,26 +303,72 @@ const outcomes = [
 </style>
 
 <script>
+  import { motionOK } from '../../scripts/motion';
   const root = document.querySelector<HTMLElement>('[data-framework]');
   if (root) {
     const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-outcome]'));
     const details = Array.from(root.querySelectorAll<HTMLElement>('[data-detail]'));
     const paths = Array.from(root.querySelectorAll<SVGPathElement>('[data-path]'));
+    const beams = Array.from(root.querySelectorAll<SVGGElement>('[data-beam]'));
+    const segs = Array.from(root.querySelectorAll<SVGPathElement>('[data-seg]'));
+    const ticker = root.querySelector<HTMLElement>('[data-fw-ticker]');
+    // Ticker text comes from the panel's own steps, so the two never disagree.
+    const steps = (id: string) => Array.from(root.querySelectorAll<HTMLElement>(`[data-detail="${id}"] .fw-events li`)).map((li) => {
+      const t = li.querySelector('strong')?.textContent ?? '';
+      const d = li.querySelector('.block')?.textContent ?? '';
+      return `${t} · ${d}`;
+    });
+    let active = buttons[0].dataset.outcome!;
+    let step = 0;
+    const showStep = () => {
+      const list = steps(active);
+      beams.forEach((b) => b.querySelectorAll('.fw-dot').forEach((d, j) => d.classList.toggle('is-on', motionOK() ? j === step : true)));
+      if (ticker) ticker.textContent = motionOK() ? `${String(step + 1).padStart(2, '0')}/${list.length}  ${list[step] ?? ''}` : list.map((x) => x.split(' · ')[0]).join(' → ');
+    };
     const select = (id: string) => {
+      active = id; step = 0;
       buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.outcome === id)));
       details.forEach((d) => (d.hidden = d.dataset.detail !== id));
       paths.forEach((p) => p.classList.toggle('is-active', p.dataset.path === id));
+      beams.forEach((b) => b.classList.toggle('is-active', b.dataset.beam === id));
+      segs.forEach((s) => s.classList.toggle('is-active', s.dataset.seg === id));
       root.querySelectorAll<SVGGElement>('[data-packet]').forEach((p) => p.classList.toggle('is-active', p.dataset.packet === id));
+      showStep();
     };
     const preview = (id: string | null) => {
       buttons.forEach((b) => b.classList.toggle('is-preview', b.dataset.outcome === id));
       paths.forEach((p) => p.classList.toggle('is-preview', p.dataset.path === id));
+      segs.forEach((s) => s.classList.toggle('is-preview', s.dataset.seg === id));
     };
     buttons.forEach((b) => {
       b.addEventListener('click', () => select(b.dataset.outcome!));
       b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') preview(b.dataset.outcome!); });
       b.addEventListener('pointerleave', () => preview(null));
+      b.addEventListener('focus', () => preview(b.dataset.outcome!));
+      b.addEventListener('blur', () => preview(null));
     });
-    select(buttons[0].dataset.outcome!);
+    select(active);
+
+    // Step through the active outcome in time with the packets, only while the map is on screen.
+    let visible = false;
+    if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0.2 }).observe(root);
+    setInterval(() => {
+      if (!visible || !motionOK()) return;
+      step = (step + 1) % Math.max(1, steps(active).length);
+      showStep();
+    }, 2100);
+    document.addEventListener('ns:motion', showStep);
+
+    // Pointer parallax on the decorative layers.
+    const stage = root.querySelector<HTMLElement>('.fw-stage');
+    if (stage) {
+      stage.addEventListener('pointermove', (e) => {
+        if (!motionOK() || e.pointerType !== 'mouse') return;
+        const r = stage.getBoundingClientRect();
+        stage.style.setProperty('--px', (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3));
+        stage.style.setProperty('--py', (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(3));
+      });
+      stage.addEventListener('pointerleave', () => { stage.style.setProperty('--px', '0'); stage.style.setProperty('--py', '0'); });
+    }
   }
 </script>
