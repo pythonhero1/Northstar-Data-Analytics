@@ -1,0 +1,47 @@
+---
+import Demo from './Demo.astro';
+const feats = [['calendar', 'Shared team calendar'], ['reminders', 'SMS reminders'], ['api', 'API access'], ['sso', 'Single sign-on']];
+const plans = { Starter: ['calendar'], Team: ['calendar', 'reminders'], Business: ['calendar', 'reminders', 'api', 'sso'] };
+---
+<Demo id="plan-flags" title="Plans and entitlements · scheduling SaaS (sample)" hint="Switch the customer's plan or start a trial. The app view shows exactly what that customer can use, and the MRR updates." wide>
+  <div class="pf" data-plans={JSON.stringify(plans)}>
+    <div>
+      <p class="ui-label">Customer: Brightside Clinics (sample)</p>
+      <div class="ui-tabs" role="group" aria-label="Plan">{Object.keys(plans).map((p, i) => <button type="button" class="ui-tab" aria-pressed={i === 0 ? 'true' : 'false'} data-plan={p}>{p}</button>)}</div>
+      <button type="button" class="ui-btn pf-gap" data-trial>Start 14-day Business trial</button>
+      <div class="pf-kpis pf-gap"><div class="ui-card ui-kpi"><b data-mrr>£29</b><span>Customer MRR</span></div><div class="ui-card ui-kpi"><b data-seats>5</b><span>Seats included</span></div></div>
+    </div>
+    <div class="pf-app">
+      <p class="ui-label">What their users see</p>
+      <ul class="pf-list">{feats.map(([k, l]) => <li data-f={k}><span>{l}</span><span class="ui-badge" data-st>locked</span></li>)}</ul>
+      <p class="pf-note" data-note>Starter plan active.</p>
+    </div>
+  </div>
+</Demo>
+<style>
+  .pf { display: grid; gap: 1rem; }
+  @media (min-width: 760px) { .pf { grid-template-columns: 1fr 1.1fr; } }
+  .pf-gap { margin-top: .75rem; }
+  .pf-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+  .pf-app { border: 1px solid var(--color-line); border-radius: .6rem; padding: .75rem; background: #fff; }
+  .pf-list { display: grid; gap: .35rem; }
+  .pf-list li { display: flex; justify-content: space-between; align-items: center; padding: .45rem .6rem; border-radius: .4rem; background: #f6f8fc; font-size: .8rem; font-weight: 600; color: var(--color-heading); }
+  .pf-note { margin-top: .6rem; font-size: .76rem; color: var(--color-muted); }
+</style>
+<script>
+  import { demo, $, $$ } from '../../scripts/demo-kit';
+  const PRICE: Record<string, [number, number]> = { Starter: [29, 5], Team: [89, 15], Business: [249, 50] };
+  demo('plan-flags', (root, ctx) => {
+    const plans: Record<string, string[]> = JSON.parse($(root, '[data-plans]').dataset.plans!);
+    const apply = (p: string, trial = false) => {
+      $$(root, '[data-plan]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.plan === p)));
+      $$(root, '[data-f]').forEach((li) => { const on = plans[p].includes(li.dataset.f!); const b = $(li, '[data-st]'); b.textContent = on ? (trial ? 'trial' : 'enabled') : 'locked'; b.className = `ui-badge ${on ? (trial ? 'b-amber' : 'b-green') : ''}`; });
+      $(root, '[data-mrr]').textContent = trial ? '£29' : `£${PRICE[p][0]}`; $(root, '[data-seats]').textContent = String(PRICE[p][1]);
+      const n = trial ? 'Business trial: all features on for 14 days, billing stays on Starter until they upgrade.' : `${p} plan active. Billing and entitlements updated together.`;
+      $(root, '[data-note]').textContent = n; ctx.status(n);
+    };
+    apply('Starter'); ctx.status('');
+    $$<HTMLButtonElement>(root, '[data-plan]').forEach((b) => b.addEventListener('click', () => { ctx.touched(); apply(b.dataset.plan!); }));
+    $(root, '[data-trial]').addEventListener('click', () => { ctx.touched(); apply('Business', true); });
+  });
+</script>

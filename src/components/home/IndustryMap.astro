@@ -18,11 +18,11 @@ const spots: Record<string, [number, number, number]> = {
   'industrial-field-services': [360, 200, 90],
 };
 const vb: [number, number, number, number] = [-300, -120, 760, 560];
-const ordered = [...industries].sort((a, b) => (spots[a.id][0] + spots[a.id][1]) - (spots[b.id][0] + spots[b.id][1]));
+const ordered = industries.filter((i) => i.id in spots).sort((a, b) => (spots[a.id][0] + spots[a.id][1]) - (spots[b.id][0] + spots[b.id][1]));
 ---
 <div class="im">
   <div class="im-stage">
-    <Scene vb={vb} id={SC} label="A district with one building for each industry Northstar works with. Illustrative.">
+    <Scene vb={vb} id={SC} label="A district with buildings for six of the industries Northstar works with. Illustrative.">
       <Prism scene={SC} x={-10} y={-10} w={520} d={360} h={8} tone="white" />
       <Flow scene={SC} id="ind-a" path={[[90, 150, 8], [410, 150, 8]]} packets={2} dur={4} />
       <Flow scene={SC} id="ind-b" path={[[250, 0, 8], [250, 330, 8]]} packets={1} dur={3.4} color="#7c5cd6" />
@@ -71,7 +71,7 @@ const ordered = [...industries].sort((a, b) => (spots[a.id][0] + spots[a.id][1])
       })}
     </Scene>
     <ul class="im-pins">
-      {industries.map((ind) => {
+      {ordered.map((ind) => {
         const [x, y, h] = spots[ind.id];
         const p = pct(vb, x + 50, y + 40, h + 26);
         return <li style={`left:${p.left};top:${p.top}`}><a href={industryUrl(ind.id)} class="im-pin" data-pin={ind.id}><span class="im-dot" aria-hidden="true"></span>{ind.data.title}</a></li>;

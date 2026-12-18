@@ -1,0 +1,81 @@
+---
+import Demo from './Demo.astro';
+const chunks = [
+  { id: 'A', src: 'Project report 2019 · Bridge deck survey · p.14', text: 'Chloride levels above 0.4% by cement weight triggered a full deck resurfacing recommendation.', role: 'all' },
+  { id: 'B', src: 'Inspection standard v6 · §3.2', text: 'Decks with chloride above 0.4% must be scheduled for resurfacing within 18 months.', role: 'all' },
+  { id: 'C', src: 'Client contract (restricted) · Fees schedule', text: 'Resurfacing works are charged at the restricted framework rate agreed for 2024.', role: 'manager' },
+  { id: 'D', src: 'Toolbox talk · Working at height', text: 'Harness checks are recorded before any work above two metres.', role: 'all' },
+];
+---
+<Demo id="rag-inspector" title="Retrieval inspector · engineering archive (sample)" hint="Choose a question and a role. See which passages are retrieved, which are filtered by permissions, and how the answer cites them." wide>
+  <div class="ri" data-chunks={JSON.stringify(chunks)}>
+    <div class="ri-ctl">
+      <label class="ui-label" for="ri-q">Question</label>
+      <select id="ri-q" class="ui-select" data-q>
+        <option value="chloride">When does a deck need resurfacing?</option>
+        <option value="fees">What do we charge for resurfacing?</option>
+        <option value="height">What checks happen before working at height?</option>
+        <option value="parking">Where do visitors park?</option>
+      </select>
+      <p class="ui-label ri-gap">Signed in as</p>
+      <div class="ui-tabs" role="group" aria-label="Role"><button type="button" class="ui-tab" aria-pressed="true" data-role="all">Engineer</button><button type="button" class="ui-tab" aria-pressed="false" data-role="manager">Manager</button></div>
+      <button type="button" class="ui-btn pri ri-gap" data-run>Retrieve and answer</button>
+    </div>
+    <div>
+      <p class="ui-label">Retrieved passages</p>
+      <ol class="ri-list" data-list>{chunks.map((c) => <li data-c={c.id}><span class="ui-badge" data-score>score –</span><b>[{c.id}] {c.src}</b><span>{c.text}</span></li>)}</ol>
+      <p class="ui-label ri-gap">Answer</p>
+      <p class="ui-out" data-ans>Run a question to see the grounded answer.</p>
+    </div>
+  </div>
+</Demo>
+<style>
+  .ri { display: grid; gap: 1rem; }
+  @media (min-width: 820px) { .ri { grid-template-columns: 15rem 1fr; } }
+  .ri-gap { margin-top: .75rem; }
+  .ri-list { display: grid; gap: .4rem; }
+  .ri-list li { display: grid; gap: .15rem; padding: .5rem .65rem; border: 1px solid var(--color-line); border-radius: .45rem; background: #fff; font-size: .78rem; transition: opacity .3s, border-color .3s, background-color .3s; }
+  .ri-list li b { color: var(--color-heading); font-size: .76rem; }
+  .ri-list li .ui-badge { justify-self: start; }
+  .ri-list li.hit { border-color: #207de9; background: #f3f8ff; }
+  .ri-list li.blocked { background: #fff6f5; border-color: #f2c4bf; }
+  .ri-list li.low { opacity: .55; }
+</style>
+<script>
+  import { demo, $, $$, wait } from '../../scripts/demo-kit';
+  const SCORES: Record<string, Record<string, number>> = {
+    chloride: { A: .82, B: .91, C: .41, D: .08 },
+    fees: { A: .44, B: .39, C: .88, D: .05 },
+    height: { A: .06, B: .11, C: .04, D: .93 },
+    parking: { A: .07, B: .05, C: .06, D: .12 },
+  };
+  const ANS: Record<string, [string, string[]]> = {
+    chloride: ['Schedule resurfacing within 18 months when chloride exceeds 0.4% by cement weight.', ['B', 'A']],
+    fees: ['Resurfacing is charged at the restricted 2024 framework rate.', ['C']],
+    height: ['A harness check is recorded before any work above two metres.', ['D']],
+  };
+  demo('rag-inspector', (root, ctx) => {
+    let role = 'all';
+    const chunks: { id: string; role: string }[] = JSON.parse($(root, '[data-chunks]').dataset.chunks!);
+    $$<HTMLButtonElement>(root, '[data-role]').forEach((b) => b.addEventListener('click', () => { role = b.dataset.role!; $$(root, '[data-role]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); ctx.touched(); }));
+    $(root, '[data-run]').addEventListener('click', async () => {
+      ctx.touched();
+      const q = $<HTMLSelectElement>(root, '[data-q]').value; const s = SCORES[q];
+      const ans = $(root, '[data-ans]'); ans.textContent = 'Searching…';
+      await wait(500);
+      const allowed: string[] = [];
+      chunks.forEach((c) => {
+        const li = $(root, `[data-c="${c.id}"]`); const ok = c.role === 'all' || role === 'manager';
+        li.classList.remove('hit', 'blocked', 'low');
+        const badge = $(li, '[data-score]');
+        if (!ok) { li.classList.add('blocked'); badge.textContent = 'filtered · no access'; badge.className = 'ui-badge b-red'; return; }
+        badge.textContent = `score ${s[c.id].toFixed(2)}`;
+        if (s[c.id] >= .6) { li.classList.add('hit'); badge.className = 'ui-badge b-blue'; allowed.push(c.id); } else { li.classList.add('low'); badge.className = 'ui-badge'; }
+      });
+      const a = ANS[q];
+      if (a && a[1].every((id) => allowed.includes(id))) { ans.textContent = `${a[0]} [${a[1].join('][')}]`; ctx.status(`Answered from ${a[1].length} passage(s).`); }
+      else if (a) { ans.textContent = 'I can’t answer this from documents you have access to. Ask a manager or request access.'; ctx.status('Relevant passage exists but is restricted for this role.'); }
+      else { ans.textContent = 'No passage scored above the threshold, so I won’t guess. This question has been logged for the content team.'; ctx.status('Nothing relevant found. No answer invented.'); }
+    });
+  });
+</script>

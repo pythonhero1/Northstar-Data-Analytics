@@ -1,0 +1,61 @@
+---
+import PolicyPage from '../components/PolicyPage.astro';
+const sections = [
+  { id: 'who', title: 'Who we are' },
+  { id: 'collect', title: 'What we collect' },
+  { id: 'use', title: 'How we use it' },
+  { id: 'basis', title: 'Legal basis' },
+  { id: 'share', title: 'Who we share it with' },
+  { id: 'keep', title: 'How long we keep it' },
+  { id: 'rights', title: 'Your rights' },
+  { id: 'security', title: 'Security' },
+  { id: 'changes', title: 'Changes and contact' },
+];
+---
+<PolicyPage title="Privacy Policy" description="How Northstar Data Analytics collects, uses and protects personal information from enquiries and client projects." kicker="Legal" lede="How we handle the information you share when you browse this site, send an enquiry or work with us on a project." updated="18 December 2026" sections={sections}>
+  <h2 id="who">Who we are</h2>
+  <p>Northstar Data Analytics builds websites, software, automation and reporting for businesses and individual clients. For the purposes of data protection law, Northstar Data Analytics is the controller of personal information collected through this website and our enquiry process.</p>
+
+  <h2 id="collect">What we collect</h2>
+  <p>We collect only what we need to reply to you and to deliver work you ask for.</p>
+  <ul>
+    <li><strong>Enquiry details:</strong> your name, email address, optional company name, the goal and service you select, your timeline, budget range and the project description you write.</li>
+    <li><strong>Project information:</strong> during an engagement, the contact details of the people we work with and the information needed to deliver the agreed scope.</li>
+    <li><strong>Browsing preferences:</strong> this site stores one setting in your browser, whether you have turned animation off. See the <a href="/cookies">Cookie Policy</a>.</li>
+  </ul>
+  <p>We do not run advertising trackers on this site, and we do not buy contact lists.</p>
+
+  <h2 id="use">How we use it</h2>
+  <ul>
+    <li>To reply to your enquiry, ask questions and arrange a discovery call.</li>
+    <li>To prepare a written scope and quote.</li>
+    <li>To deliver, support and invoice work you have agreed to.</li>
+    <li>To meet legal, tax and accounting obligations.</li>
+  </ul>
+  <p>We do not add you to marketing lists because you sent an enquiry.</p>
+
+  <h2 id="basis">Legal basis</h2>
+  <p>We process enquiry information to take steps at your request before entering into a contract, and project information to perform that contract. Some records are kept because the law requires it. Where we rely on legitimate interests, for example keeping a record of past enquiries to avoid duplicate contact, we balance this against your rights.</p>
+
+  <h2 id="share">Who we share it with</h2>
+  <p>We share personal information only with service providers that help us run the business, under contracts that require them to protect it:</p>
+  <ul>
+    <li>Website hosting and content delivery.</li>
+    <li>The service that delivers enquiry form submissions to us.</li>
+    <li>Email, document storage and accounting tools.</li>
+  </ul>
+  <p>We do not sell personal information. If a provider stores data outside the UK or European Economic Area, we use recognised safeguards such as standard contractual clauses.</p>
+
+  <h2 id="keep">How long we keep it</h2>
+  <p>Enquiries that do not lead to a project are deleted after a limited period. Client project records are kept for the length of the engagement and afterwards for as long as tax, accounting and contractual obligations require. The specific retention periods will be confirmed before this policy takes effect.</p>
+
+  <h2 id="rights">Your rights</h2>
+  <p>You can ask us to give you a copy of your information, correct it, delete it, restrict or object to how we use it, or transfer it to another provider. You can also complain to your data protection authority. In the UK this is the Information Commissioner's Office.</p>
+  <p>To make a request, use the <a href="/contact">enquiry form</a> and select "Not sure yet". We will reply within one month.</p>
+
+  <h2 id="security">Security</h2>
+  <p>We use access controls, encryption in transit and accounts with multi-factor authentication. During projects, client systems and credentials are kept in the client's own accounts wherever possible, as described in <a href="/company/how-we-work">How We Work</a>.</p>
+
+  <h2 id="changes">Changes and contact</h2>
+  <p>We will update this page if how we handle information changes, and show the date of the latest version at the top. Questions about this policy can be sent through the <a href="/contact">enquiry form</a>.</p>
+</PolicyPage>

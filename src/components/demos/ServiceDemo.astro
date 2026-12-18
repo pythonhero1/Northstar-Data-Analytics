@@ -29,6 +29,25 @@ import DeployPipeline from './DeployPipeline.astro';
 import HealthMonitor from './HealthMonitor.astro';
 import PerfToggles from './PerfToggles.astro';
 import SecurityScan from './SecurityScan.astro';
+import AbTest from './AbTest.astro';
+import SeoCrawl from './SeoCrawl.astro';
+import A11yFixer from './A11yFixer.astro';
+import PlanFlags from './PlanFlags.astro';
+import DealSync from './DealSync.astro';
+import ScopeSlicer from './ScopeSlicer.astro';
+import RagInspector from './RagInspector.astro';
+import ChatWidget from './ChatWidget.astro';
+import GenDraft from './GenDraft.astro';
+import TextThemes from './TextThemes.astro';
+import VisionInspect from './VisionInspect.astro';
+import ModelTrainer from './ModelTrainer.astro';
+import TenantMeter from './TenantMeter.astro';
+import CrmAssist from './CrmAssist.astro';
+import WarehouseModel from './WarehouseModel.astro';
+import ForecastChart from './ForecastChart.astro';
+import PrChecks from './PrChecks.astro';
+import MigrationWaves from './MigrationWaves.astro';
+import RestoreDrill from './RestoreDrill.astro';
 interface Props { id: string }
 const MAP: Record<string, any> = {
   'business-website-development': SitePreview,
@@ -60,6 +79,25 @@ const MAP: Record<string, any> = {
   'website-maintenance': HealthMonitor,
   'performance-optimization': PerfToggles,
   'security-hardening': SecurityScan,
+  'landing-page-optimization': AbTest,
+  'technical-seo': SeoCrawl,
+  'web-accessibility': A11yFixer,
+  'saas-product-development': PlanFlags,
+  'crm-erp-customization': DealSync,
+  'mvp-development': ScopeSlicer,
+  'rag-systems': RagInspector,
+  'ai-chatbots': ChatWidget,
+  'generative-ai-development': GenDraft,
+  'nlp-text-analytics': TextThemes,
+  'computer-vision': VisionInspect,
+  'machine-learning-models': ModelTrainer,
+  'ai-saas-development': TenantMeter,
+  'ai-integration': CrmAssist,
+  'data-warehousing': WarehouseModel,
+  'predictive-analytics': ForecastChart,
+  'devops-ci-cd': PrChecks,
+  'cloud-migration': MigrationWaves,
+  'backup-disaster-recovery': RestoreDrill,
 };
 const C = MAP[Astro.props.id];
 ---

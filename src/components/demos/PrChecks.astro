@@ -1,0 +1,46 @@
+---
+import Demo from './Demo.astro';
+const steps = [['install', 'Install dependencies'], ['lint', 'Lint and type check'], ['test', 'Unit and integration tests'], ['scan', 'Dependency security scan'], ['preview', 'Deploy preview environment']];
+---
+<Demo id="pr-checks" title="Pull request checks · client website (sample)" hint="Run the pipeline. A failing test blocks the merge; fix it and run again to get a preview link and an enabled merge button.">
+  <div class="pc">
+    <div class="pc-pr"><span class="ui-badge b-violet">PR #214</span><b>Add booking form to contact page</b></div>
+    <ol class="pc-steps">{steps.map(([k, l]) => <li data-s={k}><span class="pc-ico" aria-hidden="true">○</span><span>{l}</span><span class="ui-badge" data-st>queued</span></li>)}</ol>
+    <div class="pc-act">
+      <button type="button" class="ui-btn pri" data-run>Run checks</button>
+      <button type="button" class="ui-btn" data-fix disabled>Push fix</button>
+      <button type="button" class="ui-btn ok" data-merge disabled>Merge and release</button>
+    </div>
+    <p class="pc-note" data-note>Branch protection: all checks must pass and one reviewer must approve.</p>
+  </div>
+</Demo>
+<style>
+  .pc-pr { display: flex; gap: .5rem; align-items: center; font-size: .85rem; color: var(--color-heading); }
+  .pc-steps { display: grid; gap: .3rem; margin-top: .7rem; }
+  .pc-steps li { display: grid; grid-template-columns: 1.2rem 1fr auto; align-items: center; gap: .5rem; padding: .45rem .6rem; border-radius: .4rem; background: #f6f8fc; font-size: .8rem; }
+  .pc-ico { color: var(--color-muted); font-weight: 700; }
+  .pc-act { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .8rem; }
+  .pc-note { margin-top: .6rem; font-size: .78rem; color: var(--color-muted); }
+  .pc-note a { color: var(--color-brand-strong); font-weight: 700; }
+</style>
+<script>
+  import { demo, $, $$, wait } from '../../scripts/demo-kit';
+  demo('pr-checks', (root, ctx) => {
+    let fixed = false;
+    const set = (k: string, st: string, cls: string, ico: string) => { const li = $(root, `[data-s="${k}"]`); const b = $(li, '[data-st]'); b.textContent = st; b.className = `ui-badge ${cls}`; $(li, '.pc-ico').textContent = ico; };
+    const run = async () => {
+      ctx.touched(); $<HTMLButtonElement>(root, '[data-run]').disabled = true; $<HTMLButtonElement>(root, '[data-fix]').disabled = true;
+      const keys = $$(root, '[data-s]').map((l) => l.dataset.s!); keys.forEach((k) => set(k, 'queued', '', '○'));
+      for (const k of keys) {
+        set(k, 'running', 'b-blue', '…'); await wait(450);
+        if (k === 'test' && !fixed) { set(k, '1 failed', 'b-red', '✕'); keys.slice(keys.indexOf(k) + 1).forEach((r) => set(r, 'skipped', '', '–')); $(root, '[data-note]').textContent = 'booking-form.test: "rejects past dates" failed. Merge is blocked.'; $<HTMLButtonElement>(root, '[data-fix]').disabled = false; ctx.status('A test failed. The merge stays blocked.'); return; }
+        set(k, 'passed', 'b-green', '✓');
+      }
+      $(root, '[data-note]').innerHTML = 'All checks passed. Preview: <span class="mono">pr-214.preview.example.com</span> (sample)';
+      $<HTMLButtonElement>(root, '[data-merge]').disabled = false; ctx.status('All checks passed. Preview ready for review.');
+    };
+    $(root, '[data-run]').addEventListener('click', run);
+    $(root, '[data-fix]').addEventListener('click', () => { fixed = true; run(); });
+    $(root, '[data-merge]').addEventListener('click', () => { $<HTMLButtonElement>(root, '[data-merge]').disabled = true; $(root, '[data-note]').textContent = 'Merged. Released to production in 2 min 14 s with automatic rollback armed.'; ctx.status('Released.'); });
+  });
+</script>

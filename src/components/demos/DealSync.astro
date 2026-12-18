@@ -1,0 +1,53 @@
+---
+import Demo from './Demo.astro';
+const deals = [
+  { id: 'D-301', co: 'Oakfield Stores', val: 4200, stage: 0 },
+  { id: 'D-302', co: 'Riverside Café Group', val: 1850, stage: 1 },
+  { id: 'D-303', co: 'Pennine Hardware', val: 7600, stage: 2 },
+];
+const stages = ['Quote sent', 'Negotiation', 'Won'];
+---
+<Demo id="deal-sync" title="CRM to ERP · wholesale distributor (sample)" hint="Move deals through the pipeline. When a deal is marked Won, the automation creates a sales order in the ERP and checks stock." wide>
+  <div class="ds" data-deals={JSON.stringify(deals)}>
+    <div class="ds-board">
+      {stages.map((s, i) => <section class="ds-col" aria-label={s}><p class="ui-label">{s}</p><ul data-col={i}>{deals.filter((d) => d.stage === i).map((d) => <li data-d={d.id}><b>{d.co}</b><span class="mono">{d.id} · £{d.val.toLocaleString('en-GB')}</span>{i < 2 && <button type="button" class="ui-btn" data-move={d.id} aria-label={`Move ${d.co} to next stage`}>Next stage →</button>}</li>)}</ul></section>)}
+    </div>
+    <div>
+      <p class="ui-label">ERP · sales orders</p>
+      <ol class="ui-log ds-log" data-log tabindex="0" aria-label="Automation log"><li><time>--:--</time><span class="info">Rule: when stage = Won → create sales order, reserve stock</span></li></ol>
+    </div>
+  </div>
+</Demo>
+<style>
+  .ds { display: grid; gap: 1rem; }
+  @media (min-width: 900px) { .ds { grid-template-columns: 1.6fr 1fr; } }
+  .ds-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+  .ds-col { background: #f6f8fc; border-radius: .5rem; padding: .5rem; min-height: 12rem; }
+  .ds-col ul { display: grid; gap: .4rem; }
+  .ds-col li { display: grid; gap: .25rem; padding: .5rem; border-radius: .4rem; background: #fff; border: 1px solid var(--color-line); font-size: .76rem; animation: ui-in .3s var(--ease); }
+  .ds-col li b { color: var(--color-heading); }
+  .ds-col li .mono { font-size: .68rem; color: var(--color-muted); }
+  .ds-col li .ui-btn { min-height: 1.9rem; font-size: .72rem; padding: .2rem .5rem; }
+  .ds-log { height: 12rem; }
+</style>
+<script>
+  import { demo, $, $$, wait, logLine } from '../../scripts/demo-kit';
+  const STOCK: Record<string, string> = { 'D-301': 'in stock', 'D-302': 'in stock', 'D-303': '2 lines short · backorder raised' };
+  demo('deal-sync', (root, ctx) => {
+    const deals: { id: string; co: string; val: number; stage: number }[] = JSON.parse($(root, '[data-deals]').dataset.deals!);
+    const log = $(root, '[data-log]');
+    const bind = () => $$<HTMLButtonElement>(root, '[data-move]').forEach((b) => { b.onclick = () => move(b.dataset.move!); });
+    const move = async (id: string) => {
+      ctx.touched(); const d = deals.find((x) => x.id === id)!; d.stage++;
+      const li = $(root, `[data-d="${id}"]`); $(root, `[data-col="${d.stage}"]`).append(li);
+      if (d.stage === 2) {
+        li.querySelector('[data-move]')?.remove();
+        logLine(log, `${d.id} Won · ${d.co}`, 'info'); await wait(400);
+        logLine(log, `ERP: sales order SO-${id.slice(2)}0 created · £${d.val.toLocaleString('en-GB')}`); await wait(300);
+        logLine(log, `Stock check: ${STOCK[id]}`, STOCK[id].includes('short') ? 'warn' : 'ok');
+        ctx.status(`${d.co} won. Sales order created without re-keying.`);
+      } else ctx.status(`${d.co} moved to negotiation.`);
+    };
+    bind();
+  });
+</script>

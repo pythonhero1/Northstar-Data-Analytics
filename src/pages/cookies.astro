@@ -1,0 +1,32 @@
+---
+import PolicyPage from '../components/PolicyPage.astro';
+const sections = [
+  { id: 'summary', title: 'Summary' },
+  { id: 'what', title: 'What we store' },
+  { id: 'third', title: 'Third-party services' },
+  { id: 'control', title: 'Your choices' },
+  { id: 'changes', title: 'Changes' },
+];
+---
+<PolicyPage title="Cookie Policy" description="Which cookies and browser storage the Northstar Data Analytics website uses, and how to control them." kicker="Legal" lede="This site keeps browser storage to a minimum. Here is exactly what it stores and why." updated="18 December 2026" sections={sections}>
+  <h2 id="summary">Summary</h2>
+  <p>This website does not set advertising or analytics cookies. It stores one preference in your browser so the site remembers whether you turned animation off. If we add analytics in future, we will update this page and ask for your consent first where the law requires it.</p>
+
+  <h2 id="what">What we store</h2>
+  <table>
+    <thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Purpose</th><th scope="col">Duration</th></tr></thead>
+    <tbody>
+      <tr><td><code>ns-motion</code></td><td>Local storage</td><td>Remembers whether you switched animations off using the motion control.</td><td>Until you clear it</td></tr>
+    </tbody>
+  </table>
+  <p>This setting is strictly necessary to provide a feature you asked for, so it does not need consent. It never leaves your device.</p>
+
+  <h2 id="third">Third-party services</h2>
+  <p>Our hosting provider may use strictly necessary technical measures to deliver the site securely and protect it from abuse. The enquiry form sends your details only when you submit it.</p>
+
+  <h2 id="control">Your choices</h2>
+  <p>You can clear local storage at any time in your browser settings, and you can block storage entirely. The site still works, but it will not remember your animation preference.</p>
+
+  <h2 id="changes">Changes</h2>
+  <p>We will update this page whenever what the site stores changes, and show the date of the latest version at the top. See also the <a href="/privacy">Privacy Policy</a>.</p>
+</PolicyPage>

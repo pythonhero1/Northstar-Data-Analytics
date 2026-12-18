@@ -75,10 +75,10 @@ test('contact ticket summarises the form as it is filled', async ({ page }) => {
 });
 
 test('every service page has a working demo that responds and resets', async ({ page }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(480_000);
   await page.goto('/services');
   const urls = await page.locator('#groups a[href^="/services/"]').evaluateAll((as) => [...new Set(as.map((a) => (a as HTMLAnchorElement).pathname).filter((p) => p.split('/').length === 4))]);
-  expect(urls.length).toBe(29);
+  expect(urls.length).toBe(48);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   for (const url of urls) {
@@ -142,7 +142,7 @@ test('industry environment: zone pins update the inspector', async ({ page }) =>
 test('industries index: comparator tabs with arrow keys', async ({ page }) => {
   await page.goto('/industries');
   const tabs = page.locator('[data-cmp] [role=tab]');
-  await expect(tabs).toHaveCount(6);
+  await expect(tabs).toHaveCount(16);
   await tabs.first().click();
   await page.keyboard.press('ArrowRight');
   await expect(tabs.nth(1)).toBeFocused();
@@ -191,4 +191,44 @@ test('reduced motion: interactive components still work and settle instantly', a
   await page.waitForTimeout(300);
   expect(await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length)).toBe(0);
   await ctx.close();
+});
+
+test('pricing: estimator sizes the project and shows no invented prices', async ({ page }) => {
+  await page.goto('/pricing');
+  await expect(page.locator('.pr-model')).toHaveCount(4);
+  await expect(page.locator('.pr-price').first()).toContainText('Quoted after discovery');
+  const est = page.locator('[data-est]');
+  await expect(est.locator('[data-size]')).toHaveText('Small');
+  await est.getByLabel('More than 20').check();
+  await est.getByLabel('3 or more').check();
+  await est.getByLabel('It is the core').check();
+  await expect(est.locator('[data-size]')).toHaveText('Large');
+  await est.getByLabel('What are you building?').selectOption('ai-automation');
+  await expect(est.locator('[data-go]')).toHaveAttribute('href', '/contact?goal=ai-automation');
+});
+
+test('readiness assessment scores all four areas and suggests next steps', async ({ page }) => {
+  await page.goto('/resources/project-readiness-assessment');
+  const qs = page.locator('[data-ra] fieldset');
+  await expect(qs).toHaveCount(8);
+  for (let i = 0; i < 8; i++) await qs.nth(i).locator('input').nth(i < 4 ? 2 : 0).check();
+  await expect(page.locator('[data-answered]')).toHaveText('8 of 8 answered');
+  await expect(page.locator('[data-v="Goals"]')).toHaveText('100%');
+  await expect(page.locator('[data-v="Data"]')).toHaveText('0%');
+  await expect(page.locator('[data-title]')).toContainText('Nearly ready');
+  await expect(page.locator('[data-tips] li')).toHaveCount(2);
+});
+
+test('policy pages: draft notice until data handling is approved', async ({ page }) => {
+  for (const p of ['/privacy', '/terms', '/cookies']) {
+    await page.goto(p);
+    await expect(page.locator('h1')).toBeVisible();
+    await expect(page.locator('.pol-draft'), p).toContainText('Draft for owner review');
+    await expect(page.locator('.pol-toc a').first()).toBeVisible();
+  }
+  const live = process.env.LIVE_URL;
+  if (live) {
+    await page.goto(live + '/privacy');
+    await expect(page.locator('.pol-draft')).toHaveCount(0);
+  }
 });

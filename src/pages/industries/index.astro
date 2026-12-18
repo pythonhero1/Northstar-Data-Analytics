@@ -84,12 +84,11 @@ const { industries, pick, solutionMap } = await getCatalog();
   .ix-hero { padding-block: clamp(2.5rem, 2rem + 3vw, 4.5rem) 1rem; border-bottom: 1px solid var(--color-line); }
   
   .ix-cmp { margin-top: 2rem; }
-  .ix-tabs:not([hidden]) { display: flex; gap: .25rem; overflow-x: auto; border-bottom: 2px solid var(--color-heading); scrollbar-width: thin; }
-  @media (min-width: 64rem) { .ix-tabs:not([hidden]) { flex-wrap: wrap; overflow: visible; } }
-  .ix-tab { flex-shrink: 0; display: inline-flex; gap: .5rem; align-items: baseline; padding: .8rem 1rem; min-height: 2.75rem; border: 0; background: none; font-weight: 700; color: var(--color-muted); cursor: pointer; border-radius: .5rem .5rem 0 0; transition: background-color .2s, color .2s; }
+  .ix-tabs:not([hidden]) { display: flex; flex-wrap: wrap; gap: .45rem; margin-bottom: 1.25rem; }
+  .ix-tab { display: inline-flex; gap: .45rem; align-items: baseline; padding: .5rem .95rem; min-height: 2.5rem; border: 1px solid rgba(25,37,58,.1); background: #fff; font-weight: 700; font-size: .88rem; color: var(--ink-soft); cursor: pointer; border-radius: 999px; box-shadow: 0 6px 16px -14px rgba(25,37,58,.5); transition: background-color .2s, color .2s, border-color .2s; }
   .ix-tab .mono { font-size: .7rem; color: var(--color-brand-strong); }
-  .ix-tab:hover { color: var(--color-heading); background: #f3f8ff; }
-  .ix-tab[aria-selected="true"] { background: var(--color-heading); color: #fff; }
+  .ix-tab:hover { color: var(--color-heading); background: var(--sky); border-color: rgba(23,91,181,.25); }
+  .ix-tab[aria-selected="true"] { background: var(--color-heading); border-color: var(--color-heading); color: #fff; }
   .ix-tab[aria-selected="true"] .mono { color: #8ec5ff; }
   .ix-panels { display: grid; gap: 2rem; }
   .ix-cmp.is-tabs .ix-panels { gap: 0; }

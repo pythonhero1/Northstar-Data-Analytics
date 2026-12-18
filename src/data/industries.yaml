@@ -153,3 +153,264 @@
   solutions: [field-service-operations, invoice-processing, approval-workflows, sales-inventory-reporting]
   services: [mobile-applications, internal-business-tools, operational-analytics, intelligent-document-processing]
   cta: Discuss your field operations
+
+# ---------- Added 2026-12-18: catalog expansion ----------
+- id: healthcare
+  title: Healthcare & Clinics
+  order: 7
+  icon: activity
+  headline: Booking, patient communication and reporting for clinics and care providers
+  summary: Patient-facing websites, booking flows, intake automation and operational dashboards for private clinics, practices and care providers.
+  intro: Clinics lose time to phone booking, paper intake forms and reports assembled by hand from several systems. We build the patient-facing and back-office tools around your existing practice management system, within the data protection obligations you already have. We do not build clinical decision tools or give clinical advice.
+  workflows:
+    - title: Online booking and reminders
+      body: Appointments booked online with reminders that reduce missed visits.
+    - title: Patient intake
+      body: Forms completed before the visit and filed to the right record.
+    - title: Patient questions
+      body: Opening hours, preparation and billing questions answered from approved content.
+    - title: Clinic performance
+      body: Utilization, no-shows and revenue per site in one dashboard.
+  constraints:
+    - Health data is special category data and needs strict access control
+    - Practice management systems often have limited APIs
+    - Clinical content must be approved by qualified staff
+  integrations: [Cliniko, Semble, Jane, Calendly, Twilio, Stripe, Microsoft 365, Power BI]
+  measures: [Missed appointments, Online booking share, Intake completed before visit, Utilization per clinician, Time to answer patient questions]
+  solutions: [client-onboarding, customer-self-service, sales-inventory-reporting]
+  services: [business-website-development, client-portals, ai-chatbots, data-warehousing, business-intelligence-dashboards]
+  cta: Discuss your clinic
+
+- id: financial-services
+  title: Financial Services & Fintech
+  order: 8
+  icon: receipt
+  headline: Onboarding, document handling and reporting for financial firms and fintech products
+  summary: Client onboarding flows, document processing, portals and data platforms for advisers, lenders, accountants and fintech startups.
+  intro: Financial firms handle identity checks, document collection and reporting under close regulatory attention, often with processes that grew around email and spreadsheets. We build systems that make these processes faster and auditable, and we design around your compliance team's requirements rather than claiming regulatory approval ourselves.
+  workflows:
+    - title: Client onboarding
+      body: Applications, identity checks and document collection in one tracked flow.
+    - title: Document processing
+      body: Bank statements, payslips and forms read and checked with human review.
+    - title: Client portal
+      body: Clients see status, upload documents and sign securely.
+    - title: Management reporting
+      body: Pipeline, conversion and book performance from one data model.
+  constraints:
+    - Audit trails are needed for every decision and change
+    - Identity and anti-money-laundering checks use approved providers
+    - Customer data residency and retention rules apply
+  integrations: [Onfido, Stripe, Plaid, Xero, Salesforce, DocuSign, Snowflake, Power BI]
+  measures: [Application completion rate, Time to decision, Documents re-requested, Manual review rate, Cost per application]
+  solutions: [client-onboarding, invoice-processing, approval-workflows]
+  services: [intelligent-document-processing, client-portals, saas-product-development, data-warehousing, security-hardening]
+  cta: Discuss your firm
+
+- id: legal
+  title: Legal Services
+  order: 9
+  icon: briefcase
+  headline: Intake, document automation and knowledge search for law firms
+  summary: Enquiry intake, matter onboarding, document drafting, knowledge search and client portals for law firms and legal teams.
+  intro: Law firms receive enquiries that need conflict checks, matters that need consistent onboarding and documents that are drafted from precedents. Much of this is still manual. We build tools that speed up intake and drafting while lawyers stay responsible for advice and every client-facing document.
+  workflows:
+    - title: Enquiry intake
+      body: Enquiries captured, triaged by practice area and checked for conflicts.
+    - title: Matter onboarding
+      body: Engagement letters, identity checks and fee estimates sent and tracked.
+    - title: Precedent search
+      body: Past documents and know-how searched with answers that cite the source.
+    - title: Document drafting
+      body: First drafts assembled from approved templates for lawyer review.
+  constraints:
+    - Client confidentiality and privilege must be protected
+    - Professional conduct rules govern client communication
+    - Matter data must stay within approved systems
+  integrations: [Clio, LEAP, iManage, NetDocuments, DocuSign, Microsoft 365, SharePoint]
+  measures: [Enquiry response time, Enquiry to instruction rate, Onboarding time, Drafting time per document, Write-offs]
+  solutions: [lead-intake-routing, client-onboarding, internal-knowledge-search]
+  services: [rag-systems, ai-knowledge-assistants, generative-ai-development, client-portals, n8n-workflow-automation]
+  cta: Discuss your firm
+
+- id: insurance
+  title: Insurance
+  order: 10
+  icon: shield
+  headline: Quote, claims and broker workflows that move faster with fewer re-keys
+  summary: Quote journeys, claims intake, document processing and broker portals for insurers, MGAs and brokers.
+  intro: Insurance processes depend on forms, documents and hand-offs between brokers, underwriters and claims handlers. We build quote and claims journeys, extract data from submissions and give teams a clear view of the pipeline, with people making underwriting and claims decisions.
+  workflows:
+    - title: Quote journeys
+      body: Online quote forms that collect the right risk details first time.
+    - title: Claims intake
+      body: First notice of loss with photos and documents captured and routed.
+    - title: Submission processing
+      body: Broker submissions and schedules read and checked before underwriting.
+    - title: Portfolio reporting
+      body: Quotes, binds, claims and loss ratios in one view.
+  constraints:
+    - Decisions must be explainable and auditable
+    - Pricing and underwriting rules sit with your actuaries and underwriters
+    - Data sharing with brokers and partners is contract-bound
+  integrations: [Guidewire, Applied Epic, Salesforce, DocuSign, Twilio, Snowflake, Power BI]
+  measures: [Quote completion rate, Time to quote, Claims cycle time, Submission handling time, Re-keyed fields]
+  solutions: [lead-intake-routing, approval-workflows, invoice-processing]
+  services: [intelligent-document-processing, computer-vision, client-portals, predictive-analytics, ai-agents]
+  cta: Discuss your insurance workflow
+
+- id: manufacturing
+  title: Manufacturing
+  order: 11
+  icon: factory
+  headline: Production data, quality checks and B2B ordering for manufacturers
+  summary: Production dashboards, quality inspection, B2B ordering portals and ERP integrations for small and mid-sized manufacturers.
+  intro: Manufacturers often run production on an ERP, spreadsheets and paper travellers, with quality checks recorded by hand and customer orders arriving by email. We connect these into systems that show what is happening on the floor and give customers a simpler way to order.
+  workflows:
+    - title: B2B ordering
+      body: Trade customers order, reorder and track deliveries through a portal.
+    - title: Production visibility
+      body: Output, downtime and scrap visible by line and shift.
+    - title: Quality inspection
+      body: Inspection photos and measurements checked and recorded consistently.
+    - title: Demand planning
+      body: Forecasts that inform materials purchasing and capacity.
+  constraints:
+    - Shop-floor connectivity and devices vary
+    - ERP customization can be costly to change
+    - Production cannot stop for system changes
+  integrations: [Odoo, SAP Business One, Microsoft Dynamics 365, Katana, Power BI, Azure IoT, Shopify B2B]
+  measures: [On-time delivery, Overall equipment effectiveness, Scrap rate, Order entry time, Forecast accuracy]
+  solutions: [field-service-operations, sales-inventory-reporting, crm-system-integration]
+  services: [crm-erp-customization, client-portals, computer-vision, predictive-analytics, operational-analytics]
+  cta: Discuss your operation
+
+- id: logistics-transport
+  title: Logistics & Transport
+  order: 12
+  icon: truck
+  headline: Bookings, tracking and proof of delivery for logistics and transport firms
+  summary: Customer booking portals, driver apps, tracking updates, document processing and operational dashboards for couriers, hauliers and freight forwarders.
+  intro: Logistics teams spend hours answering "where is it?" calls, re-keying bookings and chasing paperwork. We build booking and tracking tools, driver apps for proof of delivery, and dashboards that show performance by route and customer.
+  workflows:
+    - title: Bookings and quotes
+      body: Customers book and get quotes online instead of by email and phone.
+    - title: Tracking updates
+      body: Status updates and ETAs sent automatically.
+    - title: Proof of delivery
+      body: Signatures, photos and exceptions captured by drivers on mobile.
+    - title: Paperwork processing
+      body: Delivery notes, invoices and customs documents read and matched.
+  constraints:
+    - Drivers need apps that work offline and are quick to use
+    - Data comes from many carrier and telematics systems
+    - Peak periods leave little room for change
+  integrations: [Samsara, Webfleet, ShipStation, Descartes, Twilio, Xero, Google Maps Platform]
+  measures: [On-time delivery, Calls per shipment, Proof of delivery capture rate, Invoice processing time, Cost per drop]
+  solutions: [field-service-operations, customer-self-service, invoice-processing]
+  services: [mobile-applications, client-portals, intelligent-document-processing, api-integrations, operational-analytics]
+  cta: Discuss your logistics operation
+
+- id: hospitality-travel
+  title: Hospitality & Travel
+  order: 13
+  icon: home
+  headline: Direct bookings, guest communication and revenue reporting for hospitality
+  summary: Booking websites, guest messaging, upsells and revenue dashboards for hotels, restaurants, venues and tour operators.
+  intro: Hospitality businesses pay commission on bookings they could take directly, answer the same guest questions all day and piece together revenue from several systems. We build direct booking sites, guest assistants and reporting that ties channels, rooms and covers together.
+  workflows:
+    - title: Direct booking
+      body: Fast booking pages connected to your booking engine or reservation system.
+    - title: Guest communication
+      body: Pre-arrival messages and common questions answered automatically.
+    - title: Upsells and packages
+      body: Extras and packages offered at the right point in the journey.
+    - title: Revenue reporting
+      body: Occupancy, average rate and channel mix in one dashboard.
+  constraints:
+    - Booking engines and channel managers limit what can change
+    - Seasonal peaks set release windows
+    - Guest data is spread across several platforms
+  integrations: [Mews, Cloudbeds, SiteMinder, OpenTable, ResDiary, Stripe, WhatsApp Business, Looker Studio]
+  measures: [Direct booking share, Commission paid, Guest response time, Upsell revenue per booking, Occupancy]
+  solutions: [customer-self-service, lead-intake-routing, sales-inventory-reporting]
+  services: [business-website-development, landing-page-optimization, ai-chatbots, sales-marketing-analytics, technical-seo]
+  cta: Discuss your venue
+
+- id: construction
+  title: Construction & Trades
+  order: 14
+  icon: wrench
+  headline: Quotes, job management and site reporting for builders and trades
+  summary: Enquiry and quote flows, job tracking, site photo reporting and job costing for construction firms, contractors and trades.
+  intro: Builders and trades juggle enquiries, quotes, site photos, variations and invoices across phones, spreadsheets and paper. We build tools that capture enquiries, track jobs from quote to completion and keep site evidence organized.
+  workflows:
+    - title: Enquiries and quotes
+      body: Enquiries qualified and quotes produced from standard rates.
+    - title: Job tracking
+      body: Jobs, schedules and subcontractors in one view.
+    - title: Site reporting
+      body: Photos, checklists and snags captured on mobile and checked.
+    - title: Job costing
+      body: Labour, materials and variations compared with the quote.
+  constraints:
+    - Crews work on site with patchy connectivity
+    - Health and safety records must be kept
+    - Variations need client approval before work proceeds
+  integrations: [Procore, Fergus, Tradify, Xero, QuickBooks, Google Workspace, Twilio]
+  measures: [Quote turnaround, Win rate, Job margin, Snags at handover, Days to invoice]
+  solutions: [field-service-operations, lead-intake-routing, approval-workflows]
+  services: [internal-business-tools, mobile-applications, computer-vision, landing-page-optimization, operational-analytics]
+  cta: Discuss your jobs
+
+- id: nonprofits
+  title: Nonprofits & Charities
+  order: 15
+  icon: handshake
+  headline: Donations, volunteers and impact reporting for charities and nonprofits
+  summary: Donation journeys, supporter CRM, volunteer coordination and impact dashboards for charities, foundations and community organizations.
+  intro: Charities need to raise funds, coordinate volunteers and report impact, often with small teams and donated software. We build donation and volunteer journeys that work well on mobile, connect them to your supporter CRM and make impact reporting less of a scramble.
+  workflows:
+    - title: Donations
+      body: One-off and regular giving with Gift Aid capture where it applies.
+    - title: Volunteer coordination
+      body: Sign-ups, shifts and reminders managed in one place.
+    - title: Supporter records
+      body: Donations, events and communications linked to each supporter.
+    - title: Impact reporting
+      body: Outcomes and funding reported for trustees and funders.
+  constraints:
+    - Budgets are tight and nonprofit software discounts shape choices
+    - Fundraising data protection rules apply
+    - Small teams need tools that are easy to maintain
+  integrations: [Salesforce Nonprofit Cloud, Beacon, Donorfy, Stripe, GoCardless, Mailchimp, Google Workspace]
+  measures: [Donation conversion rate, Regular giver retention, Volunteer no-shows, Cost to raise £1, Reporting time]
+  solutions: [client-onboarding, crm-system-integration, sales-inventory-reporting]
+  services: [business-website-development, web-accessibility, crm-erp-customization, automated-reporting, website-maintenance]
+  cta: Discuss your charity
+
+- id: media-publishing
+  title: Media & Publishing
+  order: 16
+  icon: book
+  headline: Subscriptions, content operations and audience data for publishers
+  summary: Fast publishing sites, subscription and paywall flows, editorial workflow automation and audience analytics for publishers and creators.
+  intro: Publishers need fast sites that rank, subscription flows that convert and editorial processes that do not slow down as output grows. We build publishing platforms, automate content operations and combine audience and revenue data.
+  workflows:
+    - title: Publishing platform
+      body: Fast, search-friendly sites editors can manage without developers.
+    - title: Subscriptions
+      body: Paywalls, trials and subscriber accounts connected to billing.
+    - title: Content operations
+      body: Tagging, summaries and distribution automated with editorial approval.
+    - title: Audience analytics
+      body: Engagement, conversion and churn by section and channel.
+  constraints:
+    - Publishing schedules leave little downtime
+    - Search traffic must survive platform changes
+    - Editorial standards apply to any automated content
+  integrations: [WordPress VIP, Ghost, Contentful, Piano, Stripe, Mailchimp, Google Analytics 4, BigQuery]
+  measures: [Page speed, Subscriber conversion rate, Churn, Articles per editor, Search traffic]
+  solutions: [customer-self-service, approval-workflows, sales-inventory-reporting]
+  services: [wordpress-development, technical-seo, generative-ai-development, nlp-text-analytics, sales-marketing-analytics]
+  cta: Discuss your publication

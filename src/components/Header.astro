@@ -25,7 +25,7 @@ const grouped = new Set(solutionGroups.flatMap((g) => g.ids));
 const ungrouped = solutions.filter((s) => !grouped.has(s.id));
 if (ungrouped.length) solutionGroups[solutionGroups.length - 1].items.push(...ungrouped);
 
-const resourceLinks = [{ label: 'All resources', href: '/resources' }, ...articles.map((a) => ({ label: a.data.title, href: articleUrl(a.id) }))];
+const resourceLinks = [{ label: 'All resources', href: '/resources' }, { label: 'Project readiness assessment', href: '/resources/project-readiness-assessment' }, ...articles.map((a) => ({ label: a.data.title, href: articleUrl(a.id) }))];
 const demoLinks = [
   { label: 'Workflow builder', href: '/services/ai-automation/n8n-workflow-automation', kind: 'ai-automation' },
   { label: 'Storefront and cart', href: '/services/web-ecommerce/shopify-development', kind: 'web-ecommerce' },
@@ -34,6 +34,7 @@ const demoLinks = [
 const companyLinks = [
   { label: 'About Northstar', href: '/company' },
   { label: 'How We Work', href: '/company/how-we-work' },
+  { label: 'Pricing', href: '/pricing' },
   { label: 'Discuss Your Project', href: '/contact' },
 ];
 ---
@@ -116,9 +117,9 @@ const companyLinks = [
             <button type="button" class="nav-trigger" aria-expanded="false" aria-controls="menu-industries" data-menu-trigger data-active={isActive('/industries') ? 'true' : undefined}>Industries <Icon name="chevron" size={16} class="chev" /></button>
             <div id="menu-industries" class="mega-panel" hidden data-menu-panel>
               <div class="container-ns grid grid-cols-[1fr_17rem] gap-8 py-8">
-                <ul class="grid grid-cols-3 gap-x-6 gap-y-2">
+                <ul class="grid grid-cols-4 gap-x-5 gap-y-1">
                   {industries.map((i) => (
-                    <li><a class="mega-row !items-start" href={industryUrl(i.id)}><Icon name={i.data.icon} size={18} class="mt-0.5 text-[var(--color-brand-strong)]" /><span><span class="block">{i.data.title}</span><small class="block font-normal text-[var(--color-muted)] text-[0.8125rem] leading-snug mt-0.5">{i.data.summary.split(' for ')[0]}</small></span></a></li>
+                    <li><a class="mega-row !items-start" href={industryUrl(i.id)}><Icon name={i.data.icon} size={18} class="mt-0.5 text-[var(--color-brand-strong)]" /><span class="block">{i.data.title}</span></a></li>
                   ))}
                 </ul>
                 <div class="border-l border-[var(--color-line)] pl-6">

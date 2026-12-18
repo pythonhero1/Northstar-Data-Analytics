@@ -61,8 +61,37 @@ path	template	working_title	status
 /company/how-we-work	approach	How We Work	required
 /contact	contact	Discuss Your Project	required
 /404	not-found	Page Not Found	required
-/privacy	policy	Privacy Policy	review
-/terms	policy	Terms of Use	review
-/cookies	policy	Cookie Policy	review
-/pricing	pricing	Packages and Pricing	review
-/resources/project-readiness-assessment	assessment	Project Readiness Assessment	review
+/privacy	policy	Privacy Policy	required
+/terms	policy	Terms of Use	required
+/cookies	policy	Cookie Policy	required
+/pricing	pricing	Packages and Pricing	required
+/resources/project-readiness-assessment	assessment	Project Readiness Assessment	required
+/services/web-ecommerce/landing-page-optimization	service	Landing Pages & Conversion Optimization	required
+/services/web-ecommerce/technical-seo	service	Technical SEO	required
+/services/web-ecommerce/web-accessibility	service	Web Accessibility	required
+/services/custom-software/saas-product-development	service	SaaS Product Development	required
+/services/custom-software/crm-erp-customization	service	CRM & ERP Customization	required
+/services/custom-software/mvp-development	service	MVP Development	required
+/services/ai-automation/rag-systems	service	RAG Systems	required
+/services/ai-automation/ai-chatbots	service	AI Chatbots	required
+/services/ai-automation/generative-ai-development	service	Generative AI Development	required
+/services/ai-automation/nlp-text-analytics	service	NLP & Text Analytics	required
+/services/ai-automation/computer-vision	service	Computer Vision	required
+/services/ai-automation/machine-learning-models	service	Machine Learning & Deep Learning	required
+/services/ai-automation/ai-saas-development	service	AI SaaS Development	required
+/services/ai-automation/ai-integration	service	AI Integration for Existing Software	required
+/services/data-analytics/data-warehousing	service	Data Warehousing & Modeling	required
+/services/data-analytics/predictive-analytics	service	Predictive Analytics & Forecasting	required
+/services/cloud-support/devops-ci-cd	service	DevOps & CI/CD	required
+/services/cloud-support/cloud-migration	service	Cloud Migration	required
+/services/cloud-support/backup-disaster-recovery	service	Backup & Disaster Recovery	required
+/industries/healthcare	industry	Healthcare & Clinics	required
+/industries/financial-services	industry	Financial Services & Fintech	required
+/industries/legal	industry	Legal Services	required
+/industries/insurance	industry	Insurance	required
+/industries/manufacturing	industry	Manufacturing	required
+/industries/logistics-transport	industry	Logistics & Transport	required
+/industries/hospitality-travel	industry	Hospitality & Travel	required
+/industries/construction	industry	Construction & Trades	required
+/industries/nonprofits	industry	Nonprofits & Charities	required
+/industries/media-publishing	industry	Media & Publishing	required

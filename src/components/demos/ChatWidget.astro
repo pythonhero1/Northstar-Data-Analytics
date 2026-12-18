@@ -1,0 +1,57 @@
+---
+import Demo from './Demo.astro';
+const quick = ['Where is my order?', 'What is your returns policy?', 'My sofa arrived damaged', 'Can I speak to a person?'];
+---
+<Demo id="chat-widget" title="Website chat · furniture store (sample)" hint="Pick a message or type one. The bot looks up a sample order, answers from policy, opens a ticket, or hands over with a summary.">
+  <div class="cw">
+    <div class="cw-win">
+      <div class="cw-head"><span class="cw-dot"></span> Northstar Homes · assistant</div>
+      <div class="cw-msgs" data-msgs aria-live="polite"><p class="cw-bot">Hi! I can check orders, explain returns or get you to the team. Try order number NS-4182.</p></div>
+      <div class="cw-chips">{quick.map((q) => <button type="button" class="tag cw-chip" data-q={q}>{q}</button>)}</div>
+      <form class="cw-form" data-form><label class="ui-sr" for="cw-in">Message</label><input id="cw-in" class="ui-input" placeholder="Type a message or order number" autocomplete="off" /><button class="ui-btn pri" type="submit">Send</button></form>
+    </div>
+    <aside class="cw-side">
+      <p class="ui-label">Behind the scenes</p>
+      <ol class="ui-log cw-log" data-log tabindex="0" aria-label="System actions"><li><time>--:--</time><span class="info">Waiting for a message</span></li></ol>
+    </aside>
+  </div>
+</Demo>
+<style>
+  .cw { display: grid; gap: 1rem; }
+  @media (min-width: 760px) { .cw { grid-template-columns: 1.3fr 1fr; } }
+  .cw-win { border: 1px solid var(--color-line); border-radius: .8rem; overflow: hidden; background: #fff; }
+  .cw-head { display: flex; align-items: center; gap: .45rem; padding: .55rem .8rem; background: var(--color-ink-950); color: #fff; font-weight: 700; font-size: .8rem; }
+  .cw-dot { width: .5rem; height: .5rem; border-radius: 999px; background: #61e3ba; }
+  .cw-msgs { display: grid; gap: .45rem; align-content: start; height: 12rem; overflow-y: auto; padding: .7rem; background: #f6f8fc; }
+  .cw-msgs :global(p) { max-width: 85%; padding: .45rem .7rem; border-radius: .8rem; font-size: .8rem; animation: ui-in .3s var(--ease); }
+  .cw-msgs :global(.cw-bot) { background: #fff; border: 1px solid var(--color-line); }
+  .cw-msgs :global(.cw-me) { justify-self: end; background: var(--color-brand-strong); color: #fff; }
+  .cw-msgs :global(.cw-hand) { background: #fff4e0; border: 1px solid #f3d9a4; }
+  .cw-chips { display: flex; flex-wrap: wrap; gap: .3rem; padding: .5rem .7rem 0; }
+  .cw-chip { cursor: pointer; font-size: .72rem; }
+  .cw-form { display: flex; gap: .4rem; padding: .5rem .7rem .7rem; }
+  .cw-log { height: 15rem; }
+</style>
+<script>
+  import { demo, $, $$, wait, logLine } from '../../scripts/demo-kit';
+  demo('chat-widget', (root, ctx) => {
+    const msgs = $(root, '[data-msgs]'); const log = $(root, '[data-log]');
+    let first = true;
+    const say = (cls: string, t: string) => { const p = document.createElement('p'); p.className = cls; p.textContent = t; msgs.append(p); msgs.scrollTop = msgs.scrollHeight; };
+    const act = (m: string, c = 'ok') => { if (first) { log.innerHTML = ''; first = false; } logLine(log, m, c); };
+    const send = async (q: string) => {
+      if (!q.trim()) return; ctx.touched(); say('cw-me', q); await wait(450);
+      if (/ns-?\d{3,}|order|where/i.test(q)) {
+        const num = (q.match(/ns-?\d{3,}/i)?.[0] || 'NS-4182').toUpperCase();
+        act(`orders.lookup(${num})`, 'info'); await wait(350);
+        if (num.replace('-', '') === 'NS4182') { act('status: out_for_delivery'); say('cw-bot', `Order ${num} is out for delivery today between 2pm and 4pm. You’ll get a text 30 minutes before.`); ctx.status('Answered from the order system.'); }
+        else { act('not found', 'warn'); say('cw-bot', `I couldn’t find ${num}. Please check the number on your confirmation email.`); ctx.status('Lookup failed. No status invented.'); }
+      } else if (/return|refund/i.test(q)) { act('kb.search("returns") → Returns policy §1', 'info'); say('cw-bot', 'You can return unused items within 30 days for a full refund. Large items are collected free of charge. [Returns policy §1]'); ctx.status('Answered from approved policy content.'); }
+      else if (/damag|broken|scratch/i.test(q)) { act('tickets.create(priority=high, type=damage)', 'info'); await wait(300); act('ticket #8821 created'); say('cw-bot', 'Sorry about that. I’ve opened ticket #8821 for damaged delivery. Please reply with a photo and the team will contact you today.'); ctx.status('Ticket created in the helpdesk.'); }
+      else if (/person|human|agent|someone/i.test(q)) { act('handover → live chat queue', 'warn'); act('summary attached to conversation'); say('cw-bot cw-hand', 'Connecting you to the team now. I’ve shared a summary so you won’t need to repeat yourself.'); ctx.status('Handed over to a person with context.'); }
+      else { act('no approved answer found', 'warn'); say('cw-bot', 'I’m not sure about that, so I won’t guess. Would you like me to pass it to the team?'); ctx.status('Outside approved content. Offered a person.'); }
+    };
+    $$<HTMLButtonElement>(root, '[data-q]').forEach((b) => b.addEventListener('click', () => send(b.dataset.q!)));
+    $<HTMLFormElement>(root, '[data-form]').addEventListener('submit', (e) => { e.preventDefault(); const i = $<HTMLInputElement>(root, '#cw-in'); send(i.value); i.value = ''; });
+  });
+</script>

@@ -1,0 +1,46 @@
+---
+import Demo from './Demo.astro';
+---
+<Demo id="ab-test" title="Landing page test · roofing quotes (sample)" hint="Pick what variant B changes, then run traffic. The result is only called when the sample is large enough; otherwise it says so.">
+  <div class="ab">
+    <div class="ab-ctl">
+      <p class="ui-label">Variant B changes</p>
+      <div class="ui-tabs" role="group" aria-label="Change tested"><button type="button" class="ui-tab" aria-pressed="true" data-v="form">Form: 7 fields → 3</button><button type="button" class="ui-tab" aria-pressed="false" data-v="head">Headline wording</button><button type="button" class="ui-tab" aria-pressed="false" data-v="color">Button colour</button></div>
+      <div class="ab-run"><button type="button" class="ui-btn" data-run="500">Run 500 visitors</button><button type="button" class="ui-btn pri" data-run="6000">Run 6,000 visitors</button></div>
+    </div>
+    <div class="ab-res">
+      {['A', 'B'].map((v) => <div class="ui-card ab-card"><p class="ui-label">Variant {v}</p><b class="mono" data-rate={v}>–</b><span data-n={v}>0 visitors</span></div>)}
+      <p class="ab-verdict" data-verdict>No data yet. Stopping rule: at least 2,500 visitors per variant.</p>
+    </div>
+  </div>
+</Demo>
+<style>
+  .ab { display: grid; gap: 1rem; }
+  @media (min-width: 760px) { .ab { grid-template-columns: 1fr 1fr; } }
+  .ab-run { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .8rem; }
+  .ab-res { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; align-content: start; }
+  .ab-card b { display: block; font-size: 1.4rem; color: var(--color-heading); }
+  .ab-card span { font-size: .72rem; color: var(--color-muted); }
+  .ab-verdict { grid-column: 1 / -1; font-size: .8rem; font-weight: 600; color: var(--color-heading); }
+</style>
+<script>
+  import { demo, $, $$, wait } from '../../scripts/demo-kit';
+  const LIFT: Record<string, number> = { form: .021, head: .004, color: 0 };
+  const label: Record<string, string> = { form: 'shorter form', head: 'new headline', color: 'button colour' };
+  demo('ab-test', (root, ctx) => {
+    let v = 'form';
+    $$<HTMLButtonElement>(root, '[data-v]').forEach((b) => b.addEventListener('click', () => { v = b.dataset.v!; $$(root, '[data-v]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); }));
+    $$<HTMLButtonElement>(root, '[data-run]').forEach((b) => b.addEventListener('click', async () => {
+      ctx.touched(); const n = +b.dataset.run! / 2; $(root, '[data-verdict]').textContent = 'Running…'; await wait(600);
+      const base = .042; const noise = n < 1000 ? .009 : .001;
+      const a = base + (v === 'color' ? noise : -noise / 2); const bb = base + LIFT[v] + (v === 'color' ? -noise : noise / 3);
+      $(root, '[data-rate="A"]').textContent = `${(a * 100).toFixed(1)}%`; $(root, '[data-rate="B"]').textContent = `${(bb * 100).toFixed(1)}%`;
+      $(root, '[data-n="A"]').textContent = `${n.toLocaleString('en-GB')} visitors`; $(root, '[data-n="B"]').textContent = `${n.toLocaleString('en-GB')} visitors`;
+      let msg: string;
+      if (n < 2500) msg = 'Too early to call. The difference could be noise at this sample size. Keep running.';
+      else if (LIFT[v] > .01) msg = `B wins: the ${label[v]} lifts quote requests with high confidence. Ship B.`;
+      else msg = `No meaningful difference for the ${label[v]}. Keep A and test something bigger.`;
+      $(root, '[data-verdict]').textContent = msg; ctx.status(msg);
+    }));
+  });
+</script>

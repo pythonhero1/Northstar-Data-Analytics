@@ -1,0 +1,44 @@
+---
+import Demo from './Demo.astro';
+const loads = [
+  { id: 'files', l: 'File shares (1.2 TB)', opts: ['Move to SharePoint', 'Rehost on VM', 'Retire'], cost: [0, 140, 0], def: 0 },
+  { id: 'practice', l: 'Practice management app', opts: ['Vendor cloud version', 'Rehost on VM', 'Retire'], cost: [220, 310, 0], def: 0 },
+  { id: 'sql', l: 'SQL reporting database', opts: ['Managed database', 'Rehost on VM', 'Retire'], cost: [95, 160, 0], def: 0 },
+  { id: 'print', l: 'Print server', opts: ['Cloud print service', 'Rehost on VM', 'Retire'], cost: [18, 70, 0], def: 2 },
+];
+---
+<Demo id="migration-waves" title="Cloud migration plan · accountancy practice (sample)" hint="Choose a strategy for each workload. The monthly estimate and migration waves update. Estimates are illustrative." wide>
+  <div class="mw" data-loads={JSON.stringify(loads)}>
+    <table class="ui-table">
+      <thead><tr><th scope="col">Workload</th><th scope="col">Strategy</th><th scope="col">Est. / month</th><th scope="col">Wave</th></tr></thead>
+      <tbody>{loads.map((w) => <tr data-w={w.id}><td><b>{w.l}</b></td><td><label class="ui-sr" for={`mw-${w.id}`}>Strategy for {w.l}</label><select id={`mw-${w.id}`} class="ui-select" data-sel={w.id}>{w.opts.map((o, i) => <option value={i} selected={i === w.def}>{o}</option>)}</select></td><td class="mono" data-c>£{w.cost[w.def]}</td><td data-wave>–</td></tr>)}</tbody>
+    </table>
+    <div class="mw-sum"><div class="ui-kpi"><b data-tot>–</b><span>Estimated monthly cloud cost</span></div><div class="ui-kpi"><b>£410</b><span>Current server lease + support</span></div><p data-note></p></div>
+  </div>
+</Demo>
+<style>
+  .mw { display: grid; gap: .8rem; overflow-x: auto; }
+  .mw .ui-select { min-width: 11rem; }
+  .mw-sum { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: center; }
+  .mw-sum p { flex: 1 1 16rem; font-size: .8rem; font-weight: 600; color: var(--color-heading); }
+</style>
+<script>
+  import { demo, $, $$ } from '../../scripts/demo-kit';
+  demo('migration-waves', (root, ctx) => {
+    const loads: { id: string; opts: string[]; cost: number[] }[] = JSON.parse($(root, '[data-loads]').dataset.loads!);
+    const calc = () => {
+      let tot = 0; let w = 1;
+      loads.forEach((l) => {
+        const i = +$<HTMLSelectElement>(root, `[data-sel="${l.id}"]`).value; const row = $(root, `[data-w="${l.id}"]`);
+        tot += l.cost[i]; $(row, '[data-c]').textContent = `£${l.cost[i]}`;
+        $(row, '[data-wave]').innerHTML = i === 2 ? '<span class="ui-badge">retire</span>' : `<span class="ui-badge b-blue">Wave ${l.id === 'files' || l.id === 'print' ? 1 : l.id === 'sql' ? 2 : 3}</span>`;
+        if (i !== 2) w++;
+      });
+      $(root, '[data-tot]').textContent = `£${tot}`;
+      const msg = tot < 410 ? `About £${410 - tot} a month below today, plus no server replacement. Cutovers planned over 3 weekends.` : `About £${tot - 410} a month above today. Consider managed services instead of VMs.`;
+      $(root, '[data-note]').textContent = msg; return msg;
+    };
+    calc();
+    $$<HTMLSelectElement>(root, '[data-sel]').forEach((s) => s.addEventListener('change', () => { ctx.touched(); ctx.status(calc()); }));
+  });
+</script>

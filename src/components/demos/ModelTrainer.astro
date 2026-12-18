@@ -1,0 +1,51 @@
+---
+import Demo from './Demo.astro';
+const feats = [['tenure', 'Months subscribed'], ['skips', 'Boxes skipped recently'], ['tickets', 'Support tickets'], ['discount', 'Joined on a discount'], ['postcode', 'Postcode (risky proxy)']];
+---
+<Demo id="model-trainer" title="Churn model · subscription boxes (sample)" hint="Pick features and train. Compare against the baseline on held-out data. The model can only be deployed if it beats the baseline without risky features.">
+  <div class="mt">
+    <div>
+      <p class="ui-label">Features</p>
+      <ul class="mt-feats">{feats.map(([k, l]) => <li><label><input type="checkbox" data-f={k} checked={k === 'tenure'} /> {l}</label></li>)}</ul>
+      <button type="button" class="ui-btn pri mt-gap" data-train>Train and evaluate</button>
+    </div>
+    <div>
+      <div class="mt-kpis">
+        <div class="ui-card ui-kpi"><b data-auc>–</b><span>Model AUC (held-out)</span></div>
+        <div class="ui-card ui-kpi"><b>0.62</b><span>Baseline: recent skips rule</span></div>
+      </div>
+      <p class="ui-label mt-gap">Top-decile capture</p>
+      <div class="ui-meter"><span style="width:0%" data-cap></span></div>
+      <p class="mt-note" data-note>Not trained yet.</p>
+      <button type="button" class="ui-btn ok mt-gap" data-deploy disabled>Deploy to retention team</button>
+    </div>
+  </div>
+</Demo>
+<style>
+  .mt { display: grid; gap: 1rem; }
+  @media (min-width: 720px) { .mt { grid-template-columns: 1fr 1.2fr; } }
+  .mt-feats { display: grid; gap: .35rem; font-size: .8rem; }
+  .mt-feats label { display: flex; gap: .45rem; align-items: center; cursor: pointer; }
+  .mt-gap { margin-top: .8rem; }
+  .mt-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+  .mt-note { margin-top: .5rem; font-size: .78rem; color: var(--color-muted); }
+</style>
+<script>
+  import { demo, $, $$, wait } from '../../scripts/demo-kit';
+  const W: Record<string, number> = { tenure: .05, skips: .1, tickets: .04, discount: .03, postcode: .02 };
+  demo('model-trainer', (root, ctx) => {
+    $(root, '[data-train]').addEventListener('click', async () => {
+      ctx.touched();
+      const on = $$<HTMLInputElement>(root, '[data-f]').filter((c) => c.checked).map((c) => c.dataset.f!);
+      $(root, '[data-note]').textContent = 'Training on 18 months of history…'; await wait(700);
+      const auc = Math.min(.86, .55 + on.reduce((s, k) => s + W[k], 0));
+      $(root, '[data-auc]').textContent = on.length ? auc.toFixed(2) : '–';
+      ($(root, '[data-cap]') as HTMLElement).style.width = `${Math.round((auc - .5) * 200)}%`;
+      const risky = on.includes('postcode'); const beats = auc > .62 + .05;
+      const dep = $<HTMLButtonElement>(root, '[data-deploy]'); dep.disabled = !(beats && !risky);
+      const note = !on.length ? 'Select at least one feature.' : risky ? 'Postcode can act as a proxy for protected characteristics. Remove it before deployment.' : beats ? `Beats the baseline by ${(auc - .62).toFixed(2)} AUC. Ready for review.` : 'Not clearly better than the simple rule. Keep the rule or add better features.';
+      $(root, '[data-note]').textContent = note; ctx.status(note);
+    });
+    $(root, '[data-deploy]').addEventListener('click', () => { $(root, '[data-note]').textContent = 'Deployed. Weekly scores go to the retention queue; accuracy and drift are monitored.'; $<HTMLButtonElement>(root, '[data-deploy]').disabled = true; ctx.status('Model deployed with monitoring.'); });
+  });
+</script>

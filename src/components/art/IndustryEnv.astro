@@ -18,6 +18,16 @@ const PROPS: Record<string, string[]> = {
   'real-estate-property': ['houses', 'board', 'screen', 'vault'],
   'education-training': ['campus', 'screen', 'board', 'vault'],
   'industrial-field-services': ['board', 'van', 'site', 'chart'],
+  healthcare: ['office', 'screen', 'portal', 'chart'],
+  'financial-services': ['portal', 'vault', 'tower', 'chart'],
+  legal: ['office', 'vault', 'screen', 'board'],
+  insurance: ['portal', 'houses', 'vault', 'chart'],
+  manufacturing: ['portal', 'site', 'warehouse', 'chart'],
+  'logistics-transport': ['screen', 'van', 'warehouse', 'vault'],
+  'hospitality-travel': ['tower', 'screen', 'store', 'chart'],
+  construction: ['board', 'site', 'houses', 'chart'],
+  nonprofits: ['screen', 'campus', 'office', 'chart'],
+  'media-publishing': ['screen', 'portal', 'board', 'chart'],
 };
 const kinds = PROPS[id] ?? ['office', 'screen', 'board', 'chart'];
 const zones = workflows.slice(0, 4).map((w, k) => ({ ...w, k, kind: kinds[k], x: (k % 2) * 160, y: Math.floor(k / 2) * 160 }));

@@ -1,0 +1,50 @@
+---
+import Demo from './Demo.astro';
+---
+<Demo id="crm-assist" title="AI inside your CRM · recruitment record (sample)" hint="Use the assist actions on the record. Each suggestion can be accepted or rejected, and only data on this record is used.">
+  <div class="ca">
+    <article class="ca-rec">
+      <p class="ui-label">Candidate #C-2291 (sample)</p>
+      <dl class="ca-dl"><dt>Role interest</dt><dd>Senior data analyst, hybrid</dd><dt>Last contact</dt><dd>12 days ago</dd><dt>Notes</dt><dd>Strong SQL and Power BI. Wants 3 office days max. Notice period 1 month. Asked about salary bands above £60k. Prefers Manchester or Leeds.</dd></dl>
+    </article>
+    <div>
+      <p class="ui-label">Assist</p>
+      <div class="ca-btns"><button type="button" class="ui-btn" data-a="sum">Summarize notes</button><button type="button" class="ui-btn" data-a="email">Draft follow-up</button><button type="button" class="ui-btn" data-a="next">Suggest next step</button></div>
+      <p class="ui-out ca-out" data-out>Pick an action. Suggestions appear here for you to accept or reject.</p>
+      <div class="ca-acts" data-acts hidden><button type="button" class="ui-btn ok" data-ok>Accept</button><button type="button" class="ui-btn warn" data-no>Reject</button></div>
+      <p class="ca-tally" data-tally>Accepted 0 · Rejected 0</p>
+    </div>
+  </div>
+</Demo>
+<style>
+  .ca { display: grid; gap: 1rem; }
+  @media (min-width: 760px) { .ca { grid-template-columns: 1fr 1.2fr; } }
+  .ca-rec { border: 1px solid var(--color-line); border-radius: .5rem; padding: .75rem; background: #fff; }
+  .ca-dl { display: grid; grid-template-columns: 6.5rem 1fr; gap: .35rem .6rem; font-size: .78rem; }
+  .ca-dl dt { color: var(--color-muted); font-weight: 700; }
+  .ca-dl dd { color: var(--color-heading); }
+  .ca-btns { display: flex; flex-wrap: wrap; gap: .35rem; }
+  .ca-out { margin-top: .6rem; min-height: 5.5rem; font-family: var(--font-sans); font-size: .82rem; line-height: 1.5; }
+  .ca-acts { display: flex; gap: .4rem; margin-top: .5rem; }
+  html.js .ca-acts[hidden] { display: none; }
+  .ca-tally { margin-top: .5rem; font-size: .74rem; color: var(--color-muted); }
+</style>
+<script>
+  import { demo, $, $$, wait } from '../../scripts/demo-kit';
+  const OUT: Record<string, string> = {
+    sum: 'Senior analyst (SQL, Power BI). Hybrid, max 3 office days. 1-month notice. Expects above £60k. Manchester or Leeds.',
+    email: 'Hi, following up on your search for a senior data analyst role. I have two hybrid roles in Manchester with up to 3 office days and bands above £60k. Are you free for a 15-minute call this week?',
+    next: 'Match to open roles: "Senior BI Analyst · Manchester · £62–68k" and "Analytics Lead · Leeds · £65k". Schedule a call within 3 days (last contact 12 days ago).',
+  };
+  demo('crm-assist', (root, ctx) => {
+    let a = 0, r = 0;
+    const acts = $(root, '[data-acts]'); const out = $(root, '[data-out]');
+    const tally = () => { $(root, '[data-tally]').textContent = `Accepted ${a} · Rejected ${r}`; };
+    $$<HTMLButtonElement>(root, '[data-a]').forEach((b) => b.addEventListener('click', async () => {
+      ctx.touched(); out.textContent = 'Reading this record only…'; acts.hidden = true; await wait(550);
+      out.textContent = OUT[b.dataset.a!]; acts.hidden = false; ctx.status('Suggestion ready. Nothing is saved or sent until you accept.');
+    }));
+    $(root, '[data-ok]').addEventListener('click', () => { a++; tally(); acts.hidden = true; ctx.status('Accepted and saved to the record with an audit entry.'); });
+    $(root, '[data-no]').addEventListener('click', () => { r++; tally(); acts.hidden = true; out.textContent = 'Rejected. Feedback recorded to improve suggestions.'; ctx.status('Rejected. Nothing was changed.'); });
+  });
+</script>

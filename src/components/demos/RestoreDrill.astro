@@ -1,0 +1,37 @@
+---
+import Demo from './Demo.astro';
+const snaps = ['Today 13:00', 'Today 12:00', 'Today 11:00', 'Yesterday 23:00'];
+---
+<Demo id="restore-drill" title="Restore drill · online shop database (sample)" hint="Simulate an incident, pick a restore point and run the restore. The drill is timed against the agreed recovery targets.">
+  <div class="rd">
+    <div class="rd-targets"><div class="ui-kpi"><b>1 h</b><span>Max data loss (RPO)</span></div><div class="ui-kpi"><b>60 min</b><span>Max downtime (RTO)</span></div></div>
+    <div class="rd-row">
+      <button type="button" class="ui-btn warn" data-inc>Simulate incident at 13:20</button>
+      <label class="rd-pt"><span class="ui-label">Restore point</span><select class="ui-select" data-pt aria-label="Restore point">{snaps.map((s, i) => <option value={i}>{s}</option>)}</select></label>
+      <button type="button" class="ui-btn pri" data-restore disabled>Run restore</button>
+    </div>
+    <ol class="ui-log rd-log" data-log tabindex="0" aria-label="Drill log"><li><time>--:--</time><span class="info">Hourly encrypted backups · copies in a second region</span></li></ol>
+  </div>
+</Demo>
+<style>
+  .rd-targets { display: flex; gap: 1.5rem; }
+  .rd-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; margin-top: .8rem; }
+  .rd-pt { display: grid; min-width: 11rem; }
+  .rd-log { height: 9rem; margin-top: .8rem; }
+</style>
+<script>
+  import { demo, $, wait, logLine } from '../../scripts/demo-kit';
+  demo('restore-drill', (root, ctx) => {
+    const log = $(root, '[data-log]');
+    $(root, '[data-inc]').addEventListener('click', () => { ctx.touched(); logLine(log, 'Incident: orders table corrupted by a faulty import', 'err', '13:20'); $<HTMLButtonElement>(root, '[data-restore]').disabled = false; $<HTMLButtonElement>(root, '[data-inc]').disabled = true; ctx.status('Incident declared. Choose a restore point.'); });
+    $(root, '[data-restore]').addEventListener('click', async () => {
+      const i = +$<HTMLSelectElement>(root, '[data-pt]').value; const loss = [20, 80, 140, 860][i];
+      $<HTMLButtonElement>(root, '[data-restore]').disabled = true;
+      logLine(log, `Restoring snapshot ${['13:00', '12:00', '11:00', 'yesterday 23:00'][i]} to standby`, 'info', '13:24'); await wait(500);
+      logLine(log, 'Integrity checks passed · row counts verified', 'ok', '13:51'); await wait(400);
+      logLine(log, 'Traffic switched to restored database', 'ok', '13:58');
+      const rpoOk = loss <= 60; const msg = `Recovered in 38 min (target 60). Data loss ${loss} min (target 60) · ${rpoOk ? 'both targets met' : 'RPO missed, choose a more recent point'}.`;
+      logLine(log, msg, rpoOk ? 'ok' : 'warn', '13:58'); ctx.status(msg);
+    });
+  });
+</script>

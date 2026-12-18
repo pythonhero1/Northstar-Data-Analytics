@@ -45,7 +45,8 @@ const year = new Date().getFullYear();
       <h2 id="f-industries" class="footer-h">Industries</h2>
       <ul class="footer-list">
         <li><a href="/industries">All industries</a></li>
-        {industries.map((s) => <li><a href={industryUrl(s.id)}>{s.data.title}</a></li>)}
+        {industries.slice(0, 8).map((s) => <li><a href={industryUrl(s.id)}>{s.data.title}</a></li>)}
+        {industries.length > 8 && <li><a href="/industries">All {industries.length} industries</a></li>}
       </ul>
     </nav>
     <nav aria-labelledby="f-company">
@@ -54,6 +55,7 @@ const year = new Date().getFullYear();
         <li><a href="/company">About Northstar</a></li>
         <li><a href="/company/how-we-work">How We Work</a></li>
         <li><a href="/case-studies">Case Studies</a></li>
+        <li><a href="/pricing">Pricing</a></li>
         <li><a href="/resources">Resources</a></li>
         <li><a href="/contact">Discuss Your Project</a></li>
       </ul>
@@ -62,6 +64,7 @@ const year = new Date().getFullYear();
   <div class="ft-base">
     <div class="container-ns py-5 flex flex-col sm:flex-row gap-2 justify-between text-sm text-[#9db2d0] mono">
       <p>© {year} {COMPANY.name}. All rights reserved.</p>
+      <ul class="ft-legal" aria-label="Legal"><li><a href="/privacy">Privacy</a></li><li><a href="/terms">Terms</a></li><li><a href="/cookies">Cookies</a></li></ul>
       <p>Diagrams, demos and sample figures on this site are illustrative unless stated otherwise.</p>
     </div>
   </div>
@@ -77,6 +80,9 @@ const year = new Date().getFullYear();
   .ft-groups { display: grid; gap: .5rem; }
   .ft-groups a { display: flex; align-items: center; gap: .9rem; padding: .7rem .9rem; border: 1px solid var(--line-dark); border-radius: .6rem; color: #fff; font-weight: 700; text-decoration: none; background: rgba(255,255,255,.02); transition: background-color .3s, border-color .3s, transform .4s var(--ease); }
   .ft-groups a:hover { background: rgba(255,255,255,.06); border-color: rgba(140,190,255,.5); transform: translateX(6px); }
+  .ft-legal { display: flex; gap: 1rem; }
+  .ft-legal a { color: #c9d8ee; text-decoration: none; }
+  .ft-legal a:hover { color: #fff; text-decoration: underline; }
   .ft-cols { display: grid; gap: 2.5rem; padding-block: 3.5rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ft-brand { grid-column: 1 / -1; }
   @media (min-width: 1024px) { .ft-cols { grid-template-columns: 1.3fr repeat(4, 1fr); } .ft-brand { grid-column: auto; } }

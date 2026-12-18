@@ -125,9 +125,10 @@ const COVER: Record<string, [string, string]> = { Websites: ['#3a91f2', '#134d9b
       <div class="ind-grid">
         <div class="art-card ind-map"><IndustryMap industries={industries} /></div>
         <ul class="ind-list">
-          {industries.map((i) => (
+          {industries.slice(0, 6).map((i) => (
             <li><a href={industryUrl(i.id)} class="ind-row"><span class="ind-ic"><Icon name={i.data.icon} size={18} /></span><span class="ind-tx"><b>{i.data.title}</b><small>{i.data.summary.split(' for ')[0]}</small></span><Icon name="arrow" size={16} class="ind-go" /></a></li>
           ))}
+          {industries.length > 6 && <li><a href="/industries" class="ind-row ind-more"><span class="ind-ic"><Icon name="grid" size={18} /></span><span class="ind-tx"><b>{industries.length - 6} more industries</b><small>{industries.slice(6, 10).map((i) => i.data.title.split(' &')[0]).join(', ')} and others</small></span><Icon name="arrow" size={16} class="ind-go" /></a></li>}
         </ul>
       </div>
     </div>

@@ -1,0 +1,54 @@
+---
+/**
+ * Shared layout for legal pages. Until the owner approves the wording
+ * (PUBLIC_DATA_HANDLING_APPROVED=true) a visible draft notice is shown.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from './Icon.astro';
+interface Props { title: string; description: string; kicker: string; lede: string; updated: string; sections: { id: string; title: string }[] }
+const { title, description, kicker, lede, updated, sections } = Astro.props;
+const APPROVED = import.meta.env.PUBLIC_DATA_HANDLING_APPROVED === 'true';
+---
+<BaseLayout title={title} description={description} crumbs={[{ label: title, href: Astro.url.pathname.replace(/\.html$/, '') }]}>
+  <section class="env-studio" aria-labelledby="pol-h">
+    <div class="container-ns"><div class="pol-hero">
+      <p class="kicker">{kicker}</p>
+      <h1 id="pol-h" class="mt-4 h-xl">{title}</h1>
+      <p class="lede mt-4">{lede}</p>
+      <p class="pol-meta">Publisher: Northstar Data Analytics · Last updated {updated}</p>
+      {!APPROVED && (
+        <div class="pol-draft" role="note"><Icon name="key" size={20} /><p><strong>Draft for owner review.</strong> This wording has not yet been approved and may change before it takes effect.</p></div>
+      )}
+    </div></div>
+  </section>
+  <section class="sec !pt-6">
+    <div class="container-ns pol-grid">
+      <nav class="pol-toc" aria-label="On this page">
+        <p class="ui-label">On this page</p>
+        <ol>{sections.map((s) => <li><a href={`#${s.id}`}>{s.title}</a></li>)}</ol>
+      </nav>
+      <article class="pol-body prose-ns"><slot /></article>
+    </div>
+  </section>
+</BaseLayout>
+<style>
+  .pol-hero { padding-block: clamp(2rem, 1.2rem + 3vw, 4rem) 1rem; max-width: 52rem; }
+  .pol-meta { margin-top: 1rem; font-size: .85rem; color: var(--ink-soft); }
+  .pol-draft { display: flex; gap: .7rem; align-items: flex-start; margin-top: 1.25rem; padding: .9rem 1.1rem; border-radius: 1rem; border: 1px solid #e7b45c; background: #fffaf0; color: #4d2c00; font-size: .95rem; }
+  .pol-draft :global(svg) { flex: none; margin-top: .1rem; color: #7a4600; }
+  .pol-grid { display: grid; gap: 2rem; }
+  @media (min-width: 1024px) { .pol-grid { grid-template-columns: 15rem minmax(0, 46rem); gap: 4rem; } .pol-toc { position: sticky; top: 7rem; align-self: start; } }
+  .pol-toc { padding: 1.1rem 1.25rem; border-radius: var(--r-card); background: #fff; border: 1px solid rgba(25,37,58,.08); box-shadow: var(--shadow-soft); }
+  .pol-toc ol { display: grid; gap: .45rem; font-size: .9rem; counter-reset: t; }
+  .pol-toc a { color: var(--ink-r); text-decoration: none; font-weight: 600; }
+  .pol-toc a:hover { color: var(--color-brand-strong); text-decoration: underline; }
+  .pol-body :global(h2) { margin-top: 2.5rem; font-size: 1.45rem; letter-spacing: -.02em; scroll-margin-top: 7rem; }
+  .pol-body :global(h2:first-child) { margin-top: 0; }
+  .pol-body :global(p), .pol-body :global(li) { color: var(--ink-soft); line-height: 1.7; }
+  .pol-body :global(p) { margin-top: .9rem; }
+  .pol-body :global(ul) { margin-top: .75rem; padding-left: 1.2rem; list-style: disc; display: grid; gap: .4rem; }
+  .pol-body :global(a) { color: var(--color-brand-strong); font-weight: 600; }
+  .pol-body :global(table) { width: 100%; margin-top: 1rem; border-collapse: collapse; font-size: .9rem; }
+  .pol-body :global(th), .pol-body :global(td) { text-align: left; padding: .6rem .7rem; border-bottom: 1px solid var(--color-line); vertical-align: top; }
+  .pol-body :global(th) { color: var(--ink-r); font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
+</style>

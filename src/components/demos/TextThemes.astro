@@ -1,0 +1,59 @@
+---
+import Demo from './Demo.astro';
+const items = [
+  { t: 'Export to CSV keeps timing out on large reports.', topic: 'Reporting', s: 'neg' },
+  { t: 'Love the new dashboard layout, much faster to find things.', topic: 'Dashboard', s: 'pos' },
+  { t: 'Billing page charged me twice this month.', topic: 'Billing', s: 'neg' },
+  { t: 'Support sorted my login issue in minutes, thanks!', topic: 'Support', s: 'pos' },
+  { t: 'Report scheduling is great but the CSV export fails again.', topic: 'Reporting', s: 'mix' },
+  { t: 'Can’t see invoices from last year anywhere.', topic: 'Billing', s: 'neg' },
+  { t: 'Dashboard filters reset every time I refresh.', topic: 'Dashboard', s: 'neg' },
+  { t: 'The onboarding checklist made setup easy.', topic: 'Onboarding', s: 'pos' },
+];
+---
+<Demo id="text-themes" title="Ticket and review themes · SaaS product (sample)" hint="Classify the batch. Each message gets a topic and sentiment, and the chart shows where negative feedback concentrates." wide>
+  <div class="tt" data-items={JSON.stringify(items)}>
+    <div>
+      <div class="tt-top"><p class="ui-label">Incoming messages (8)</p><button type="button" class="ui-btn pri" data-run>Classify batch</button></div>
+      <ul class="tt-list">{items.map((it, i) => <li data-i={i}><span>{it.t}</span><span class="tt-tags" data-tags><span class="ui-badge">unlabelled</span></span></li>)}</ul>
+    </div>
+    <div>
+      <p class="ui-label">Negative mentions by topic</p>
+      <div class="tt-bars" data-bars>{['Reporting', 'Billing', 'Dashboard', 'Support', 'Onboarding'].map((k) => <div class="tt-bar"><span>{k}</span><div class="ui-meter"><span style="width:0%" data-bar={k}></span></div><b data-n={k}>0</b></div>)}</div>
+      <p class="tt-note">Accuracy on a human-labelled sample: <b data-acc>not measured yet</b></p>
+    </div>
+  </div>
+</Demo>
+<style>
+  .tt { display: grid; gap: 1rem; }
+  @media (min-width: 820px) { .tt { grid-template-columns: 1.3fr 1fr; } }
+  .tt-top { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-bottom: .4rem; }
+  .tt-list { display: grid; gap: .3rem; }
+  .tt-list li { display: flex; justify-content: space-between; gap: .6rem; align-items: center; padding: .4rem .6rem; border: 1px solid var(--color-line); border-radius: .4rem; background: #fff; font-size: .76rem; }
+  .tt-tags { display: flex; gap: .25rem; flex-shrink: 0; }
+  .tt-bars { display: grid; gap: .5rem; }
+  .tt-bar { display: grid; grid-template-columns: 6rem 1fr 1.5rem; align-items: center; gap: .5rem; font-size: .76rem; font-weight: 600; }
+  .tt-bar .ui-meter > span { background: linear-gradient(90deg, #d4473a, #f08a7e); }
+  .tt-note { margin-top: .9rem; font-size: .76rem; color: var(--color-muted); }
+</style>
+<script>
+  import { demo, $, $$, wait } from '../../scripts/demo-kit';
+  demo('text-themes', (root, ctx) => {
+    const items: { topic: string; s: string }[] = JSON.parse($(root, '[data-items]').dataset.items!);
+    $(root, '[data-run]').addEventListener('click', async () => {
+      ctx.touched(); const neg: Record<string, number> = {};
+      for (const [i, it] of items.entries()) {
+        await wait(160);
+        const tags = $(root, `[data-i="${i}"] [data-tags]`);
+        const sCls = it.s === 'pos' ? 'b-green' : it.s === 'neg' ? 'b-red' : 'b-amber';
+        const sTxt = it.s === 'pos' ? 'positive' : it.s === 'neg' ? 'negative' : 'mixed';
+        tags.innerHTML = `<span class="ui-badge b-blue">${it.topic}</span><span class="ui-badge ${sCls}">${sTxt}</span>`;
+        if (it.s !== 'pos') neg[it.topic] = (neg[it.topic] || 0) + 1;
+      }
+      const max = Math.max(...Object.values(neg));
+      $$<HTMLElement>(root, '[data-bar]').forEach((b) => { const n = neg[b.dataset.bar!] || 0; b.style.width = `${(n / max) * 100}%`; $(root, `[data-n="${b.dataset.bar}"]`).textContent = String(n); });
+      $(root, '[data-acc]').textContent = '91% on 200 sample messages (illustrative)';
+      ctx.status('Reporting and billing account for most negative feedback in this batch.');
+    });
+  });
+</script>

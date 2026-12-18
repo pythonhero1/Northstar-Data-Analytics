@@ -1,0 +1,50 @@
+---
+import Demo from './Demo.astro';
+const tenants = [
+  { id: 'harbour', name: 'Harbour Legal', plan: 'Team', cap: 400, used: 210 },
+  { id: 'north', name: 'North & Co', plan: 'Starter', cap: 100, used: 82 },
+  { id: 'vale', name: 'Vale Partners', plan: 'Business', cap: 1500, used: 640 },
+];
+---
+<Demo id="tenant-meter" title="AI SaaS usage · contract review product (sample)" hint="Send document reviews for a tenant. Usage, cost per tenant and plan caps update. Requests over the cap are blocked before any model cost is incurred." wide>
+  <div class="tm" data-tenants={JSON.stringify(tenants)}>
+    <table class="ui-table">
+      <thead><tr><th scope="col">Tenant</th><th scope="col">Plan</th><th scope="col">Reviews this month</th><th scope="col">Model cost</th><th scope="col"><span class="ui-sr">Action</span></th></tr></thead>
+      <tbody>{tenants.map((t) => (
+        <tr data-t={t.id}>
+          <td><b>{t.name}</b></td><td><span class="ui-badge b-blue">{t.plan}</span></td>
+          <td><div class="tm-use"><div class="ui-meter"><span style={`width:${(t.used / t.cap) * 100}%`} data-bar></span></div><span class="mono" data-used>{t.used} / {t.cap}</span></div></td>
+          <td class="mono" data-cost>£{(t.used * 0.042).toFixed(2)}</td>
+          <td><button type="button" class="ui-btn" data-send={t.id} aria-label={`Send 25 reviews for ${t.name}`}>+25 reviews</button></td>
+        </tr>
+      ))}</tbody>
+    </table>
+    <ol class="ui-log tm-log" data-log tabindex="0" aria-label="Request log"><li><time>--:--</time><span class="info">Model router ready · primary: large model · fallback: fast model</span></li></ol>
+  </div>
+</Demo>
+<style>
+  .tm { display: grid; gap: .8rem; overflow-x: auto; }
+  .tm-use { display: grid; grid-template-columns: minmax(5rem, 1fr) auto; align-items: center; gap: .5rem; min-width: 10rem; }
+  .tm-use .mono { font-size: .72rem; }
+  tr.over .ui-meter > span { background: linear-gradient(90deg, #d4473a, #f08a7e); }
+  .tm-log { height: 7.5rem; }
+</style>
+<script>
+  import { demo, $, $$, wait, logLine } from '../../scripts/demo-kit';
+  demo('tenant-meter', (root, ctx) => {
+    const ts: { id: string; name: string; cap: number; used: number }[] = JSON.parse($(root, '[data-tenants]').dataset.tenants!);
+    const log = $(root, '[data-log]');
+    $$<HTMLButtonElement>(root, '[data-send]').forEach((b) => b.addEventListener('click', async () => {
+      ctx.touched(); const t = ts.find((x) => x.id === b.dataset.send)!; const row = $(root, `[data-t="${t.id}"]`);
+      const room = Math.max(0, t.cap - t.used); const n = Math.min(25, room);
+      if (n === 0) { row.classList.add('over'); logLine(log, `${t.name}: blocked at plan cap · no model call made`, 'err'); ctx.status(`${t.name} reached its plan cap. Upgrade prompt shown.`); return; }
+      logLine(log, `${t.name}: ${n} reviews → tenant-scoped index ${t.id}_docs`, 'info'); await wait(400);
+      t.used += n; if (n < 25) logLine(log, `${t.name}: ${25 - n} reviews blocked at cap`, 'warn');
+      logLine(log, `${t.name}: ${n} completed · £${(n * 0.042).toFixed(2)}`);
+      ($(row, '[data-bar]') as HTMLElement).style.width = `${(t.used / t.cap) * 100}%`;
+      $(row, '[data-used]').textContent = `${t.used} / ${t.cap}`; $(row, '[data-cost]').textContent = `£${(t.used * 0.042).toFixed(2)}`;
+      row.classList.toggle('over', t.used >= t.cap * .9);
+      ctx.status(`${t.name}: ${t.used} of ${t.cap} reviews used.`);
+    }));
+  });
+</script>

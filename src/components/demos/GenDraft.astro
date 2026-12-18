@@ -1,0 +1,64 @@
+---
+import Demo from './Demo.astro';
+---
+<Demo id="gen-draft" title="Product description drafting · homeware (sample)" hint="Choose a product and tone, then draft. Brand rules are checked automatically and the draft waits for a reviewer before publishing." wide>
+  <div class="gd">
+    <div class="gd-ctl">
+      <label class="ui-label" for="gd-p">Product data (from your catalogue)</label>
+      <select id="gd-p" class="ui-select" data-p>
+        <option value="0">Oak side table · solid oak · 45 cm · oiled finish</option>
+        <option value="1">Linen throw · stonewashed linen · 130×170 cm · sage</option>
+        <option value="2">Ceramic vase · hand-glazed · 28 cm · speckled white</option>
+      </select>
+      <p class="ui-label gd-gap">Tone</p>
+      <div class="ui-tabs" role="group" aria-label="Tone"><button type="button" class="ui-tab" aria-pressed="true" data-tone="warm">Warm</button><button type="button" class="ui-tab" aria-pressed="false" data-tone="crisp">Crisp</button><button type="button" class="ui-tab" aria-pressed="false" data-tone="hype">Salesy</button></div>
+      <button type="button" class="ui-btn pri gd-gap" data-draft>Draft description</button>
+    </div>
+    <div>
+      <p class="ui-label">Draft</p>
+      <p class="ui-out gd-out" data-out>Choose a product and draft. Only catalogue facts are used.</p>
+      <ul class="gd-checks" data-checks>
+        <li data-k="facts"><span class="ui-badge">–</span> Uses only catalogue facts</li>
+        <li data-k="banned"><span class="ui-badge">–</span> No banned claims ("best", "proven", "eco-friendly" without evidence)</li>
+        <li data-k="len"><span class="ui-badge">–</span> 40–70 words</li>
+      </ul>
+      <div class="gd-act"><button type="button" class="ui-btn ok" data-approve disabled>Approve for publishing</button><span class="ui-badge b-amber" data-state>Not drafted</span></div>
+    </div>
+  </div>
+</Demo>
+<style>
+  .gd { display: grid; gap: 1rem; }
+  @media (min-width: 820px) { .gd { grid-template-columns: 16rem 1fr; } }
+  .gd-gap { margin-top: .75rem; }
+  .gd-out { min-height: 6.5rem; font-family: var(--font-sans); font-size: .85rem; line-height: 1.55; }
+  .gd-out :global(mark) { background: #fde8e6; color: #8a1c12; border-radius: 3px; padding: 0 .15rem; }
+  .gd-checks { display: grid; gap: .3rem; margin-top: .6rem; font-size: .78rem; }
+  .gd-checks li { display: flex; gap: .45rem; align-items: center; }
+  .gd-act { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: .75rem; }
+</style>
+<script>
+  import { demo, $, $$, wait } from '../../scripts/demo-kit';
+  const P = [
+    { warm: 'Made from solid oak with an oiled finish, this 45 cm side table brings a quiet, natural warmth to a reading corner or bedside. The grain is left visible, so every table is a little different. Wipe with a damp cloth and re-oil once a year to keep the surface rich.', crisp: 'Solid oak side table, 45 cm high, with an oiled finish. Visible grain means each piece varies slightly. Sized for a bedside or sofa end. Care: wipe with a damp cloth; re-oil yearly. Simple, sturdy and easy to place in most rooms without crowding the space.', hype: 'The best side table you will ever own! Certain to transform any room, this eco-friendly solid oak piece stands 45 cm tall with a luxurious oiled finish that everyone will notice. Order now before it sells out, because tables this good never stay in stock for long.' },
+    { warm: 'Stonewashed for a soft, lived-in feel, this sage linen throw measures 130×170 cm, generous enough to wrap up in on the sofa or fold across the end of a bed. Linen softens further with every wash, so it only gets better with use. Machine wash at 30°C.', crisp: 'Stonewashed linen throw in sage, 130×170 cm. Soft from the first use and softer after each wash. Works on a sofa, armchair or bed end. Care: machine wash at 30°C, line dry. A light layer for cooler evenings that adds colour without pattern or heavy texture.', hype: 'The best throw on the market, life-changing! Our eco-friendly sage linen throw (130×170 cm) is the ultimate luxury you deserve. Everyone will ask where you got it. Stonewashed perfection that you simply cannot live without. Grab yours today while stocks last and treat yourself.' },
+    { warm: 'Each 28 cm vase is hand-glazed in speckled white, so no two are quite the same. Its simple shape suits a few stems from the garden or a single branch, and it looks just as calm standing empty on a shelf. Rinse by hand; not suitable for the dishwasher.', crisp: 'Hand-glazed ceramic vase, 28 cm, speckled white. Small variations in glaze make each one unique. Holds fresh or dried stems. Care: hand rinse only; not dishwasher safe. A neutral shape that fits shelves, tables and window sills alongside most other materials.', hype: 'The best vase ever made! Proven to make your flowers last longer, this eco-friendly hand-glazed speckled vase (28 cm) is an absolute must-have statement piece. Friends will be jealous. Limited stock, so act fast and add some magic to your home right now.' },
+  ];
+  const BANNED = /\b(best|certain|proven|life-changing|eco-friendly|ultimate|must-have)\b/gi;
+  demo('gen-draft', (root, ctx) => {
+    let tone: 'warm' | 'crisp' | 'hype' = 'warm';
+    $$<HTMLButtonElement>(root, '[data-tone]').forEach((b) => b.addEventListener('click', () => { tone = b.dataset.tone as typeof tone; $$(root, '[data-tone]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); }));
+    const mark = (k: string, ok: boolean) => { const b = $(root, `[data-k="${k}"] .ui-badge`); b.textContent = ok ? 'pass' : 'fail'; b.className = `ui-badge ${ok ? 'b-green' : 'b-red'}`; };
+    $(root, '[data-draft]').addEventListener('click', async () => {
+      ctx.touched(); const out = $(root, '[data-out]'); out.textContent = 'Drafting from catalogue data…'; await wait(600);
+      const text = P[+$<HTMLSelectElement>(root, '[data-p]').value][tone];
+      const words = text.split(/\s+/).length; const banned = text.match(BANNED) || [];
+      out.innerHTML = text.replace(BANNED, (m) => `<mark>${m}</mark>`);
+      mark('facts', tone !== 'hype'); mark('banned', banned.length === 0); mark('len', words >= 40 && words <= 70);
+      const ok = tone !== 'hype' && banned.length === 0 && words >= 40 && words <= 70;
+      const st = $(root, '[data-state]'); const ap = $<HTMLButtonElement>(root, '[data-approve]');
+      ap.disabled = !ok; st.textContent = ok ? 'Waiting for reviewer' : 'Blocked by brand rules'; st.className = `ui-badge ${ok ? 'b-blue' : 'b-red'}`;
+      ctx.status(ok ? `Draft ready for review (${words} words).` : `Draft blocked: ${banned.length} banned phrase(s) and unsupported claims.`);
+    });
+    $(root, '[data-approve]').addEventListener('click', () => { const st = $(root, '[data-state]'); st.textContent = 'Approved · queued to publish'; st.className = 'ui-badge b-green'; $<HTMLButtonElement>(root, '[data-approve]').disabled = true; ctx.status('Approved by reviewer. Nothing publishes without this step.'); });
+  });
+</script>

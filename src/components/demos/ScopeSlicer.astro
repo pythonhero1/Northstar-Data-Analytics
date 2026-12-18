@@ -1,0 +1,57 @@
+---
+import Demo from './Demo.astro';
+const feats = [
+  { id: 'report', l: 'Tenant reports a repair with photos', pts: 5, core: true },
+  { id: 'status', l: 'Tenant sees repair status', pts: 3, core: true },
+  { id: 'assign', l: 'Manager assigns contractor', pts: 3, core: true },
+  { id: 'chat', l: 'In-app chat with contractor', pts: 8, core: false },
+  { id: 'pay', l: 'Contractor invoicing and payments', pts: 8, core: false },
+  { id: 'ai', l: 'AI triage of repair urgency', pts: 5, core: false },
+  { id: 'rate', l: 'Rate the contractor', pts: 2, core: false },
+];
+---
+<Demo id="scope-slicer" title="MVP scope · tenant repairs app (sample)" hint="Move features between MVP and Later. Stay within capacity, and keep everything needed to test the main question." wide>
+  <div class="ss" data-feats={JSON.stringify(feats)}>
+    <div class="ss-q"><span class="ui-label">Riskiest question</span><b>Will tenants report repairs in an app instead of phoning?</b></div>
+    <div class="ss-cols">
+      {['mvp', 'later'].map((c) => <section class="ss-col" aria-label={c === 'mvp' ? 'MVP' : 'Later'}><p class="ui-label">{c === 'mvp' ? 'MVP' : 'Later'}</p><ul data-col={c}>{feats.filter((f) => (c === 'mvp') === (f.core || f.id === 'chat' || f.id === 'pay')).map((f) => <li data-f={f.id}><span>{f.l}</span><span class="mono">{f.pts} pts</span><button type="button" class="ui-btn" data-mv={f.id} data-l={f.l} aria-label={`${c === 'mvp' ? 'Later' : 'MVP'}: ${f.l}`}>{c === 'mvp' ? 'Later' : 'MVP'}</button></li>)}</ul></section>)}
+    </div>
+    <div class="ss-cap"><span class="ui-label">Capacity: 8 weeks ≈ 20 pts</span><div class="ui-meter"><span data-bar style="width:0%"></span></div><b data-sum></b></div>
+  </div>
+</Demo>
+<style>
+  .ss-q { display: grid; gap: .15rem; padding: .6rem .75rem; border-radius: .5rem; background: #eef4fd; font-size: .85rem; color: var(--color-heading); }
+  .ss-q .ui-label { margin: 0; }
+  .ss-cols { display: grid; gap: .6rem; margin-top: .7rem; }
+  @media (min-width: 720px) { .ss-cols { grid-template-columns: 1fr 1fr; } }
+  .ss-col { background: #f6f8fc; border-radius: .5rem; padding: .5rem; }
+  .ss-col ul { display: grid; gap: .35rem; min-height: 6rem; }
+  .ss-col li { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: .5rem; padding: .4rem .5rem; border-radius: .4rem; background: #fff; border: 1px solid var(--color-line); font-size: .76rem; }
+  .ss-col li .mono { font-size: .68rem; color: var(--color-muted); }
+  .ss-col li .ui-btn { min-height: 1.8rem; font-size: .7rem; padding: .15rem .45rem; }
+  .ss-cap { display: grid; grid-template-columns: auto 1fr; gap: .3rem 1rem; align-items: center; margin-top: .8rem; font-size: .8rem; }
+  .ss-cap .ui-label { margin: 0; }
+  .ss-cap b { grid-column: 1 / -1; color: var(--color-heading); }
+  .ss-cap.over .ui-meter > span { background: linear-gradient(90deg, #d4473a, #f08a7e); }
+</style>
+<script>
+  import { demo, $, $$ } from '../../scripts/demo-kit';
+  demo('scope-slicer', (root, ctx) => {
+    const feats: { id: string; l: string; pts: number; core: boolean }[] = JSON.parse($(root, '[data-feats]').dataset.feats!);
+    const calc = () => {
+      const inMvp = $$(root, '[data-col="mvp"] [data-f]').map((li) => feats.find((f) => f.id === li.dataset.f)!);
+      const pts = inMvp.reduce((s, f) => s + f.pts, 0); const missing = feats.filter((f) => f.core && !inMvp.includes(f));
+      ($(root, '[data-bar]') as HTMLElement).style.width = `${Math.min(100, (pts / 20) * 100)}%`;
+      $(root, '.ss-cap').classList.toggle('over', pts > 20);
+      const msg = missing.length ? `${pts} pts. Missing "${missing[0].l}", so the MVP can’t test the question.` : pts > 20 ? `${pts} pts. Over capacity by ${pts - 20}. Move something to Later.` : `${pts} pts. Fits in 8 weeks and tests the riskiest question.`;
+      $(root, '[data-sum]').textContent = msg; return msg;
+    };
+    calc();
+    root.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-mv]'); if (!b) return;
+      ctx.touched(); const li = b.closest('li')!; const toLater = li.parentElement!.dataset.col === 'mvp';
+      $(root, `[data-col="${toLater ? 'later' : 'mvp'}"]`).append(li); b.textContent = toLater ? 'MVP' : 'Later'; b.setAttribute('aria-label', `${b.textContent}: ${b.dataset.l}`);
+      ctx.status(calc()); b.focus();
+    });
+  });
+</script>

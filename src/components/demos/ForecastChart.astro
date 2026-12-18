@@ -1,0 +1,52 @@
+---
+import Demo from './Demo.astro';
+const hist = [42, 48, 61, 80, 96, 88, 70, 58, 50, 46, 52, 66];
+const W = 360, H = 150, X = (i: number) => 20 + i * (W - 40) / 19, Y = (v: number) => H - 20 - v * 1.0;
+const path = hist.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join(' ');
+---
+<Demo id="forecast-chart" title="Weekly demand forecast · garden centres (sample)" hint="Add a planned promotion or a warm spell, then update the forecast. The shaded band shows the likely range, not a single promise.">
+  <div class="fc" data-hist={JSON.stringify(hist)}>
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Line chart of 12 weeks of sales and an 8-week forecast with a range band. Sample data.">
+      <line x1="20" x2={W - 20} y1={H - 20} y2={H - 20} stroke="#cfd9e6" />
+      <path d="" class="fc-band" data-band />
+      <path d={path} fill="none" stroke="#175bb5" stroke-width="2.4" stroke-linejoin="round" />
+      <path d="" fill="none" stroke="#7c5cd6" stroke-width="2.4" stroke-dasharray="5 4" data-fc />
+      <line x1={X(11)} x2={X(11)} y1="10" y2={H - 20} stroke="#9aa8ba" stroke-dasharray="2 3" />
+      <text x={X(11) - 4} y="18" text-anchor="end" font-size="9" fill="#46536b">today</text>
+    </svg>
+    <div class="fc-ctl">
+      <label><input type="checkbox" data-promo /> 3-for-2 bedding plants (weeks 3–4)</label>
+      <label><input type="checkbox" data-warm /> Warm spell forecast</label>
+      <button type="button" class="ui-btn pri" data-run>Update forecast</button>
+      <div class="fc-kpis"><div class="ui-kpi"><b data-next>–</b><span>Next 8 weeks (units ×100)</span></div><div class="ui-kpi"><b>11%</b><span>Backtest error (MAPE)</span></div></div>
+    </div>
+  </div>
+</Demo>
+<style>
+  .fc { display: grid; gap: 1rem; }
+  @media (min-width: 760px) { .fc { grid-template-columns: 1.5fr 1fr; align-items: center; } }
+  .fc svg { width: 100%; height: auto; }
+  .fc-band { fill: rgba(124,92,214,.16); }
+  .fc-ctl { display: grid; gap: .5rem; font-size: .8rem; }
+  .fc-ctl label { display: flex; gap: .45rem; align-items: center; cursor: pointer; }
+  .fc-kpis { display: flex; gap: 1.5rem; margin-top: .3rem; }
+</style>
+<script>
+  import { demo, $, wait } from '../../scripts/demo-kit';
+  demo('forecast-chart', (root, ctx) => {
+    const hist: number[] = JSON.parse($(root, '[data-hist]').dataset.hist!);
+    const W = 360, H = 150, X = (i: number) => 20 + i * (W - 40) / 19, Y = (v: number) => H - 20 - v * 1.0;
+    const draw = () => {
+      const promo = $<HTMLInputElement>(root, '[data-promo]').checked, warm = $<HTMLInputElement>(root, '[data-warm]').checked;
+      const f = Array.from({ length: 8 }, (_, k) => { let v = 70 + k * 6 - (k > 5 ? (k - 5) * 8 : 0); if (promo && (k === 2 || k === 3)) v += 18; if (warm) v += 9; return Math.min(118, v); });
+      const pts = [hist[11], ...f];
+      $(root, '[data-fc]').setAttribute('d', pts.map((v, i) => `${i ? 'L' : 'M'}${X(11 + i).toFixed(1)} ${Y(v).toFixed(1)}`).join(' '));
+      const up = pts.map((v, i) => `${X(11 + i).toFixed(1)} ${Y(Math.min(125, v + i * 2.2)).toFixed(1)}`), lo = pts.map((v, i) => `${X(11 + i).toFixed(1)} ${Y(Math.max(0, v - i * 2.2)).toFixed(1)}`).reverse();
+      $(root, '[data-band]').setAttribute('d', `M${up.join(' L')} L${lo.join(' L')} Z`);
+      const tot = f.reduce((s, v) => s + v, 0); $(root, '[data-next]').textContent = `${tot - 60}–${tot + 60}`;
+      return { tot, promo, warm };
+    };
+    draw();
+    $(root, '[data-run]').addEventListener('click', async () => { ctx.touched(); await wait(350); const r = draw(); ctx.status(`Forecast updated${r.promo ? ' with promotion' : ''}${r.warm ? ' and warm weather' : ''}: about ${r.tot} hundred units over 8 weeks, with a range.`); });
+  });
+</script>

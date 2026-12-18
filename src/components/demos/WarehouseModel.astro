@@ -1,0 +1,45 @@
+---
+import Demo from './Demo.astro';
+const raw = [['bookings_export.csv', '48,210 rows'], ['stripe_payments', '51,004 rows'], ['ads_campaigns', '3,880 rows'], ['site_list.xlsx', '7 rows']];
+---
+<Demo id="warehouse-model" title="Warehouse model · multi-site clinics (sample)" hint="Model the raw sources into facts and dimensions, run the data tests, then ask a question that every report will answer the same way." wide>
+  <div class="wm">
+    <div class="wm-lane"><p class="ui-label">Raw sources</p><ul>{raw.map(([n, r]) => <li><span class="mono">{n}</span><small>{r}</small></li>)}</ul></div>
+    <div class="wm-mid"><button type="button" class="ui-btn pri" data-model>Model →</button><button type="button" class="ui-btn" data-test disabled>Run tests</button></div>
+    <div class="wm-lane"><p class="ui-label">Modeled tables</p><ul data-models><li class="wm-empty">Not modeled yet</li></ul></div>
+    <div class="wm-q">
+      <p class="ui-label">Metric: revenue per site (definition v1, agreed)</p>
+      <button type="button" class="ui-btn" data-q disabled>Query</button>
+      <table class="ui-table" data-res hidden><thead><tr><th scope="col">Site</th><th scope="col">Revenue (sample)</th><th scope="col">Returning patients</th></tr></thead><tbody><tr><td>Leeds</td><td class="mono">£84,200</td><td class="mono">61%</td></tr><tr><td>York</td><td class="mono">£52,900</td><td class="mono">58%</td></tr><tr><td>Hull</td><td class="mono">£47,300</td><td class="mono">49%</td></tr></tbody></table>
+    </div>
+  </div>
+</Demo>
+<style>
+  .wm { display: grid; gap: .8rem; }
+  @media (min-width: 820px) { .wm { grid-template-columns: 1fr auto 1fr; align-items: start; } .wm-q { grid-column: 1 / -1; } }
+  .wm-lane ul { display: grid; gap: .35rem; }
+  .wm-lane li { display: flex; justify-content: space-between; gap: .5rem; padding: .45rem .6rem; border-radius: .4rem; border: 1px solid var(--color-line); background: #fff; font-size: .76rem; animation: ui-in .3s var(--ease); }
+  .wm-lane li small { color: var(--color-muted); }
+  .wm-lane .wm-empty { color: var(--color-muted); background: #f6f8fc; border-style: dashed; }
+  .wm-mid { display: grid; gap: .4rem; align-content: center; padding-top: 1.4rem; }
+  .wm-q { padding: .7rem; border-radius: .5rem; background: #f6f8fc; }
+  html.js .wm-q table[hidden] { display: none; }
+  .wm-q table { margin-top: .5rem; }
+</style>
+<script>
+  import { demo, $, wait } from '../../scripts/demo-kit';
+  const MODELS = [['dim_site', '7 rows'], ['dim_patient', '9,412 rows · deduplicated'], ['fct_appointments', '47,906 rows'], ['fct_payments', '50,988 rows · refunds netted']];
+  demo('warehouse-model', (root, ctx) => {
+    const ul = $(root, '[data-models]');
+    $(root, '[data-model]').addEventListener('click', async () => {
+      ctx.touched(); ul.innerHTML = ''; $<HTMLButtonElement>(root, '[data-model]').disabled = true;
+      for (const [n, r] of MODELS) { await wait(250); const li = document.createElement('li'); li.innerHTML = `<span class="mono">${n}</span><small>${r}</small>`; ul.append(li); }
+      $<HTMLButtonElement>(root, '[data-test]').disabled = false; ctx.status('Modeled into 2 dimensions and 2 fact tables.');
+    });
+    $(root, '[data-test]').addEventListener('click', async () => {
+      await wait(400); $<HTMLButtonElement>(root, '[data-test]').disabled = true; $<HTMLButtonElement>(root, '[data-q]').disabled = false;
+      ctx.status('12 tests passed: unique keys, no orphan payments, data fresher than 24 hours. 304 duplicate patients merged.');
+    });
+    $(root, '[data-q]').addEventListener('click', () => { $(root, '[data-res]').hidden = false; ctx.status('Answered from the modeled tables. Dashboards and reports use the same definition.'); });
+  });
+</script>

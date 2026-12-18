@@ -1,0 +1,134 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import EnquiryBand from '../../components/EnquiryBand.astro';
+const QS = [
+  { id: 'goal', dim: 'Goals', q: 'Can you describe the outcome you want in one sentence?', opts: ['Not yet, we know something is wrong', 'Roughly, but people describe it differently', 'Yes, with a way to measure it'] },
+  { id: 'users', dim: 'Goals', q: 'Do you know who will use the new system day to day?', opts: ['Not really', 'We know the teams, not their needs', 'Yes, and we can involve them'] },
+  { id: 'process', dim: 'Process', q: 'Is the current process written down anywhere?', opts: ['No, it lives in people’s heads', 'Partly, or out of date', 'Yes, and it is followed'] },
+  { id: 'exceptions', dim: 'Process', q: 'Do you know the common exceptions and who handles them?', opts: ['No', 'Some of them', 'Yes, with examples'] },
+  { id: 'data', dim: 'Data', q: 'Where does the information this project needs live?', opts: ['Spread across email and spreadsheets', 'In a few systems we can export from', 'In systems with APIs or clean exports'] },
+  { id: 'quality', dim: 'Data', q: 'How much do you trust that data?', opts: ['Not much, numbers often disagree', 'Mostly, with known gaps', 'We rely on it for decisions today'] },
+  { id: 'owner', dim: 'Ownership', q: 'Is there one person who can make decisions and review progress?', opts: ['No one yet', 'Yes, but with little time', 'Yes, with time set aside'] },
+  { id: 'budget', dim: 'Ownership', q: 'Have you agreed a budget range and timeline?', opts: ['Not discussed', 'A rough idea', 'Agreed and approved'] },
+];
+const DIMS = ['Goals', 'Process', 'Data', 'Ownership'];
+---
+<BaseLayout title="Project Readiness Assessment" description="An eight-question self-check that shows how ready your website, software, automation or analytics project is, with practical next steps." crumbs={[{ label: 'Resources', href: '/resources' }, { label: 'Project readiness assessment', href: '/resources/project-readiness-assessment' }]}>
+  <section class="env-studio" aria-labelledby="ra-h">
+    <div class="container-ns ph-grid">
+      <div class="min-w-0">
+        <p class="kicker">Free self-check · 3 minutes</p>
+        <h1 id="ra-h" class="mt-4 h-xl">How ready is <span class="text-grad">your project?</span></h1>
+        <p class="lede mt-4">Eight questions about goals, process, data and ownership. You get a readiness score for each area and the steps that usually help most before you commission work.</p>
+        <p class="ra-priv"><Icon name="shield" size={18} /> Your answers stay in your browser. Nothing is sent unless you choose to share the result with us.</p>
+      </div>
+      <ul class="ph-art ra-dims glass" aria-label="Areas covered">
+        {[['compass', 'Goals', 'A clear outcome and known users'], ['workflow', 'Process', 'How work happens today, including exceptions'], ['table', 'Data', 'Where information lives and whether it can be trusted'], ['key', 'Ownership', 'A decision-maker, budget and timeline']].map(([ic, t, b]) => <li><span class="ra-ic"><Icon name={ic} size={20} /></span><div><b>{t}</b><p>{b}</p></div></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec !pt-6" aria-labelledby="ra-q-h">
+    <div class="container-ns ra-grid">
+      <form class="ra-form" data-ra>
+        <h2 id="ra-q-h" class="sr-only">Questions</h2>
+        {QS.map((q, i) => (
+          <fieldset class="ra-q">
+            <legend><span class="ra-qn mono">{String(i + 1).padStart(2, '0')} · {q.dim}</span>{q.q}</legend>
+            <div class="ra-opts">{q.opts.map((o, v) => <label><input type="radio" name={q.id} value={v} data-dim={q.dim} />{o}</label>)}</div>
+          </fieldset>
+        ))}
+        <noscript><p class="ra-ns">Scoring needs JavaScript. You can still use the questions as a checklist: answers on the right-hand side mean you are ready in that area.</p></noscript>
+      </form>
+      <aside class="ra-res" aria-labelledby="ra-r-h">
+        <div class="ra-card" data-res>
+          <p class="ui-label">Your result</p>
+          <h2 id="ra-r-h" class="ra-title" data-title>Answer the questions to see your result</h2>
+          <p class="ra-count" data-answered aria-live="polite">0 of {QS.length} answered</p>
+          <ul class="ra-bars">{DIMS.map((d) => <li><span>{d}</span><div class="ui-meter"><span style="width:0%" data-bar={d}></span></div><b data-v={d}>–</b></li>)}</ul>
+          <div class="ra-next" data-next hidden>
+            <p class="ui-label">Suggested next steps</p>
+            <ul data-tips></ul>
+          </div>
+          <a href="/contact?goal=not-sure" class="btn btn-primary ra-go" data-go>Discuss your result <Icon name="arrow" size={18} /></a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <EnquiryBand heading="Prefer to talk it through?" body="Tell us where you are. We will suggest whether to start with discovery, a small first build, or some preparation on your side." />
+</BaseLayout>
+<style>
+  .ra-priv { display: flex; gap: .5rem; align-items: center; margin-top: 1.25rem; font-size: .9rem; color: var(--ink-soft); }
+  .ra-priv :global(svg) { color: #0e7c6b; flex: none; }
+  .ra-dims { display: grid; gap: .35rem; padding: 1.25rem; border-radius: var(--r-tile); }
+  .ra-dims li { display: grid; grid-template-columns: 2.6rem 1fr; gap: .9rem; align-items: center; padding: .7rem .4rem; }
+  .ra-ic { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: .9rem; background: var(--sky); color: var(--color-brand-strong); }
+  .ra-dims b { color: var(--ink-r); }
+  .ra-dims p { font-size: .9rem; color: var(--ink-soft); }
+  .ra-grid { display: grid; gap: 2rem; align-items: start; }
+  @media (min-width: 1024px) { .ra-grid { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); } .ra-res { position: sticky; top: 7rem; } }
+  .ra-form { display: grid; gap: 1rem; }
+  .ra-q { margin: 0; padding: 1.3rem 1.4rem; border-radius: var(--r-card); background: #fff; border: 1px solid rgba(25,37,58,.08); box-shadow: var(--shadow-soft); }
+  .ra-q legend { float: left; width: 100%; font-weight: 700; color: var(--ink-r); font-size: 1.02rem; padding: 0; }
+  .ra-qn { display: block; margin-bottom: .3rem; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--color-brand-strong); }
+  .ra-opts { clear: both; display: grid; gap: .45rem; padding-top: .8rem; }
+  .ra-opts label { display: flex; gap: .6rem; align-items: center; padding: .6rem .85rem; border-radius: .9rem; border: 1px solid rgba(25,37,58,.12); background: var(--canvas); font-size: .93rem; color: var(--ink-r); cursor: pointer; transition: background-color .2s, border-color .2s; }
+  .ra-opts label:hover { border-color: rgba(23,91,181,.35); }
+  .ra-opts label:has(input:checked) { background: var(--sky); border-color: var(--color-brand-strong); }
+  .ra-opts input { accent-color: #175bb5; }
+  .ra-ns { padding: 1rem; border-radius: 1rem; background: #fffaf0; border: 1px solid #e7b45c; color: #4d2c00; }
+  .ra-card { display: grid; gap: .8rem; padding: 1.6rem; border-radius: var(--r-tile); background: radial-gradient(120% 90% at 100% 0%, #1b2f57 0%, #0a1324 60%); color: #c9d8ee; box-shadow: var(--shadow-float); }
+  .ra-card .ui-label { color: #9fb3d1; margin: 0; }
+  .ra-title { font-size: 1.45rem; color: #fff; letter-spacing: -.02em; }
+  .ra-count { font-size: .85rem; color: #b9c6dc; }
+  .ra-bars { display: grid; gap: .55rem; }
+  .ra-bars li { display: grid; grid-template-columns: 5.5rem 1fr 2.5rem; gap: .6rem; align-items: center; font-size: .85rem; font-weight: 600; color: #fff; }
+  .ra-bars .ui-meter { background: rgba(255,255,255,.12); }
+  .ra-bars .ui-meter > span { background: linear-gradient(90deg, #4f9cf5, #61e3ba); }
+  .ra-bars b { text-align: right; font-family: var(--font-mono); font-size: .8rem; }
+  html.js .ra-next[hidden] { display: none; }
+  .ra-next ul { display: grid; gap: .5rem; margin-top: .4rem; }
+  .ra-next li { padding-left: 1rem; position: relative; font-size: .92rem; color: #dbe7f6; }
+  .ra-next li::before { content: ""; position: absolute; left: 0; top: .55rem; width: .4rem; height: .4rem; border-radius: 999px; background: #61e3ba; }
+  .ra-go { justify-content: center; }
+</style>
+<script>
+  const f = document.querySelector<HTMLFormElement>('[data-ra]');
+  const card = document.querySelector<HTMLElement>('[data-res]');
+  if (f && card) {
+    const DIMS = ['Goals', 'Process', 'Data', 'Ownership'];
+    const TIPS: Record<string, string> = {
+      Goals: 'Write the outcome as one measurable sentence and list who will use the system. A short discovery sprint can do this with you.',
+      Process: 'Map the current process, including exceptions, before automating it. Our guide on workflow automation readiness walks through this.',
+      Data: 'Check where key data lives and fix the worst quality issues first. Reporting and AI depend on it.',
+      Ownership: 'Name one decision-maker with time each week, and agree a budget range before asking for quotes.',
+    };
+    const total = f.querySelectorAll('fieldset').length;
+    const calc = () => {
+      const picked = [...f.querySelectorAll<HTMLInputElement>('input:checked')];
+      card.querySelector('[data-answered]')!.textContent = `${picked.length} of ${total} answered`;
+      const per: Record<string, number[]> = {};
+      picked.forEach((i) => { (per[i.dataset.dim!] ??= []).push(+i.value); });
+      const score: Record<string, number> = {};
+      DIMS.forEach((d) => {
+        const v = per[d]; const bar = card.querySelector<HTMLElement>(`[data-bar="${d}"]`)!; const lab = card.querySelector(`[data-v="${d}"]`)!;
+        if (!v) { bar.style.width = '0%'; lab.textContent = '–'; return; }
+        score[d] = Math.round((v.reduce((s, x) => s + x, 0) / (v.length * 2)) * 100);
+        bar.style.width = `${score[d]}%`; lab.textContent = `${score[d]}%`;
+      });
+      if (picked.length < total) return;
+      const avg = Math.round(DIMS.reduce((s, d) => s + score[d], 0) / DIMS.length);
+      const title = avg >= 75 ? `Ready to scope (${avg}%)` : avg >= 45 ? `Nearly ready (${avg}%)` : `Early stage (${avg}%)`;
+      card.querySelector('[data-title]')!.textContent = title;
+      const weak = DIMS.filter((d) => score[d] < 75).sort((a, b) => score[a] - score[b]);
+      const ul = card.querySelector('[data-tips]')!; ul.innerHTML = '';
+      (weak.length ? weak : ['done']).forEach((d) => { const li = document.createElement('li'); li.textContent = d === 'done' ? 'You have the foundations in place. A fixed-scope quote is the natural next step.' : TIPS[d]; ul.append(li); });
+      card.querySelector<HTMLElement>('[data-next]')!.hidden = false;
+      const go = card.querySelector<HTMLAnchorElement>('[data-go]')!;
+      go.textContent = avg >= 75 ? 'Get a fixed quote' : 'Talk through the next step';
+    };
+    f.addEventListener('change', calc);
+  }
+</script>

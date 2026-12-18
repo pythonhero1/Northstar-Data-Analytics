@@ -1,0 +1,52 @@
+---
+import Demo from './Demo.astro';
+const issues = [
+  { id: 'dup', l: 'Filter URLs indexed as duplicates', n: 1240, fix: 'Canonical tags + crawl rules', w: 30 },
+  { id: 'chain', l: 'Redirect chains from old redesign', n: 86, fix: 'Point redirects to final URL', w: 15 },
+  { id: 'title', l: 'Missing or duplicate page titles', n: 54, fix: 'Title templates per page type', w: 20 },
+  { id: 'broken', l: 'Broken internal links', n: 37, fix: 'Update links in templates', w: 15 },
+  { id: 'schema', l: 'Product pages without structured data', n: 410, fix: 'Product schema template', w: 20 },
+];
+---
+<Demo id="seo-crawl" title="Technical SEO audit · online retailer (sample)" hint="Crawl the sample site, then apply fixes one at a time. The health score and indexable page count update." wide>
+  <div class="sc" data-issues={JSON.stringify(issues)}>
+    <div class="sc-top">
+      <button type="button" class="ui-btn pri" data-crawl>Crawl site</button>
+      <div class="sc-kpis"><div class="ui-kpi"><b data-score>–</b><span>Crawl health</span></div><div class="ui-kpi"><b data-pages>–</b><span>Useful pages indexable</span></div></div>
+    </div>
+    <table class="ui-table">
+      <thead><tr><th scope="col">Issue</th><th scope="col">URLs</th><th scope="col">Fix</th><th scope="col"><span class="ui-sr">Action</span></th></tr></thead>
+      <tbody>{issues.map((i) => <tr data-i={i.id}><td>{i.l}</td><td class="mono" data-n>–</td><td>{i.fix}</td><td><button type="button" class="ui-btn" data-fix={i.id} disabled aria-label={`Apply fix: ${i.fix}`}>Apply fix</button></td></tr>)}</tbody>
+    </table>
+  </div>
+</Demo>
+<style>
+  .sc { overflow-x: auto; }
+  .sc-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .8rem; margin-bottom: .6rem; }
+  .sc-kpis { display: flex; gap: 1.5rem; }
+  tr.fixed td { color: var(--color-muted); }
+  tr.fixed td:first-child { text-decoration: line-through; }
+</style>
+<script>
+  import { demo, $, $$, wait } from '../../scripts/demo-kit';
+  demo('seo-crawl', (root, ctx) => {
+    const issues: { id: string; n: number; w: number }[] = JSON.parse($(root, '[data-issues]').dataset.issues!);
+    const fixed = new Set<string>();
+    const paint = () => {
+      const score = 100 - issues.filter((i) => !fixed.has(i.id)).reduce((s, i) => s + i.w, 0) * .6;
+      $(root, '[data-score]').textContent = `${Math.round(score)}/100`;
+      $(root, '[data-pages]').textContent = (1460 + (fixed.has('dup') ? 0 : -310) + (fixed.has('broken') ? 0 : -37) + (fixed.has('chain') ? 0 : -24)).toLocaleString('en-GB');
+      return Math.round(score);
+    };
+    $(root, '[data-crawl]').addEventListener('click', async () => {
+      ctx.touched(); $(root, '[data-score]').textContent = '…'; await wait(700);
+      issues.forEach((i) => { $(root, `[data-i="${i.id}"] [data-n]`).textContent = i.n.toLocaleString('en-GB'); });
+      $$<HTMLButtonElement>(root, '[data-fix]').forEach((b) => { b.disabled = fixed.has(b.dataset.fix!); });
+      ctx.status(`Crawl complete. Health ${paint()}/100 with ${issues.length - fixed.size} issue types.`);
+    });
+    $$<HTMLButtonElement>(root, '[data-fix]').forEach((b) => b.addEventListener('click', () => {
+      fixed.add(b.dataset.fix!); b.disabled = true; b.textContent = 'Fixed'; $(root, `[data-i="${b.dataset.fix}"]`).classList.add('fixed');
+      ctx.status(`Fix applied. Health now ${paint()}/100. Verified on the next crawl.`);
+    }));
+  });
+</script>

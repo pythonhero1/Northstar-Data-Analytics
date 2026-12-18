@@ -1439,3 +1439,1063 @@
   relatedServices: [website-maintenance, cloud-deployment, legacy-modernization]
   relatedArticles: [website-migration-checklist]
   cta: Harden your site
+
+# ---------- Added 2026-12-18: catalog expansion ----------
+# Web & E-commerce
+- id: landing-page-optimization
+  title: Landing Pages & Conversion Optimization
+  category: web-ecommerce
+  order: 10
+  icon: target
+  illustration: funnel
+  headline: Landing pages that turn paid and campaign traffic into enquiries
+  summary: Focused campaign pages, form and checkout improvements, and structured A/B tests so changes are judged on evidence rather than opinion.
+  problem: Campaign traffic often lands on a general homepage or a page built for a different audience. Visitors cannot find the offer, forms ask for too much and nobody knows which change helped. We build pages for one audience and one action, then test changes one at a time against a measured baseline.
+  scenarios:
+    business: A home-improvement company runs search ads for three services. Each ad needs its own page with a short quote form and call tracking, and the owner wants to know which headline brings more booked surveys.
+    individual: A coach launching a paid workshop needs one page that explains the format, takes deposits and shows how many places are left.
+  capabilities:
+    - title: Campaign landing pages
+      body: Pages matched to the ad or email that sends traffic, with one offer, one form and nothing that leads away.
+    - title: Form and checkout friction
+      body: Fields, steps, error messages and trust details reviewed against where visitors actually drop out.
+    - title: Experiment design
+      body: A hypothesis, a primary measure, a sample size and a stopping rule agreed before any test runs.
+    - title: Measurement
+      body: Conversion events, call tracking and source attribution configured so results can be trusted.
+  deliverables:
+    - Landing page templates built and connected to your forms or booking tool
+    - Conversion audit of current pages with prioritized fixes
+    - Test plan with hypotheses, measures and stopping rules
+    - Results summary for each completed test
+  dependencies:
+    - Access to ad accounts or traffic source reports
+    - Enough traffic to test. We will say when a test would take too long to be useful
+  process:
+    - title: Baseline
+      body: Current traffic, conversion rate and drop-off points measured.
+    - title: Build
+      body: Pages designed for the campaign and connected to tracking.
+    - title: Test
+      body: One change at a time, run until the agreed stopping rule is met.
+    - title: Decide
+      body: Keep, revert or iterate, with the result written down.
+  integrations: [Google Ads, Meta Ads, Google Analytics 4, Google Tag Manager, CallRail, HubSpot, Calendly, Stripe]
+  handover:
+    - Editable page templates and a short guide for new campaigns
+    - Test log with every hypothesis and outcome
+    - Tracking plan describing each event and where it is recorded
+  faqs:
+    - q: How much traffic do we need for A/B testing?
+      a: It depends on your current conversion rate and the size of change you want to detect. If a test would take months, we recommend improving the page on research and best practice instead.
+    - q: Do you manage the ads?
+      a: No. We build and test the pages and work with whoever manages your ad accounts.
+    - q: Will you promise a conversion increase?
+      a: No. We commit to a clear process and honest reporting. Some tests confirm the current page is already better.
+  relatedSolutions: [lead-intake-routing]
+  relatedServices: [business-website-development, sales-marketing-analytics, technical-seo]
+  relatedArticles: [website-migration-checklist]
+  cta: Improve your landing pages
+
+- id: technical-seo
+  title: Technical SEO
+  category: web-ecommerce
+  order: 11
+  icon: search
+  illustration: redirect-map
+  headline: Sites search engines can crawl, understand and index properly
+  summary: Crawl audits, site structure, structured data, page speed and indexing fixes, so your content has a fair chance to be found.
+  problem: Good pages can stay invisible because of duplicate URLs, broken internal links, missing titles, blocked resources or redirect chains left over from past redesigns. We find the technical issues that stop search engines from crawling and understanding a site, fix them in the codebase or CMS, and check the effect in Search Console.
+  scenarios:
+    business: An online retailer has thousands of filter URLs being indexed, while new product pages take weeks to appear. They need crawl rules, canonical tags and a clean sitemap.
+    individual: A photographer's portfolio has no page titles or descriptions and images without alt text. They want the basics fixed without rebuilding the site.
+  capabilities:
+    - title: Crawl and index audit
+      body: A full crawl compared with what is actually indexed, showing duplicates, orphans and blocked pages.
+    - title: Site structure
+      body: URL patterns, internal linking and navigation arranged so important pages are reachable and clearly related.
+    - title: Structured data
+      body: Schema markup for organizations, products, articles, FAQs and local business details where it applies.
+    - title: Speed and rendering
+      body: Core Web Vitals and JavaScript rendering issues that affect how pages are crawled and ranked.
+  deliverables:
+    - Technical audit with issues ranked by impact and effort
+    - Fixes implemented in your CMS or codebase
+    - XML sitemap, robots rules and canonical setup
+    - Structured data templates validated against search engine tools
+    - Before and after crawl comparison
+  dependencies:
+    - Search Console and analytics access
+    - CMS or repository access to implement fixes
+  process:
+    - title: Crawl
+      body: The site crawled and compared with Search Console coverage data.
+    - title: Prioritize
+      body: Issues grouped by impact so the biggest blockers are fixed first.
+    - title: Fix
+      body: Changes made and tested on a preview before release.
+    - title: Verify
+      body: Re-crawl and indexing checks after search engines revisit.
+  integrations: [Google Search Console, Bing Webmaster Tools, Google Analytics 4, Screaming Frog, WordPress, Shopify, Next.js, Astro]
+  handover:
+    - Audit report and change log
+    - Checklist for publishing new pages correctly
+    - Monitoring setup for crawl errors and indexing drops
+  faqs:
+    - q: Do you write content or build links?
+      a: No. This service covers the technical foundation. We can recommend content structure, but we do not run link-building campaigns.
+    - q: How quickly will rankings change?
+      a: Search engines need to recrawl the site, which can take weeks. We report on crawl and indexing improvements, which we can verify, rather than promising positions.
+    - q: Can you fix SEO after a migration went wrong?
+      a: Yes. Redirect recovery after a migration is one of the most common requests.
+  relatedSolutions: [lead-intake-routing]
+  relatedServices: [website-store-migrations, performance-optimization, website-redesign]
+  relatedArticles: [website-migration-checklist]
+  cta: Audit your technical SEO
+
+- id: web-accessibility
+  title: Web Accessibility
+  category: web-ecommerce
+  order: 12
+  icon: users
+  illustration: redesign-compare
+  headline: Websites and forms everyone can use, checked against WCAG
+  summary: Accessibility audits and fixes for websites, stores and web apps, tested with automated tools, keyboards and screen readers.
+  problem: Missing labels, low contrast, keyboard traps and unclear error messages stop people from completing forms and purchases. They also expose organizations to complaints. We audit against WCAG 2.2 AA, fix issues in the templates where they start, and train editors to keep new content accessible.
+  scenarios:
+    business: A training provider's enrolment form cannot be completed with a keyboard, and a learner using a screen reader has complained. The form and course pages need fixing before the next intake.
+    individual: A charity volunteer maintains a small events site and wants to make sure people with low vision can read it and book places.
+  capabilities:
+    - title: Audit
+      body: Automated scans plus manual keyboard, zoom and screen reader testing on representative templates.
+    - title: Template fixes
+      body: Issues fixed in shared components so every page that uses them improves at once.
+    - title: Forms and flows
+      body: Labels, instructions, error handling and focus order on forms, checkouts and sign-in.
+    - title: Editor guidance
+      body: Simple rules for headings, alt text, links and documents so new content stays accessible.
+  deliverables:
+    - WCAG 2.2 AA audit with issues mapped to pages and components
+    - Fixes implemented and retested
+    - Accessibility statement draft for your review
+    - Editor checklist and short training session
+  dependencies:
+    - Access to the CMS or codebase
+    - A list of the most important user journeys
+  process:
+    - title: Scope
+      body: Key templates and journeys chosen so the audit covers what people use most.
+    - title: Audit
+      body: Automated and manual tests, with each issue explained and prioritized.
+    - title: Fix
+      body: Changes made in shared templates and components.
+    - title: Retest
+      body: Fixed journeys tested again with keyboard and screen reader.
+  integrations: [axe, Lighthouse, NVDA, VoiceOver, WordPress, Shopify, React]
+  handover:
+    - Audit and retest reports
+    - Editor checklist
+    - Automated accessibility checks added to your build where possible
+  faqs:
+    - q: Can an overlay widget make our site compliant?
+      a: We do not recommend overlays. They rarely fix underlying issues and can interfere with assistive technology. We fix the site itself.
+    - q: Do you certify compliance?
+      a: We audit and fix against WCAG and document the results. We do not issue legal certification.
+    - q: Do you test with disabled users?
+      a: Our testing uses assistive technology directly. For larger projects we can recommend user testing partners.
+  relatedSolutions: [customer-self-service]
+  relatedServices: [website-redesign, business-website-development, performance-optimization]
+  relatedArticles: [website-migration-checklist]
+  cta: Make your site accessible
+
+# Custom Software
+- id: saas-product-development
+  title: SaaS Product Development
+  category: custom-software
+  order: 7
+  icon: window
+  illustration: app-screens
+  headline: Subscription software products, from first plan to paying customers
+  summary: Multi-tenant SaaS applications with sign-up, plans, billing, roles and admin tools, built to grow beyond the first release.
+  problem: SaaS products need more than the core feature. They need accounts, teams, plans, billing, trials, permissions, usage limits and an admin view for the people who run the business. Founders often underestimate this layer. We plan and build it alongside the product so the first customers get a complete experience.
+  scenarios:
+    business: A scheduling consultancy wants to turn its internal booking tool into a product other firms pay for monthly, with team accounts and a free trial.
+    individual: A solo founder has validated a niche reporting tool with spreadsheets and wants a proper product with Stripe billing and a customer dashboard.
+  capabilities:
+    - title: Tenancy and accounts
+      body: Organizations, users, invitations and roles with data separated by customer.
+    - title: Plans and billing
+      body: Subscriptions, trials, upgrades, invoices and usage limits connected to your payment provider.
+    - title: Product core
+      body: The workflow your customers pay for, built with the data model and APIs to extend it.
+    - title: Operator tools
+      body: An admin area to support customers, adjust plans and see product usage.
+  deliverables:
+    - Product scope and release plan
+    - Web application with authentication, tenancy and billing
+    - Admin console for your team
+    - Product analytics events
+    - Deployment pipeline and environments
+  dependencies:
+    - A clear first customer profile and the problem the product solves
+    - Pricing model decisions, which we can help you frame
+  process:
+    - title: Product discovery
+      body: Users, core workflow, pricing model and the smallest release worth charging for.
+    - title: Foundation
+      body: Accounts, tenancy, billing and deployment set up early.
+    - title: Core features
+      body: Built in short cycles with working previews.
+    - title: Launch and learn
+      body: Release to first customers with analytics and support tools in place.
+  integrations: [Stripe, Paddle, Auth0, Clerk, PostgreSQL, PostHog, Intercom, AWS, Vercel]
+  handover:
+    - Code repository and infrastructure in your accounts
+    - Architecture and data model documentation
+    - Runbook for releases, billing issues and support tasks
+  faqs:
+    - q: Who owns the code?
+      a: You do. Repositories and cloud accounts are created in your name.
+    - q: Can you help us decide what to build first?
+      a: Yes. Product discovery is part of the engagement, and our MVP Development service focuses on it.
+    - q: Do you provide ongoing development after launch?
+      a: Yes, as a monthly arrangement or in agreed releases.
+  relatedSolutions: [client-onboarding, customer-self-service]
+  relatedServices: [mvp-development, web-applications, ai-saas-development]
+  relatedArticles: [workflow-automation-readiness]
+  cta: Plan your SaaS product
+
+- id: crm-erp-customization
+  title: CRM & ERP Customization
+  category: custom-software
+  order: 8
+  icon: boxes
+  illustration: api-sync
+  headline: CRM and ERP systems configured around how your business actually works
+  summary: Custom fields, pipelines, automations, extensions and integrations for platforms such as HubSpot, Salesforce, Zoho, Odoo and Microsoft Dynamics.
+  problem: Off-the-shelf CRM and ERP platforms are configured once and then worked around. Teams keep side spreadsheets, stages no longer match the sales process and finance re-enters orders by hand. We reconfigure the platform to fit current processes, build the extensions it lacks and connect it to the rest of your systems.
+  scenarios:
+    business: A wholesale distributor uses Zoho CRM for sales and Odoo for stock. Won deals should create sales orders automatically, and reps need stock levels on the deal screen.
+    individual: A freelance designer uses HubSpot's free CRM and wants a simple pipeline, quote templates and automatic follow-up reminders.
+  capabilities:
+    - title: Process mapping
+      body: Your sales, service or operations process documented and mapped to platform objects and stages.
+    - title: Configuration
+      body: Fields, pipelines, views, permissions and automations set up and cleaned up.
+    - title: Extensions
+      body: Custom objects, apps and scripts where configuration is not enough.
+    - title: Integrations
+      body: Two-way sync with accounting, e-commerce, support and marketing tools.
+  deliverables:
+    - Process map and configuration plan
+    - Configured platform with cleaned data
+    - Custom extensions and integrations
+    - Role-based training and admin guide
+  dependencies:
+    - Admin access to the platform
+    - Time with the people who use it daily
+  process:
+    - title: Review
+      body: Current setup, data quality and workarounds reviewed with users.
+    - title: Design
+      body: Target configuration agreed before changes are made.
+    - title: Configure and build
+      body: Changes made in a sandbox where the platform supports one.
+    - title: Migrate and train
+      body: Data cleaned and moved, users trained by role.
+  integrations: [HubSpot, Salesforce, Zoho, Odoo, Microsoft Dynamics 365, Pipedrive, Xero, QuickBooks]
+  handover:
+    - Configuration documentation
+    - Admin guide for common changes
+    - Integration monitoring and error alerts
+  faqs:
+    - q: Should we switch platforms instead?
+      a: Sometimes. We will tell you if your current platform cannot support the process, but reconfiguring is often faster and cheaper.
+    - q: Can you clean up our existing data?
+      a: Yes. Deduplication and field cleanup are usually part of the work.
+    - q: Do you resell licences?
+      a: No. You buy licences directly from the vendor.
+  relatedSolutions: [crm-system-integration, approval-workflows]
+  relatedServices: [api-integrations, ai-integration, n8n-workflow-automation]
+  relatedArticles: [workflow-automation-readiness]
+  cta: Fix your CRM or ERP
+
+- id: mvp-development
+  title: MVP Development
+  category: custom-software
+  order: 9
+  icon: spark
+  illustration: ai-product
+  headline: A first version that tests your idea with real users, quickly
+  summary: Scoping, prototyping and building a minimum viable product that answers your riskiest question without overbuilding.
+  problem: First versions often take too long because every feature feels essential. By launch, the budget is spent and the main assumption is still untested. We start from the question the product must answer, cut scope to what tests it, and build something real users can use and pay for.
+  scenarios:
+    business: A property management firm wants to test whether tenants will use a self-service repairs app before investing in a full platform.
+    individual: A nurse with an idea for a shift-swap app wants a working version to show colleagues and potential investors within a few months.
+  capabilities:
+    - title: Assumption mapping
+      body: The riskiest assumptions identified and ranked, with a test for each.
+    - title: Scope cutting
+      body: Features sorted into must have, later and never, against a fixed budget and timeline.
+    - title: Clickable prototype
+      body: A prototype tested with users before code is written, where that saves time.
+    - title: Production-quality build
+      body: A small product built properly, so it can grow instead of being thrown away.
+  deliverables:
+    - Assumption map and MVP scope
+    - Clickable prototype, when useful
+    - Working web or mobile MVP
+    - Analytics to measure the key behaviour
+    - Learning review and next-release plan
+  dependencies:
+    - A decision-maker available for weekly reviews
+    - Access to a few target users for feedback
+  process:
+    - title: Frame
+      body: Problem, users, assumptions and success measure agreed.
+    - title: Cut
+      body: Scope fitted to budget and timeline.
+    - title: Build
+      body: Short cycles with a demo every week or two.
+    - title: Launch and learn
+      body: Released to real users and measured.
+  integrations: [Figma, React, React Native, Supabase, Firebase, Stripe, PostHog]
+  handover:
+    - Source code and accounts in your name
+    - Product backlog with what was learned
+    - Technical notes for the next team or release
+  faqs:
+    - q: How small is minimum?
+      a: Small enough to launch within the agreed budget, and complete enough that users can do the one thing it is for.
+    - q: Will the MVP need to be rebuilt later?
+      a: We build it to be extended. Some parts may change as you learn, which is the point.
+    - q: Can you sign an NDA?
+      a: Yes.
+  relatedSolutions: [client-onboarding]
+  relatedServices: [saas-product-development, mobile-applications, web-applications]
+  relatedArticles: [workflow-automation-readiness]
+  cta: Scope your MVP
+
+# AI & Automation
+- id: rag-systems
+  title: RAG Systems
+  category: ai-automation
+  order: 6
+  icon: layers
+  illustration: knowledge-search
+  headline: Retrieval systems that ground AI answers in your own documents
+  summary: Ingestion, search, permissions and evaluation pipelines that let assistants and products answer from your content, cite sources and refuse when the answer is not there.
+  problem: A model on its own does not know your policies, products or contracts, and it will guess. Retrieval-augmented generation fixes this only if the retrieval is good. That means documents parsed properly, chunks that keep their context, permissions respected and quality measured. We build that retrieval layer as infrastructure, so every assistant you run uses the same reliable source.
+  scenarios:
+    business: An engineering consultancy has twenty years of project reports in SharePoint. Staff need answers that cite the report and page, and only see projects they are cleared for.
+    individual: A researcher wants to search their own library of papers and notes and get summaries that link back to the exact passage.
+  capabilities:
+    - title: Ingestion pipelines
+      body: PDFs, office files, web pages and wikis parsed with structure kept, and refreshed when sources change.
+    - title: Hybrid search
+      body: Keyword and semantic search combined and reranked, tuned on real questions from your team.
+    - title: Permissions
+      body: Access rules from your source systems carried into retrieval, so people only get answers from documents they can open.
+    - title: Evaluation
+      body: A test set of questions with expected sources, run on every change to catch regressions.
+  deliverables:
+    - Source inventory and ingestion design
+    - Indexing pipeline with scheduled refresh
+    - Retrieval API used by your assistant, product or chat tool
+    - Evaluation set and quality dashboard
+    - Cost and latency report
+  dependencies:
+    - Read access to the document sources
+    - A set of real questions and the documents that answer them
+  process:
+    - title: Inventory
+      body: Sources, formats, permissions and update frequency mapped.
+    - title: Prototype
+      body: A small corpus indexed and tested on real questions.
+    - title: Harden
+      body: Permissions, refresh, monitoring and evaluation added.
+    - title: Connect
+      body: Retrieval exposed to the assistants and products that use it.
+  integrations: [SharePoint, Google Drive, Confluence, Notion, PostgreSQL pgvector, Pinecone, Elasticsearch, OpenAI, Anthropic Claude, LangChain]
+  handover:
+    - Pipeline code and infrastructure in your accounts
+    - Evaluation set and how to extend it
+    - Runbook for adding sources and handling failures
+  faqs:
+    - q: How is this different from your AI Knowledge Assistants service?
+      a: Knowledge assistants are the finished staff-facing tool. RAG Systems is the retrieval layer underneath, built to serve several assistants or a product.
+    - q: Will our documents be used to train a public model?
+      a: No. We use providers and settings that do not train on your data, and you choose where data is stored.
+    - q: How do you measure accuracy?
+      a: With a question set your team helps write, checking that the right sources are retrieved and that answers stay faithful to them.
+  relatedSolutions: [internal-knowledge-search, customer-self-service]
+  relatedServices: [ai-knowledge-assistants, ai-chatbots, ai-product-development]
+  relatedArticles: [workflow-automation-readiness]
+  cta: Plan your RAG system
+
+- id: ai-chatbots
+  title: AI Chatbots
+  category: ai-automation
+  order: 7
+  icon: bot
+  illustration: agent-loop
+  headline: Customer chat that answers questions, takes actions and knows when to hand over
+  summary: Website, WhatsApp and in-app chatbots that answer from approved content, look up orders and bookings, and pass conversations to your team with context.
+  problem: Customers ask the same questions out of hours. Older chatbots frustrate them with menus and dead ends. AI chatbots can help, but only when they are limited to approved information, connected to real systems for lookups and quick to hand over to a person. We build chatbots with those boundaries from the start.
+  scenarios:
+    business: An online furniture retailer gets hundreds of "where is my order" and returns questions each week. A chatbot should check order status, explain the returns policy and open a ticket for damaged items.
+    individual: A yoga teacher wants a WhatsApp assistant that answers class questions and books people into sessions.
+  capabilities:
+    - title: Approved answers
+      body: Responses drawn from your help content and policies, with the chatbot declining questions outside them.
+    - title: Actions
+      body: Order lookups, bookings, ticket creation and lead capture through your existing systems.
+    - title: Human handover
+      body: Handover to live chat or a ticket with a summary, so customers do not repeat themselves.
+    - title: Review and improvement
+      body: Conversation review, unanswered question reports and content updates.
+  deliverables:
+    - Conversation design and boundaries
+    - Chatbot on website, WhatsApp or in-app
+    - Integrations for lookups and actions
+    - Handover to your support tool
+    - Monthly unanswered-questions report template
+  dependencies:
+    - Up-to-date help content and policies
+    - API access to order, booking or CRM systems
+  process:
+    - title: Design
+      body: Top questions, actions and handover rules agreed.
+    - title: Build
+      body: Content connected, actions integrated and tone set.
+    - title: Test
+      body: Tested against real past questions and edge cases.
+    - title: Launch and review
+      body: Released gradually with conversation review in the first weeks.
+  integrations: [Intercom, Zendesk, Freshdesk, WhatsApp Business, Shopify, HubSpot, Calendly, OpenAI, Anthropic Claude]
+  handover:
+    - Admin guide for updating content and rules
+    - Conversation review routine
+    - Escalation and incident procedure
+  faqs:
+    - q: What stops the chatbot from making things up?
+      a: It answers only from approved content and tool results. If it cannot find an answer it says so and offers a person.
+    - q: Can it handle payments?
+      a: It can send secure payment links from your provider. It never collects card details in the chat.
+    - q: Which languages are supported?
+      a: Most major languages. We test the languages you need before launch.
+  relatedSolutions: [customer-self-service, lead-intake-routing]
+  relatedServices: [rag-systems, ai-agents, ai-knowledge-assistants]
+  relatedArticles: [workflow-automation-readiness]
+  cta: Plan your chatbot
+
+- id: generative-ai-development
+  title: Generative AI Development
+  category: ai-automation
+  order: 8
+  icon: pen
+  illustration: ai-product
+  headline: Generative AI workflows that draft content to your standards
+  summary: Drafting tools for product descriptions, proposals, reports and marketing content, with brand rules, approved facts and human review built in.
+  problem: Teams try general chat tools for drafting and get generic text, invented facts and inconsistent tone. Generative AI is useful when it works from your facts, follows your style rules and fits into the review process you already have. We build those drafting workflows with checks before anything is published.
+  scenarios:
+    business: A retailer adds two hundred products a month. Descriptions should be drafted from supplier data in the brand voice, checked for banned claims and approved by a merchandiser.
+    individual: A grant writer wants a tool that drafts first versions of applications from their past successful bids and a project brief.
+  capabilities:
+    - title: Grounded drafting
+      body: Drafts produced from your structured data and approved source material, not the model's memory.
+    - title: Style and rules
+      body: Brand voice, banned phrases, required disclaimers and length limits enforced automatically.
+    - title: Review workflow
+      body: Drafts routed to a reviewer with changes tracked before publishing.
+    - title: Batch and API
+      body: Generation run in batches or triggered from your CMS, PIM or CRM.
+  deliverables:
+    - Use case and quality criteria
+    - Prompt and template library under version control
+    - Drafting tool or integration in your existing system
+    - Automated rule checks and review queue
+    - Quality and cost report
+  dependencies:
+    - Examples of good output and your style guide
+    - Access to the source data
+  process:
+    - title: Define quality
+      body: What good looks like, with examples and rules.
+    - title: Prototype
+      body: Drafts compared against human-written examples.
+    - title: Integrate
+      body: Connected to where content is created and approved.
+    - title: Monitor
+      body: Review rates, edits and costs tracked over time.
+  integrations: [OpenAI, Anthropic Claude, Google Gemini, Shopify, Akeneo, WordPress, Contentful, HubSpot]
+  handover:
+    - Prompt library with change history
+    - Reviewer guide
+    - Cost and usage monitoring
+  faqs:
+    - q: Will AI-written content hurt our SEO?
+      a: Search engines judge usefulness, not authorship. Content grounded in your facts and reviewed by people is what we build.
+    - q: Can it create images?
+      a: Yes, where image generation suits the use case and licensing terms allow it.
+    - q: Who is responsible for published content?
+      a: You are. That is why every workflow includes human review before publishing.
+  relatedSolutions: [approval-workflows]
+  relatedServices: [ai-product-development, nlp-text-analytics, n8n-workflow-automation]
+  relatedArticles: [workflow-automation-readiness]
+  cta: Plan a drafting workflow
+
+- id: nlp-text-analytics
+  title: NLP & Text Analytics
+  category: ai-automation
+  order: 9
+  icon: inbox
+  illustration: document-lanes
+  headline: Turn reviews, tickets and emails into measurable themes
+  summary: Classification, sentiment, topic and entity extraction over customer feedback, support conversations and documents, reported in dashboards your team already uses.
+  problem: Customers tell you what is wrong in reviews, surveys and support tickets, but nobody can read them all. Themes are noticed late and decisions rest on anecdotes. We classify and measure free text at volume, check the labels against human judgement and put the trends into your reporting.
+  scenarios:
+    business: A software company receives 3,000 support tickets a month. Product managers want to see which features cause the most contacts and whether sentiment improves after releases.
+    individual: An author wants to understand the themes in hundreds of reader reviews across stores.
+  capabilities:
+    - title: Classification
+      body: Text tagged by topic, intent, product area or urgency using labels you define.
+    - title: Sentiment and emotion
+      body: Positive, negative and mixed sentiment measured per topic, not just per message.
+    - title: Entity extraction
+      body: Products, locations, order numbers and names of competitors pulled out of text.
+    - title: Validation
+      body: Accuracy checked against a human-labelled sample, with low-confidence items flagged.
+  deliverables:
+    - Label taxonomy agreed with your team
+    - Processing pipeline for each text source
+    - Accuracy report against human labels
+    - Dashboard of themes, sentiment and trends
+  dependencies:
+    - Export or API access to the text sources
+    - A few hours from people who can label a sample
+  process:
+    - title: Taxonomy
+      body: Labels defined with the people who will use the results.
+    - title: Label and test
+      body: A sample labelled by people and used to measure accuracy.
+    - title: Pipeline
+      body: Sources processed on a schedule.
+    - title: Report
+      body: Results added to dashboards and alerts.
+  integrations: [Zendesk, Intercom, Trustpilot, Google Reviews, Typeform, SurveyMonkey, BigQuery, Looker Studio]
+  handover:
+    - Taxonomy and labelling guide
+    - Accuracy report and how to rerun it
+    - Pipeline documentation
+  faqs:
+    - q: Does it work in other languages?
+      a: Yes. We measure accuracy separately for each language you need.
+    - q: How accurate is it?
+      a: We measure it on your data and report it honestly. Categories that are hard for people to agree on are hard for models too.
+    - q: Can we change the categories later?
+      a: Yes. The taxonomy is versioned so trends stay comparable.
+  relatedSolutions: [customer-self-service, sales-inventory-reporting]
+  relatedServices: [business-intelligence-dashboards, generative-ai-development, intelligent-document-processing]
+  relatedArticles: [planning-a-business-dashboard]
+  cta: Analyse your text data
+
+- id: computer-vision
+  title: Computer Vision
+  category: ai-automation
+  order: 10
+  icon: scan
+  illustration: document-lanes
+  headline: Image and video analysis for inspection, counting and quality checks
+  summary: Vision models that detect defects, count items, check site photos and read labels, with confidence thresholds and human review for uncertain cases.
+  problem: "Many operations depend on someone looking at photos: inspection evidence, damage claims, shelf checks, product quality. It is slow, inconsistent and hard to audit. Computer vision can handle the routine cases if it is trained on your images, measured honestly and set to hand uncertain cases to a person."
+  scenarios:
+    business: A field maintenance company receives thousands of job photos a week. Photos should be checked for the required angles, readable meter values and visible safety equipment before the job is closed.
+    individual: A ceramicist wants to sort product photos by glaze defects before listing items online.
+  capabilities:
+    - title: Detection and classification
+      body: Objects, defects or conditions found in images and classified into your categories.
+    - title: Counting and measurement
+      body: Items counted and simple measurements estimated from photos or video frames.
+    - title: Text in images
+      body: Labels, serial numbers and meter readings read with OCR.
+    - title: Review loop
+      body: Low-confidence results sent to people, and their corrections used to improve the model.
+  deliverables:
+    - Labelled image dataset and labelling guide
+    - Trained model with measured accuracy
+    - Processing API or integration with your app
+    - Review screen for uncertain results
+  dependencies:
+    - Representative images, including difficult cases
+    - People who can label a sample consistently
+  process:
+    - title: Feasibility
+      body: A sample of images tested to see what accuracy is realistic.
+    - title: Label and train
+      body: Dataset labelled and a model trained and measured.
+    - title: Integrate
+      body: Model connected to where images arrive.
+    - title: Improve
+      body: Corrections from reviewers fed back into training.
+  integrations: [AWS Rekognition, Google Cloud Vision, Azure AI Vision, PyTorch, YOLO, Label Studio, Roboflow]
+  handover:
+    - Model, dataset and training code in your accounts
+    - Accuracy report and retraining guide
+    - Monitoring for confidence drift
+  faqs:
+    - q: How many images do we need?
+      a: It depends on how varied the images are. A feasibility test on a few hundred images shows whether more are needed.
+    - q: Can it run on a phone or on site?
+      a: Yes. Smaller models can run on devices when connectivity is poor.
+    - q: What about privacy in photos?
+      a: We can blur faces and number plates automatically and keep images in your chosen region.
+  relatedSolutions: [field-service-operations]
+  relatedServices: [machine-learning-models, intelligent-document-processing, mobile-applications]
+  relatedArticles: [workflow-automation-readiness]
+  cta: Test a vision use case
+
+- id: machine-learning-models
+  title: Machine Learning & Deep Learning
+  category: ai-automation
+  order: 11
+  icon: activity
+  illustration: pipeline
+  headline: Custom models trained on your data, deployed and monitored
+  summary: Classification, scoring, recommendation and deep learning models built for a specific decision, evaluated honestly and run in production with monitoring.
+  problem: Some problems need a model trained on your own data. Examples are scoring leads, predicting failures, recommending products and detecting fraud patterns. Many models stall in notebooks because nobody planned how they would be deployed, monitored and retrained. We build the model and the system around it from the start.
+  scenarios:
+    business: A subscription box company wants to predict which customers are likely to cancel next month so the retention team can contact them first.
+    individual: A sports analyst wants a model that rates player performance from match event data they have collected.
+  capabilities:
+    - title: Problem framing
+      body: The decision the model supports, the data available and the measure of success defined first.
+    - title: Modelling
+      body: Classical machine learning or deep learning chosen by what the data and problem need.
+    - title: Evaluation
+      body: Models tested on held-out data and compared with a simple baseline.
+    - title: MLOps
+      body: Deployment, monitoring, drift alerts and retraining pipelines.
+  deliverables:
+    - Problem framing and data assessment
+    - Trained model with evaluation report
+    - Prediction API or batch job
+    - Monitoring and retraining pipeline
+    - Model card explaining limits and intended use
+  dependencies:
+    - Historical data with the outcome you want to predict
+    - A team that will act on predictions
+  process:
+    - title: Assess
+      body: Data checked for volume, quality and leakage.
+    - title: Model
+      body: Baseline first, then more complex models where they help.
+    - title: Deploy
+      body: Predictions delivered where decisions are made.
+    - title: Monitor
+      body: Accuracy and drift watched, with retraining when needed.
+  integrations: [Python, scikit-learn, XGBoost, PyTorch, TensorFlow, MLflow, BigQuery, Snowflake, AWS SageMaker]
+  handover:
+    - Code, data pipeline and model registry in your accounts
+    - Model card and evaluation report
+    - Retraining runbook
+  faqs:
+    - q: Do we need big data?
+      a: Not always. Many useful models are trained on a few thousand good records. We check feasibility before building.
+    - q: Is deep learning always better?
+      a: No. For tabular business data, simpler models are often as accurate and easier to explain.
+    - q: Can you explain predictions?
+      a: Yes. We include explanations of which factors drove each prediction where the use case needs it.
+  relatedSolutions: [sales-inventory-reporting]
+  relatedServices: [predictive-analytics, data-warehousing, computer-vision]
+  relatedArticles: [planning-a-business-dashboard]
+  cta: Scope a model
+
+- id: ai-saas-development
+  title: AI SaaS Development
+  category: ai-automation
+  order: 12
+  icon: cloud
+  illustration: ai-product
+  headline: AI products customers can subscribe to, with costs under control
+  summary: Multi-tenant AI applications with usage metering, model routing, cost limits, evaluation and tenant data isolation.
+  problem: AI SaaS products have problems ordinary SaaS does not. Each request costs money, model quality changes between versions, and one customer's data must never reach another's prompts. Without metering and limits, a single heavy user can make a plan unprofitable. We build the product with those controls as part of the foundation.
+  scenarios:
+    business: A legal tech startup wants to sell a contract review assistant to law firms on monthly plans with document limits and strict data separation.
+    individual: A marketer wants to launch a subscription tool that writes social posts from a brand profile, with free and paid tiers.
+  capabilities:
+    - title: Usage and cost metering
+      body: Tokens, documents and actions tracked per tenant and tied to plans and invoices.
+    - title: Model routing
+      body: Requests sent to the model that fits the task and plan, with fallbacks when a provider is down.
+    - title: Tenant isolation
+      body: Data, embeddings and prompts separated per customer, with audit logs.
+    - title: Quality gates
+      body: Evaluation suites run before model or prompt changes reach customers.
+  deliverables:
+    - Product and pricing architecture
+    - Multi-tenant AI application with billing and metering
+    - Evaluation suite and release process
+    - Cost dashboard by tenant and feature
+  dependencies:
+    - A defined target customer and core AI task
+    - Accounts with chosen model providers
+  process:
+    - title: Unit economics
+      body: Expected cost per customer modelled against pricing.
+    - title: Foundation
+      body: Tenancy, metering, billing and evaluation set up.
+    - title: Product
+      body: Core AI features built and tested.
+    - title: Launch
+      body: Released with cost alerts and quality monitoring.
+  integrations: [OpenAI, Anthropic Claude, Google Gemini, Stripe, PostgreSQL pgvector, LangSmith, AWS, Vercel]
+  handover:
+    - Code and infrastructure in your accounts
+    - Cost and quality dashboards
+    - Runbook for provider outages and model upgrades
+  faqs:
+    - q: How is this different from AI Product Development?
+      a: AI Product Development adds AI features to products or builds MVPs. AI SaaS Development covers a full subscription business with tenants, plans and metering.
+    - q: Can we switch model providers later?
+      a: Yes. We build a provider layer so models can be changed with testing rather than a rewrite.
+    - q: How do you stop runaway costs?
+      a: Per-tenant limits, alerts and plan caps enforced before requests are sent to a model.
+  relatedSolutions: [customer-self-service]
+  relatedServices: [saas-product-development, ai-product-development, rag-systems]
+  relatedArticles: [workflow-automation-readiness]
+  cta: Plan your AI SaaS
+
+- id: ai-integration
+  title: AI Integration for Existing Software
+  category: ai-automation
+  order: 13
+  icon: plug
+  illustration: api-sync
+  headline: Add AI to the tools your team already uses
+  summary: Summaries, drafting, search and suggestions added inside your CRM, ERP, helpdesk or in-house software, with permissions and review kept intact.
+  problem: Teams switch between their main system and a chat tool, copying data back and forth. That is slow, and it sends business data to places nobody approved. We add AI features inside the systems people already work in, using the data and permissions those systems already have.
+  scenarios:
+    business: A recruitment agency wants its in-house CRM to summarize candidate notes, draft outreach emails and suggest matching roles, with recruiters approving each message.
+    individual: A therapist wants their practice management tool to draft session summary templates they can edit, without sending client data outside approved services.
+  capabilities:
+    - title: In-context features
+      body: Summaries, drafts and suggestions shown on the record or screen where work happens.
+    - title: Permission-aware data
+      body: AI features use only data the signed-in user is allowed to see.
+    - title: Human approval
+      body: Suggestions accepted, edited or rejected, with the choice recorded.
+    - title: Governance
+      body: Provider choice, data retention and logging aligned with your policies.
+  deliverables:
+    - Use-case shortlist with expected effort and value
+    - AI features built into your application or platform
+    - Usage, acceptance and cost reporting
+    - Data handling documentation for your records
+  dependencies:
+    - Access to the application code or platform extension tools
+    - Your data protection requirements
+  process:
+    - title: Shortlist
+      body: Tasks where AI helps most, ranked with users.
+    - title: Prototype
+      body: One feature built and tested with real records.
+    - title: Roll out
+      body: Features released by team with training.
+    - title: Measure
+      body: Acceptance rate, time saved and cost tracked.
+  integrations: [Salesforce, HubSpot, Microsoft 365 Copilot, Zendesk, Odoo, OpenAI, Anthropic Claude, Azure OpenAI]
+  handover:
+    - Feature documentation and admin settings
+    - Usage and cost dashboard
+    - Data handling notes for your compliance records
+  faqs:
+    - q: Can you customize Microsoft Copilot?
+      a: Yes. We can build Copilot extensions and connectors where your licences support them.
+    - q: Will this work with our old in-house system?
+      a: Usually. If it has an API or database access we can add features. Our Legacy Modernization service helps when it does not.
+    - q: Where is our data processed?
+      a: With providers and regions you approve. We document this for your records.
+  relatedSolutions: [crm-system-integration, internal-knowledge-search]
+  relatedServices: [crm-erp-customization, ai-agents, legacy-modernization]
+  relatedArticles: [workflow-automation-readiness]
+  cta: Add AI to your tools
+
+# Data Analytics
+- id: data-warehousing
+  title: Data Warehousing & Modeling
+  category: data-analytics
+  order: 6
+  icon: boxes
+  illustration: pipeline
+  headline: One reliable place for your business data, modeled for reporting
+  summary: Cloud data warehouses with clean, documented models, so dashboards, reports and AI tools all use the same definitions.
+  problem: When every report pulls directly from source systems, numbers disagree and queries slow down the tools people work in. Definitions such as "active customer" live in individual spreadsheets. We set up a warehouse, model the data into clear tables with agreed definitions and test it, so everyone reports from the same source.
+  scenarios:
+    business: A multi-site clinic group has bookings, payments and marketing data in separate systems. Leadership wants one model for revenue per site and patient retention.
+    individual: A newsletter publisher with several paid products wants subscriber, revenue and engagement data combined in one place.
+  capabilities:
+    - title: Warehouse setup
+      body: BigQuery, Snowflake or PostgreSQL configured with environments, access roles and cost controls.
+    - title: Data modeling
+      body: Staging, core and reporting layers with facts and dimensions built in dbt or SQL.
+    - title: Definitions
+      body: Business metrics defined once and documented, so every tool uses the same logic.
+    - title: Testing and freshness
+      body: Automated tests for duplicates, nulls and late data, with alerts.
+  deliverables:
+    - Warehouse architecture and access model
+    - Modeled tables with documentation
+    - Metric definitions agreed with stakeholders
+    - Data tests and freshness alerts
+  dependencies:
+    - Access to source systems or existing pipelines
+    - Stakeholders who can agree metric definitions
+  process:
+    - title: Map
+      body: Sources, questions and definitions gathered.
+    - title: Design
+      body: Model layers and naming agreed.
+    - title: Build
+      body: Models built and tested incrementally.
+    - title: Adopt
+      body: Dashboards and reports pointed to the new models.
+  integrations: [BigQuery, Snowflake, PostgreSQL, dbt, Fivetran, Airbyte, Looker Studio, Power BI, Metabase]
+  handover:
+    - Model documentation and lineage
+    - Metric dictionary
+    - Runbook for failed loads and new sources
+  faqs:
+    - q: Do we need a warehouse?
+      a: If you report across more than two or three systems, or reports slow down your apps, usually yes. Small setups can start with PostgreSQL.
+    - q: What does it cost to run?
+      a: Often very little at small volumes. We set budgets and alerts and estimate running costs during design.
+    - q: Who maintains the models?
+      a: Your team, with our documentation, or us on a support plan.
+  relatedSolutions: [sales-inventory-reporting, crm-system-integration]
+  relatedServices: [data-integration-pipelines, business-intelligence-dashboards, predictive-analytics]
+  relatedArticles: [planning-a-business-dashboard]
+  cta: Plan your data warehouse
+
+- id: predictive-analytics
+  title: Predictive Analytics & Forecasting
+  category: data-analytics
+  order: 7
+  icon: chart
+  illustration: dashboard
+  headline: Forecasts you can plan with, shown next to the numbers you already track
+  summary: Demand, revenue, churn and capacity forecasts with clear ranges and accuracy tracking, delivered in your dashboards.
+  problem: Planning often relies on last year's numbers plus a guess. Simple forecasting can do better, but only if people understand its uncertainty and can see how accurate it has been. We build forecasts with honest ranges, compare them with what actually happened and put them where planning decisions are made.
+  scenarios:
+    business: A garden centre chain orders seasonal stock months ahead. Buyers want weekly demand forecasts per category and store, with ranges that account for weather and promotions.
+    individual: An Etsy seller wants to forecast holiday orders so they can buy materials and plan production time.
+  capabilities:
+    - title: Forecast models
+      body: Time-series and machine learning models chosen by data history and seasonality.
+    - title: Drivers
+      body: Promotions, price changes, holidays and weather included where they improve accuracy.
+    - title: Ranges, not single numbers
+      body: Forecasts shown with likely ranges so plans account for uncertainty.
+    - title: Accuracy tracking
+      body: Forecasts compared with actual results every period, visible to users.
+  deliverables:
+    - Data assessment and forecast design
+    - Forecast pipeline with scheduled updates
+    - Dashboard views with ranges and accuracy
+    - Documentation of methods and limits
+  dependencies:
+    - At least one to two years of history for seasonal forecasts
+    - Planners available to review early results
+  process:
+    - title: Assess
+      body: History, seasonality and data gaps reviewed.
+    - title: Backtest
+      body: Models tested on past periods against a simple baseline.
+    - title: Deploy
+      body: Forecasts scheduled and added to dashboards.
+    - title: Review
+      body: Accuracy reviewed with planners each cycle.
+  integrations: [BigQuery, Snowflake, Python, Prophet, Power BI, Looker Studio, Tableau, Shopify]
+  handover:
+    - Forecast pipeline code and documentation
+    - Accuracy history
+    - Guide to interpreting ranges
+  faqs:
+    - q: How accurate will forecasts be?
+      a: We measure accuracy on your past data before launch and report it every period afterwards. No forecast is exact.
+    - q: How is this different from Machine Learning & Deep Learning?
+      a: Predictive analytics focuses on business forecasts in reporting. Our machine learning service builds custom models for decisions in products and operations.
+    - q: Can planners override forecasts?
+      a: Yes. Overrides are recorded so you can compare them with the model.
+  relatedSolutions: [sales-inventory-reporting, field-service-operations]
+  relatedServices: [machine-learning-models, data-warehousing, business-intelligence-dashboards]
+  relatedArticles: [planning-a-business-dashboard]
+  cta: Plan your forecasts
+
+# Cloud & Support
+- id: devops-ci-cd
+  title: DevOps & CI/CD
+  category: cloud-support
+  order: 5
+  icon: workflow
+  illustration: cloud-deploy
+  headline: Automated testing and releases your team can rely on
+  summary: Version control workflows, automated tests, preview environments and release pipelines, so changes ship often and safely.
+  problem: Manual releases are slow and stressful. Changes wait for one person who knows the steps, tests are skipped under pressure and problems are found by customers. We set up pipelines that run checks on every change, create preview environments for review and release in repeatable steps with a way to roll back.
+  scenarios:
+    business: A software agency deploys client sites by uploading files over FTP. They want pull request previews, automated tests and one-click releases.
+    individual: A developer maintaining an open source tool wants tests and releases to run automatically when they merge changes.
+  capabilities:
+    - title: Pipelines
+      body: Build, test, scan and deploy steps run automatically on every change.
+    - title: Preview environments
+      body: A temporary copy of the site or app for each change, so reviewers see it working.
+    - title: Infrastructure as code
+      body: Environments described in code, so they can be recreated and reviewed.
+    - title: Release safety
+      body: Approvals, staged rollouts and fast rollback.
+  deliverables:
+    - Branching and review workflow
+    - CI/CD pipelines with tests and checks
+    - Preview and staging environments
+    - Infrastructure as code for environments
+    - Release and rollback runbook
+  dependencies:
+    - Repository and cloud account access
+    - Agreement on who approves releases
+  process:
+    - title: Review
+      body: Current release steps, pain points and risks mapped.
+    - title: Design
+      body: Workflow and pipeline stages agreed.
+    - title: Build
+      body: Pipelines and environments set up and tested.
+    - title: Coach
+      body: Team walked through the new workflow.
+  integrations: [GitHub Actions, GitLab CI, Bitbucket Pipelines, Terraform, Docker, AWS, Google Cloud, Azure, Vercel, Cloudflare]
+  handover:
+    - Pipeline configuration in your repository
+    - Infrastructure code and documentation
+    - Release and incident runbooks
+  faqs:
+    - q: How is this different from Cloud Deployment?
+      a: Cloud Deployment sets up hosting for a site or app. DevOps & CI/CD sets up the ongoing workflow for testing and releasing changes.
+    - q: Do we need Kubernetes?
+      a: Usually not. We choose the simplest platform that meets your needs.
+    - q: Can you add tests to an existing codebase?
+      a: Yes. We start with tests around the most important flows.
+  relatedSolutions: [approval-workflows]
+  relatedServices: [cloud-deployment, security-hardening, cloud-migration]
+  relatedArticles: [website-migration-checklist]
+  cta: Automate your releases
+
+- id: cloud-migration
+  title: Cloud Migration
+  category: cloud-support
+  order: 6
+  icon: move
+  illustration: platform-move
+  headline: Move servers and applications to the cloud without surprises
+  summary: Assessment, planning and migration of applications, databases and files from on-premise servers or older hosting to modern cloud platforms.
+  problem: Ageing servers and unsupported hosting are a risk, but migrations fail when dependencies are missed or costs are not planned. We inventory what runs where, decide what to move, rebuild or retire, and migrate in waves with tested rollback plans.
+  scenarios:
+    business: An accountancy practice runs its practice software and file shares on an office server that is out of warranty. They want everything in the cloud with remote access and backups.
+    individual: A web developer hosts twenty client sites on an old VPS and wants to move them to managed hosting with less maintenance.
+  capabilities:
+    - title: Assessment
+      body: Applications, data, dependencies and usage inventoried with risks noted.
+    - title: Migration strategy
+      body: Each workload assigned to rehost, replatform, rebuild or retire.
+    - title: Cost planning
+      body: Expected monthly costs estimated, with budgets and alerts configured.
+    - title: Wave migration
+      body: Workloads moved in planned waves with testing and rollback at each step.
+  deliverables:
+    - Inventory and dependency map
+    - Migration plan with waves and cutover dates
+    - Target cloud environment set up securely
+    - Migrated workloads with test sign-off
+    - Cost estimate and monitoring
+  dependencies:
+    - Access to current servers and hosting
+    - Maintenance windows agreed with the business
+  process:
+    - title: Discover
+      body: Everything running today found and documented.
+    - title: Plan
+      body: Strategy, waves and costs agreed.
+    - title: Migrate
+      body: Workloads moved and tested wave by wave.
+    - title: Optimize
+      body: Sizing and costs tuned after migration.
+  integrations: [AWS, Microsoft Azure, Google Cloud, DigitalOcean, Microsoft 365, SharePoint, Terraform, Docker]
+  handover:
+    - Updated architecture and inventory documentation
+    - Account access and billing in your name
+    - Operations runbook
+  faqs:
+    - q: Will there be downtime?
+      a: Usually only a short cutover window per wave, scheduled when it affects people least.
+    - q: Is the cloud always cheaper?
+      a: Not always. We estimate costs before migrating and tell you if staying put makes more sense.
+    - q: Can you move our email and files too?
+      a: Yes, including moves to Microsoft 365 or Google Workspace.
+  relatedSolutions: [crm-system-integration]
+  relatedServices: [cloud-deployment, legacy-modernization, backup-disaster-recovery]
+  relatedArticles: [website-migration-checklist]
+  cta: Plan your migration
+
+- id: backup-disaster-recovery
+  title: Backup & Disaster Recovery
+  category: cloud-support
+  order: 7
+  icon: refresh
+  illustration: maintenance-cycle
+  headline: Backups you have tested, and a plan for the bad day
+  summary: Automated backups for sites, databases, files and SaaS data, with tested restores and a recovery plan matched to how long you can afford to be down.
+  problem: Many businesses have backups they have never restored. When a server fails, a site is hacked or someone deletes the wrong folder, they find the backup is incomplete or nobody knows how to use it. We set recovery targets with you, automate backups to match and run restore drills so recovery is a known process.
+  scenarios:
+    business: An online shop would lose a day of orders if its database failed. They need hourly backups, off-site copies and a tested restore under an hour.
+    individual: A photographer keeps client galleries on one hosting account and wants independent backups and a simple restore guide.
+  capabilities:
+    - title: Recovery targets
+      body: How much data you can afford to lose and how long you can be down, agreed for each system.
+    - title: Automated backups
+      body: Scheduled, encrypted and stored off-site, including SaaS data such as Microsoft 365 and Google Workspace.
+    - title: Restore drills
+      body: Regular test restores with timings recorded.
+    - title: Recovery plan
+      body: Step-by-step plan for common incidents, with contacts and decisions written down.
+  deliverables:
+    - Recovery targets per system
+    - Backup configuration and monitoring
+    - Restore drill report
+    - Disaster recovery runbook
+  dependencies:
+    - Access to systems and hosting accounts
+    - A named person to approve recovery decisions
+  process:
+    - title: Assess
+      body: Systems, current backups and recovery needs reviewed.
+    - title: Configure
+      body: Backups set to meet agreed targets.
+    - title: Drill
+      body: Restores tested and timed.
+    - title: Maintain
+      body: Monitoring and repeat drills on a schedule.
+  integrations: [AWS Backup, Azure Backup, Google Cloud Storage, Backblaze B2, UpdraftPlus, Microsoft 365, Google Workspace]
+  handover:
+    - Runbook and backup inventory
+    - Drill reports
+    - Alerting for failed backups
+  faqs:
+    - q: Our host already does backups. Is that enough?
+      a: Sometimes. We check what they cover, where they are stored and whether you can restore independently.
+    - q: How often should we test restores?
+      a: At least twice a year, and after significant changes.
+    - q: Can you help after a hack?
+      a: Yes. Recovery and hardening after an incident is part of this service and our Security Hardening service.
+  relatedSolutions: [field-service-operations]
+  relatedServices: [website-maintenance, security-hardening, cloud-migration]
+  relatedArticles: [website-migration-checklist]
+  cta: Test your recovery plan

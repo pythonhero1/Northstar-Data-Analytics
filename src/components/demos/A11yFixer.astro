@@ -1,0 +1,60 @@
+---
+import Demo from './Demo.astro';
+const checks = [
+  { id: 'label', l: 'Form fields have visible labels', crit: '1.3.1 / 3.3.2' },
+  { id: 'contrast', l: 'Text contrast at least 4.5:1', crit: '1.4.3' },
+  { id: 'focus', l: 'Keyboard focus is visible', crit: '2.4.7' },
+  { id: 'error', l: 'Errors are described in text', crit: '3.3.1' },
+];
+---
+<Demo id="a11y-fixer" title="Accessibility fixes · course enrolment form (sample)" hint="Toggle each fix and watch the sample form and the WCAG checks change. The form is a picture of the problem, so it is hidden from screen readers.">
+  <div class="af" data-checks={JSON.stringify(checks)}>
+    <div class="af-form" aria-hidden="true" inert>
+      <div class="af-f"><span class="af-lab" data-show="label">Full name</span><span class="af-in af-ph">Full name</span></div>
+      <div class="af-f"><span class="af-lab" data-show="label">Email</span><span class="af-in af-bad">sam@example</span><span class="af-err" data-err>✕</span></div>
+      <p class="af-help">We reply within one working day.</p>
+      <span class="af-btn">Enrol</span>
+    </div>
+    <div>
+      <p class="ui-label">WCAG 2.2 AA checks</p>
+      <ul class="af-list">{checks.map((c) => <li><label><input type="checkbox" data-c={c.id} /> Fix: {c.l}</label><span class="ui-badge b-red" data-st={c.id}>fail · {c.crit}</span></li>)}</ul>
+      <p class="af-sum" data-sum>0 of 4 checks pass.</p>
+    </div>
+  </div>
+</Demo>
+<style>
+  .af { display: grid; gap: 1rem; }
+  @media (min-width: 760px) { .af { grid-template-columns: 1fr 1.1fr; } }
+  .af-form { display: grid; gap: .55rem; padding: .9rem; border: 1px solid var(--color-line); border-radius: .5rem; background: #fff; }
+  .af-f { display: grid; gap: .2rem; position: relative; }
+  .af-lab { display: none; font-size: .78rem; font-weight: 700; color: var(--color-heading); }
+  .af-in { display: flex; align-items: center; min-height: 2.2rem; padding: .3rem .6rem; border: 1px solid #c9d3df; border-radius: .35rem; font: inherit; font-size: .82rem; outline: none; }
+  .af-bad { border-color: #e7a19a; }
+  .af-ph { color: #a3adbb; }
+  .af-err { position: absolute; right: .6rem; bottom: .55rem; color: #d4473a; font-size: .8rem; }
+  .af-help { font-size: .76rem; color: #a3adbb; }
+  .af-btn { display: grid; place-items: center; min-height: 2.3rem; border: 0; border-radius: .4rem; background: #8fb4e8; color: #fff; font-weight: 700; outline: none; }
+  .af.fix-label .af-lab { display: block; }
+  .af.fix-contrast .af-help { color: #55657a; } .af.fix-contrast .af-btn { background: var(--color-brand-strong); }
+  .af.fix-focus .af-btn { outline: 3px solid #f0b429; outline-offset: 2px; }
+  .af.fix-error .af-err::after { content: " Enter a full email address, including the domain"; font-size: .72rem; }
+  .af.fix-error .af-err { position: static; }
+  .af-list { display: grid; gap: .4rem; font-size: .78rem; }
+  .af-list li { display: flex; justify-content: space-between; gap: .5rem; align-items: center; flex-wrap: wrap; }
+  .af-list label { display: flex; gap: .4rem; align-items: center; cursor: pointer; }
+  .af-sum { margin-top: .7rem; font-size: .8rem; font-weight: 600; color: var(--color-heading); }
+</style>
+<script>
+  import { demo, $, $$ } from '../../scripts/demo-kit';
+  demo('a11y-fixer', (root, ctx) => {
+    const box = $(root, '.af');
+    const checks: { id: string; crit: string }[] = JSON.parse(box.dataset.checks!);
+    $$<HTMLInputElement>(root, '[data-c]').forEach((c) => c.addEventListener('change', () => {
+      ctx.touched(); box.classList.toggle(`fix-${c.dataset.c}`, c.checked);
+      const crit = checks.find((k) => k.id === c.dataset.c)!.crit; const st = $(root, `[data-st="${c.dataset.c}"]`);
+      st.textContent = `${c.checked ? 'pass' : 'fail'} · ${crit}`; st.className = `ui-badge ${c.checked ? 'b-green' : 'b-red'}`;
+      const n = $$<HTMLInputElement>(root, '[data-c]').filter((x) => x.checked).length;
+      const m = `${n} of 4 checks pass.${n === 4 ? ' Ready for keyboard and screen reader retest.' : ''}`; $(root, '[data-sum]').textContent = m; ctx.status(m);
+    }));
+  });
+</script>

@@ -1,0 +1,181 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import FaqList from '../components/FaqList.astro';
+import EnquiryBand from '../components/EnquiryBand.astro';
+import { getCatalog, GOALS } from '../lib/site';
+import { MODELS, DRIVERS } from '../lib/pricing';
+const { categories } = await getCatalog();
+const faqs = [
+  { q: 'Why don’t you list prices for every service?', a: 'Two projects with the same name can differ a lot in size. A fixed price is only honest once the scope is written down, so we quote after a short discovery conversation, and every quote is itemized.' },
+  { q: 'Is the first conversation free?', a: 'Yes. The first call to understand your goals and whether we are a good fit costs nothing and commits you to nothing.' },
+  { q: 'What happens if the scope changes during a project?', a: 'We agree the change in writing before doing the work, with its effect on price and timeline. Nothing is added to an invoice without your approval.' },
+  { q: 'Do you work with individuals and small budgets?', a: 'Yes. Individuals and small organizations use the same process. We will suggest the smallest scope that achieves what you need, and tell you if an off-the-shelf tool would serve you better.' },
+  { q: 'How do payments work?', a: 'Fixed-scope projects are usually invoiced in milestones. Care plans are billed monthly. The payment schedule is written into each proposal.' },
+  { q: 'Are software licences and hosting included?', a: 'Licences, hosting and AI model usage are paid directly by you to the provider, in accounts in your name. We estimate these running costs in the proposal so there are no surprises.' },
+];
+---
+<BaseLayout title="Pricing" description="How Northstar Data Analytics prices websites, software, AI and analytics projects: discovery sprints, fixed-scope projects, phased builds and monthly care plans." crumbs={[{ label: 'Pricing', href: '/pricing' }]}>
+  <section class="env-studio" aria-labelledby="pr-h">
+    <div class="container-ns ph-grid">
+      <div class="min-w-0">
+        <p class="kicker">Pricing</p>
+        <h1 id="pr-h" class="mt-4 h-xl">Clear prices that follow <span class="text-grad">a written scope</span></h1>
+        <p class="lede mt-4">Every project gets an itemized, fixed quote once we understand what you need. Here is how we structure engagements, what affects cost and what is always included.</p>
+        <div class="mt-7 flex flex-wrap gap-2"><a href="#estimator" class="btn btn-primary">Estimate your project size</a><a href="/contact" class="btn btn-line">Discuss Your Project</a></div>
+      </div>
+      <ol class="ph-art pr-path glass" aria-label="How a quote is built">
+        {[['Free first call', 'Goals, constraints and whether we are a good fit.'], ['Written scope', 'Deliverables, exclusions, dependencies and milestones.'], ['Fixed quote', 'Itemized price and timeline to approve before work starts.'], ['Build and handover', 'Previews at each stage. Accounts and code in your name.']].map(([t, b], i) => (
+          <li><span class="pr-n">{i + 1}</span><div><b>{t}</b><p>{b}</p></div></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="models-h">
+    <div class="container-ns">
+      <div class="sec-head split">
+        <div><p class="kicker">Engagement models</p><h2 id="models-h" class="h-xl">Four ways <span class="text-grad">to work together</span></h2></div>
+        <p class="sh-aside">Most clients start with a fixed-scope project or a discovery sprint. Larger builds move to phases, and most finished systems benefit from a care plan.</p>
+      </div>
+      <ul class="pr-models">
+        {MODELS.map((m) => (
+          <li class:list={['pr-model', m.featured && 'is-featured']}>
+            <span class="tag pr-tag">{m.tag}</span>
+            <h3>{m.name}</h3>
+            <p class="pr-for">{m.for}</p>
+            <p class="pr-price">{m.from ? <><small>From</small> <b>{m.from}</b> <small>{m.unit}</small></> : <b>Quoted after discovery</b>}</p>
+            <ul class="pr-inc">{m.includes.map((x) => <li><Icon name="checkcircle" size={16} />{x}</li>)}</ul>
+            <a href={`/contact?goal=not-sure`} class:list={['btn', m.featured ? 'btn-primary' : 'btn-line', 'pr-cta']}>Ask about this model</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section id="estimator" class="sec surface-tint" aria-labelledby="est-h">
+    <div class="container-ns pr-est-grid">
+      <div>
+        <p class="kicker">Scope estimator</p>
+        <h2 id="est-h" class="mt-4 h-xl">How big is <span class="text-grad">your project?</span></h2>
+        <p class="lede mt-4">Answer five questions to see an indicative project size and the engagement model that usually fits. It is a starting point for a conversation, not a quote.</p>
+        <p class="pr-small">Nothing you choose here is sent anywhere unless you continue to the enquiry form.</p>
+      </div>
+      <form class="pr-est" data-est aria-describedby="est-out">
+        <label class="pr-field"><span>What are you building?</span>
+          <select name="goal" data-k="goal">{GOALS.filter((g) => g.id !== 'not-sure').map((g) => <option value={g.id}>{categories.find((c) => c.id === g.id)?.data.title ?? g.short}</option>)}</select></label>
+        <fieldset class="pr-field"><legend>How many distinct pages, screens or reports?</legend>
+          <div class="pr-opts">{[['1', 'Up to 5'], ['2', '6 to 20'], ['3', 'More than 20']].map(([v, l], i) => <label><input type="radio" name="size" value={v} checked={i === 0} />{l}</label>)}</div></fieldset>
+        <fieldset class="pr-field"><legend>How many other systems must it connect to?</legend>
+          <div class="pr-opts">{[['0', 'None'], ['1', '1 or 2'], ['2', '3 or more']].map(([v, l], i) => <label><input type="radio" name="int" value={v} checked={i === 0} />{l}</label>)}</div></fieldset>
+        <fieldset class="pr-field"><legend>Does it include AI or automation?</legend>
+          <div class="pr-opts">{[['0', 'No'], ['1', 'Some'], ['2', 'It is the core']].map(([v, l], i) => <label><input type="radio" name="ai" value={v} checked={i === 0} />{l}</label>)}</div></fieldset>
+        <fieldset class="pr-field"><legend>Is there regulated or sensitive data?</legend>
+          <div class="pr-opts">{[['0', 'No'], ['1', 'Yes']].map(([v, l], i) => <label><input type="radio" name="reg" value={v} checked={i === 0} />{l}</label>)}</div></fieldset>
+        <output id="est-out" class="pr-out" data-out aria-live="polite">
+          <span class="ui-label">Indicative size</span>
+          <b data-size>Small</b>
+          <span data-model>Usually a fixed-scope project. Typical build window: 3 to 6 weeks.</span>
+        </output>
+        <a href="/contact" class="btn btn-primary" data-go>Get a quote for this <Icon name="arrow" size={18} /></a>
+      </form>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="drv-h">
+    <div class="container-ns">
+      <div class="sec-head split">
+        <div><p class="kicker">What affects cost</p><h2 id="drv-h" class="h-xl">Six things that <span class="text-grad">move the price</span></h2></div>
+        <p class="sh-aside">We show these in every quote, so you can see where the effort goes and decide what to keep, simplify or move to a later phase.</p>
+      </div>
+      <ul class="pr-drv">{DRIVERS.map(([t, b], i) => <li><span class="pr-dn mono">{String(i + 1).padStart(2, '0')}</span><h3>{t}</h3><p>{b}</p></li>)}</ul>
+    </div>
+  </section>
+
+  <section class="sec ink" aria-labelledby="inc-h">
+    <div class="container-ns pr-inc-grid">
+      <div><p class="kicker">Always included</p><h2 id="inc-h" class="mt-4 h-xl">No extras for <span class="text-grad">the basics</span></h2></div>
+      <ul class="pr-always">{[['key', 'Accounts and code in your name', 'Domains, hosting, repositories and subscriptions are created in your accounts.'], ['book', 'Documentation', 'How it works, how to make common changes and how to recover from problems.'], ['users', 'Training', 'A walkthrough for the people who will use and edit the system.'], ['shield', 'Launch checks', 'Testing, accessibility, security basics and a rollback plan before go-live.']].map(([ic, t, b]) => <li><Icon name={ic} size={22} /><div><b>{t}</b><p>{b}</p></div></li>)}</ul>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="container-ns max-w-4xl"><FaqList faqs={faqs} heading="Pricing questions" id="pr-faq" /></div>
+  </section>
+
+  <EnquiryBand heading="Want a fixed quote?" body="Tell us what you need. We reply within one working day with questions or a suggested next step." />
+</BaseLayout>
+<style>
+  .pr-path { display: grid; gap: .25rem; padding: 1.25rem; border-radius: var(--r-tile); }
+  .pr-path li { display: grid; grid-template-columns: 2.4rem 1fr; gap: .9rem; padding: .8rem .5rem; border-bottom: 1px dashed rgba(25,37,58,.12); }
+  .pr-path li:last-child { border-bottom: 0; }
+  .pr-n { display: grid; place-items: center; width: 2.3rem; height: 2.3rem; border-radius: .8rem; background: linear-gradient(135deg, #175bb5, #4a3fd0); color: #fff; font-weight: 800; }
+  .pr-path b { color: var(--ink-r); }
+  .pr-path p { margin-top: .15rem; font-size: .9rem; color: var(--ink-soft); }
+  .pr-models { display: grid; gap: 1.1rem; }
+  @media (min-width: 768px) { .pr-models { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1200px) { .pr-models { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .pr-model { display: flex; flex-direction: column; gap: .7rem; padding: 1.6rem; border-radius: var(--r-tile); background: #fff; border: 1px solid rgba(25,37,58,.08); box-shadow: var(--shadow-soft); }
+  .pr-model.is-featured { background: radial-gradient(120% 90% at 100% 0%, #1b2f57 0%, #0a1324 60%); border-color: transparent; color: #c9d8ee; }
+  .pr-model.is-featured h3, .pr-model.is-featured .pr-price b { color: #fff; }
+  .pr-model.is-featured .pr-for, .pr-model.is-featured .pr-inc li { color: #c9d8ee; }
+  .pr-model.is-featured .pr-tag { background: rgba(97,227,186,.14); color: #8ee8c8; border-color: rgba(97,227,186,.3); }
+  .pr-model.is-featured :global(.pr-inc svg) { color: #8ee8c8; }
+  .pr-tag { align-self: flex-start; }
+  .pr-model h3 { font-size: 1.35rem; letter-spacing: -.02em; }
+  .pr-for { font-size: .92rem; color: var(--ink-soft); }
+  .pr-price { padding-block: .7rem; border-block: 1px solid rgba(125,145,175,.2); }
+  .pr-price b { font-size: 1.15rem; color: var(--ink-r); }
+  .pr-price small { color: var(--ink-soft); }
+  .pr-inc { display: grid; gap: .45rem; font-size: .9rem; }
+  .pr-inc li { display: flex; gap: .5rem; color: var(--ink-soft); }
+  .pr-inc :global(svg) { flex: none; margin-top: .2rem; color: var(--color-brand-strong); }
+  .pr-cta { margin-top: auto; justify-content: center; }
+  .pr-est-grid { display: grid; gap: 2rem; align-items: start; }
+  @media (min-width: 1024px) { .pr-est-grid { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 4rem; } }
+  .pr-small { margin-top: 1rem; font-size: .85rem; color: var(--ink-soft); }
+  .pr-est { display: grid; gap: 1rem; padding: 1.6rem; border-radius: var(--r-tile); background: #fff; border: 1px solid rgba(25,37,58,.08); box-shadow: var(--shadow-float); }
+  .pr-field { display: grid; gap: .45rem; border: 0; padding: 0; margin: 0; }
+  .pr-field > span, .pr-field legend { font-weight: 700; color: var(--ink-r); font-size: .95rem; padding: 0; }
+  .pr-field select { min-height: 2.75rem; padding: .4rem .8rem; border: 1px solid var(--color-line-strong); border-radius: .8rem; background: #fff; font: inherit; }
+  .pr-opts { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .pr-opts label { position: relative; display: inline-flex; align-items: center; gap: .4rem; padding: .45rem .85rem; border-radius: 999px; border: 1px solid rgba(25,37,58,.14); background: var(--canvas); font-size: .88rem; font-weight: 600; color: var(--ink-r); cursor: pointer; }
+  .pr-opts label:has(input:checked) { background: var(--sky); border-color: var(--color-brand-strong); color: var(--color-brand-strong); }
+  .pr-opts input { accent-color: #175bb5; }
+  .pr-out { display: grid; gap: .2rem; padding: 1rem 1.1rem; border-radius: 1.1rem; background: radial-gradient(120% 90% at 100% 0%, #1b2f57 0%, #0a1324 60%); color: #c9d8ee; }
+  .pr-out .ui-label { color: #9fb3d1; margin: 0; }
+  .pr-out b { font-size: 1.6rem; color: #fff; letter-spacing: -.02em; }
+  .pr-drv { display: grid; gap: 1rem; }
+  @media (min-width: 768px) { .pr-drv { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .pr-drv li { padding: 1.4rem; border-radius: var(--r-card); background: #fff; border: 1px solid rgba(25,37,58,.08); box-shadow: var(--shadow-soft); }
+  .pr-dn { font-size: .8rem; font-weight: 700; color: var(--color-brand-strong); }
+  .pr-drv h3 { margin-top: .5rem; font-size: 1.1rem; }
+  .pr-drv p { margin-top: .4rem; font-size: .92rem; color: var(--ink-soft); }
+  .pr-inc-grid { display: grid; gap: 2rem; }
+  @media (min-width: 1024px) { .pr-inc-grid { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: center; } }
+  .pr-always { display: grid; gap: .8rem; }
+  @media (min-width: 640px) { .pr-always { grid-template-columns: 1fr 1fr; } }
+  .pr-always li { display: flex; gap: .8rem; padding: 1.1rem; border-radius: 1.25rem; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); }
+  .pr-always :global(svg) { flex: none; color: #8ee8c8; }
+  .pr-always b { color: #fff; }
+  .pr-always p { margin-top: .2rem; font-size: .9rem; color: #b9c6dc; }
+</style>
+<script>
+  const f = document.querySelector<HTMLFormElement>('[data-est]');
+  if (f) {
+    const size = f.querySelector('[data-size]')!, model = f.querySelector('[data-model]')!, go = f.querySelector<HTMLAnchorElement>('[data-go]')!;
+    const R = [
+      ['Small', 'Usually a fixed-scope project. Typical build window: 3 to 6 weeks.'],
+      ['Medium', 'Usually a fixed-scope project, sometimes after a short discovery sprint. Typical build window: 6 to 12 weeks.'],
+      ['Large', 'Usually a discovery sprint followed by a phased build. First release typically within 8 to 16 weeks.'],
+    ];
+    const calc = () => {
+      const d = new FormData(f); const n = (k: string) => Number(d.get(k) || 0);
+      const score = n('size') - 1 + n('int') + n('ai') + n('reg');
+      const tier = score <= 1 ? 0 : score <= 3 ? 1 : 2;
+      size.textContent = R[tier][0]; model.textContent = R[tier][1] + ' Indicative only; confirmed in the written scope.';
+      go.href = `/contact?goal=${encodeURIComponent(String(d.get('goal')))}`;
+    };
+    f.addEventListener('change', calc); f.addEventListener('submit', (e) => e.preventDefault()); calc();
+  }
+</script>

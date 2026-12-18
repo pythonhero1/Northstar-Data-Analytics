@@ -12,6 +12,8 @@ const TYPE: Record<string, string> = { 'web-ecommerce': 'website', 'custom-softw
 const TONE: Record<string, 'blue' | 'violet' | 'teal' | 'deep'> = { 'web-ecommerce': 'blue', 'custom-software': 'violet', 'ai-automation': 'violet', 'data-analytics': 'teal', 'cloud-support': 'deep' };
 const C = 200, R = 178;
 const n = services.length;
+// Many services: numbered pins (matching the numbered service cards) instead of overlapping labels.
+const dense = n > 9;
 const sats = services.map((s, i) => {
   const a = ((-150 + (i * 300) / Math.max(1, n - 1)) * Math.PI) / 180 + Math.PI / 4;
   return { ...s, cx: Math.round(C + R * Math.cos(a)), cy: Math.round(C + R * Math.sin(a)) };
@@ -28,10 +30,13 @@ const items = [...sats.map((s) => ({ k: 's' as const, d: s.cx + s.cy, s })), { k
       : <g class="cs-sat" data-sat={it.s!.id}><Prism scene={SC} x={it.s!.cx - 18} y={it.s!.cy - 18} z={6} w={36} d={36} h={14} tone={TONE[cat] ?? 'blue'} /></g>)}
   </Scene>
   <ul class="cs-pins">
-    {sats.map((s) => { const p = pct(vb, s.cx, s.cy, 26); return <li style={`left:${p.left};top:${p.top}`}><a href={s.href} class="cs-pin" data-pin={s.id}>{s.title}</a></li>; })}
+    {sats.map((s, i) => { const p = pct(vb, s.cx, s.cy, 26); return <li style={`left:${p.left};top:${p.top}`}>{dense
+      ? <a href={s.href} class="cs-pin cs-num" data-pin={s.id} title={s.title} aria-label={`${String(i + 1).padStart(2, '0')} ${s.title}`}>{String(i + 1).padStart(2, '0')}</a>
+      : <a href={s.href} class="cs-pin" data-pin={s.id}>{s.title}</a>}</li>; })}
   </ul>
 </div>
 <style>
+  .cs-pin.cs-num { min-width: 2rem; padding: .2rem .4rem; border-radius: 999px; font-family: var(--font-mono); }
   .cs { position: relative; }
   .cs-pins { position: absolute; inset: 0; pointer-events: none; }
   .cs-pins li { position: absolute; transform: translate(-50%, -100%); }
