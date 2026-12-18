@@ -1,0 +1,38 @@
+---
+import PolicyPage from '../components/PolicyPage.astro';
+const sections = [
+  { id: 'scope', title: 'About these terms' },
+  { id: 'content', title: 'Site content' },
+  { id: 'demos', title: 'Demos and examples' },
+  { id: 'enquiries', title: 'Enquiries and quotes' },
+  { id: 'ip', title: 'Intellectual property' },
+  { id: 'links', title: 'Links to other sites' },
+  { id: 'liability', title: 'Liability' },
+  { id: 'law', title: 'Governing law and changes' },
+];
+---
+<PolicyPage title="Terms of Use" description="Terms for using the Northstar Data Analytics website, its interactive demos and enquiry form." kicker="Legal" lede="The terms that apply when you use this website. Project work is covered by a separate written agreement." updated="18 December 2026" sections={sections}>
+  <h2 id="scope">About these terms</h2>
+  <p>These terms apply to your use of this website, published by Northstar Data Analytics. By using the site you accept them. They do not cover project work. Every engagement has its own written scope and agreement, and those documents take priority.</p>
+
+  <h2 id="content">Site content</h2>
+  <p>We write the content on this site to help you understand our services and plan a project. It is general information, not professional advice for your situation. We aim to keep it accurate and up to date, but services, approaches and tools can change.</p>
+
+  <h2 id="demos">Demos and examples</h2>
+  <p>Interactive demos, dashboards, diagrams, sample figures and demonstration projects on this site use invented sample data. They show how a kind of system works. They are not client work and do not represent results we have achieved or promise to achieve, unless a page clearly says otherwise.</p>
+
+  <h2 id="enquiries">Enquiries and quotes</h2>
+  <p>Sending an enquiry does not create a contract or commit you to anything. Any estimate, timeline or scope-size indicator on this site is indicative. A quote is binding only when it is set out in a written proposal that both parties accept.</p>
+
+  <h2 id="ip">Intellectual property</h2>
+  <p>The text, illustrations, demos and code that make up this website belong to Northstar Data Analytics or its licensors. You may view and share pages for personal or internal business use. Please do not copy substantial parts of the site, its artwork or demos for other purposes without permission. Ownership of work we build for clients is set out in each project agreement. By default, clients own the code and accounts created for them.</p>
+
+  <h2 id="links">Links to other sites</h2>
+  <p>Where we link to other websites or mention third-party tools, we do so for convenience. We are not responsible for their content, and a mention is not an endorsement or partnership unless we say so.</p>
+
+  <h2 id="liability">Liability</h2>
+  <p>We provide this website as it is. To the extent the law allows, we are not liable for losses arising from reliance on general site content or from the site being temporarily unavailable. Nothing in these terms limits liability that cannot be limited by law.</p>
+
+  <h2 id="law">Governing law and changes</h2>
+  <p>These terms are governed by the law of the jurisdiction in which Northstar Data Analytics is established, which will be confirmed before these terms take effect. We may update these terms and will show the date of the latest version at the top of this page.</p>
+</PolicyPage>
