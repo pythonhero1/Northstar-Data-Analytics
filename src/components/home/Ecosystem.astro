@@ -149,6 +149,8 @@ const scenarios = [
   .eco-stage { position: relative; }
   .eco-stage :global(.iso-scene) { filter: drop-shadow(0 40px 50px rgba(13,42,90,.16)); }
   .eco-sample { position: absolute; z-index: 3; right: 1rem; top: .5rem; font-size: .68rem; font-weight: 700; color: #7a4600; background: #fff4e0; padding: .1rem .45rem; border-radius: 4px; }
+  /* Without a card frame the tag would sit on the node labels on narrow screens: keep it above the art. */
+  @media (max-width: 63.99rem) { .eco-sample { position: static; display: table; margin: 0 0 .5rem auto; } }
   .eco :global(.eco-mod), .eco :global(.eco-hub) { transition: filter .4s, transform .5s var(--spring); transform-box: fill-box; }
   .eco :global(.eco-mod.is-on) { filter: drop-shadow(0 0 14px rgba(90,176,255,.9)) drop-shadow(0 0 2px #207de9); transform: translateY(-6px); }
   .eco :global(.eco-hub.is-on) { filter: drop-shadow(0 0 18px rgba(90,176,255,.95)); }

@@ -46,7 +46,7 @@ const COVER: Record<string, [string, string]> = { Websites: ['#3a91f2', '#134d9b
         <p class="hero-note">Diagrams, demos and sample figures on this site are illustrative unless stated otherwise.</p>
       </div>
       <div class="hero-scene">
-        <div class="hero-card glass"><Ecosystem /></div>
+        <div class="hero-card"><Ecosystem /></div>
         <span class="hero-float glass" aria-hidden="true"><span class="hero-float-dot"></span>{categories.length} service groups · {services.length} services</span>
       </div>
     </div>
@@ -187,8 +187,8 @@ const COVER: Record<string, [string, string]> = { Websites: ['#3a91f2', '#134d9b
   .hero-links { margin-top: 1.25rem; display: flex; flex-wrap: wrap; gap: .5rem 1.6rem; font-size: .92rem; }
   .hero-note { margin-top: 1.5rem; max-width: 28rem; padding-left: 1rem; border-left: 2px solid rgba(32,125,233,.35); font-size: .84rem; color: var(--ink-soft); }
   .hero-scene { position: relative; min-width: 0; }
-  .hero-card { border-radius: 2rem; padding: clamp(.75rem, .4rem + .8vw, 1.1rem); }
-  .hero-float { position: absolute; top: -.9rem; left: 1.5rem; display: none; align-items: center; gap: .5rem; padding: .35rem .8rem; border-radius: 999px; font-size: .75rem; font-weight: 700; color: var(--ink-r); }
+  .hero-card { position: relative; }
+  .hero-float { position: absolute; top: -.5rem; left: 0; display: none; align-items: center; gap: .5rem; padding: .35rem .8rem; border-radius: 999px; font-size: .75rem; font-weight: 700; color: var(--ink-r); }
   .hero-float-dot { width: .5rem; height: .5rem; border-radius: 999px; background: #7c6cf0; box-shadow: 0 0 0 4px rgba(124,108,240,.2); }
   @media (min-width: 64rem) { .hero-float { display: inline-flex; } }
   /* The ecosystem adapts to its card: two-by-two scenario buttons, compact console */

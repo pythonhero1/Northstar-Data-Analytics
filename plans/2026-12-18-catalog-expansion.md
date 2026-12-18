@@ -54,3 +54,12 @@ Total: 62 → 96 routes.
 - Playwright: 49 of 50 passed on the first full run. The failure was an assessment `data-count` attribute colliding with the site's count-up script; it was renamed to `data-answered` and the affected tests rerun and passed. The every-service-demo test also passed again after the final demo change (48 demos).
 - Sweep of 96 routes: axe WCAG 2.1 A/AA found one issue (MVP demo button name mismatch), now fixed and rechecked clean. Max load CLS 0.020 at 1440 and 390. No SVG viewBox overflow.
 - Screenshots reviewed: AI category (numbered pins), RAG service, healthcare industry, pricing, assessment and privacy.
+
+## 2026-12-19 — Remove art frames (owner request)
+
+Owner: "remove the box on the svg you inherit from the rankingfy project".
+- `.art-card` is now frameless (position only); `.ph-art` size limits kept so art stays small.
+- Removed: dark story card (labels recoloured for the light background), `.fw-map` panel, hero glass card.
+- Hero "Illustrative · sample data" tag moves out of the art below 64rem so it no longer covers node labels.
+- Left as is: content cards where art sits beside copy (service bento, resource cards, configurator panel). These are text cards, not frames around art; owner to confirm.
+- Verification: astro check 0 errors/0 warnings; build 96 pages; verify-site passed; sweep of 96 routes at 1440/390 found 0 axe violations, max CLS 0.020, no viewBox overflow; Playwright 50/50.
